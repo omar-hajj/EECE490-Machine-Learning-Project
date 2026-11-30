@@ -38,6 +38,10 @@ the May–August rolling-origin check (`WEEK2_RESULTS.md`).
 | Ridge + recent errors | 88.2% | 19 (3.1%) | 285 (46.2%) |
 | **Holiday-aware Ridge + recent errors (served)** | **88.7%** | **15 (2.4%)** | 295 (47.8%) |
 
+These generator outcomes use the rule without the 3-hour minimum run;
+with it, as served, September is 49.8% oversized and still 15 hours (2.4%)
+undersized (`ACCEPTANCE.md`).
+
 "Undersized" means the generator picked (with the 10% reserve) could not
 carry the actual hourly load; "oversized" means a smaller allowed
 configuration would have done.
@@ -117,9 +121,10 @@ saving over the operator (51.5% against 53.8% oversized).
   - as an automatic switch, at any time;
   - when the Trust banner is not green.
 - **What it costs:** in a month like September the rule oversizes about
-  half the time. That is still below the 65% seen in the operator's own
-  practice from May to August, but the September comparison with the
-  operator was not computed, so we do not claim a saving for September.
+  half the time. The operator's own September choices were computed later
+  ([ACCEPTANCE.md](ACCEPTANCE.md)): 55.5% oversized, against 48.2% for the
+  advice on the same hours, so the saving in September is small, and after
+  the first week almost nil (51.5% against 53.8%).
 
 ## Limits of this test
 

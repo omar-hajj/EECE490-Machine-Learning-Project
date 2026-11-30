@@ -1,9 +1,9 @@
 # Week 2 results: model choice, generator advice, missing inputs
 
-Updated November 15, 2026. Everything here uses Azm data before
-September 1, 2026. **September is still unopened.** Every number comes from a
-logged run (`results/run_log.csv`) and can be reproduced with the commands at
-the end.
+Written November 15, 2026, before the September test, from Azm data
+before September 1. Sections marked "added November 30" were written after
+the test and say which month they use. Every number comes from a logged run
+(`results/run_log.csv`) and can be reproduced with the commands at the end.
 
 ## Decision in one paragraph
 
@@ -57,7 +57,7 @@ What this shows:
   July and August.
 - **Forecast weather adds nothing** (16.7% vs 16.3%). It is therefore not an
   input of the served model. This matches the earlier load-only result in
-  `MODEL_RESULTS.md`.
+  `archive/MODEL_RESULTS.md`.
 - **Modelling the change from last week** (the roadmap's idea for the
   September jump) did not help XGBoost on these months. Ridge already uses
   last week's value linearly, so it can follow a rise in level without that
@@ -103,6 +103,12 @@ The operator never undersized but ran a larger unit than needed in two
 hours out of three. The forecast rule would cut that to one in five, at the
 cost of 9 hours (0.4%) where the picked unit's observed maximum was below
 the actual hourly load.
+
+These figures use the forecast rule without the 3-hour minimum run.
+`ACCEPTANCE.md` repeats the comparison with the rule exactly as served
+(minimum run included) and adds September: May to August 20.6% oversized and
+0.5% undersized (14 of 2,699 hours); September 48.2% against the operator's
+55.5%.
 
 Read this with care:
 
@@ -262,10 +268,10 @@ means larger), the banner, and a switch to try the missing-data cases. Past
 days can overlay what actually happened. The page holds no model; it shows
 what the API returns.
 
-## What is still open
+## What was still open at the time, and what happened
 
 - **September final test**: run once on November 15; see
-  [FINAL_RESULTS.md](FINAL_RESULTS.md).
+  [FINAL_RESULTS.md](FINAL_RESULTS.md) and [ACCEPTANCE.md](ACCEPTANCE.md).
 - Done since (see `WEEK3_ANALYSIS.md`): Household 3 transfer check, error
   analysis, Why panel, Backtest page, Failure gallery.
 - **Docker**: built and run on November 16 (Docker Desktop 4.99, engine

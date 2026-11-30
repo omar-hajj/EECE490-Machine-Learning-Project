@@ -100,8 +100,9 @@ The API returns these effects for the peak hour of every plan
 ## 3. Robustness and distribution shift
 
 - **The known risk** is September: the roadmap notes weekday mornings near
-  500 kW, above anything in training (highest 395 kW). This has not been
-  measured yet because September is unopened.
+  500 kW, above anything in training (highest 395 kW). This had not been
+  measured when this section was written; the September test has since
+  measured it (peak 462 kW; see `FINAL_RESULTS.md`).
 - **June is the rehearsal we have.** Load jumped in June (highest 395 kW
   against 211 kW in May). The XGBoost P90 fell to 79% coverage with 35
   undersized hours; the served method held 91% with 10. The margin is

@@ -2,7 +2,7 @@
 
 > **Superseded for the API (November 15, 2026).** The service described
 > under "Local API" below was replaced by the one in
-> [WEEK2_RESULTS.md](WEEK2_RESULTS.md), which serves an upper estimate and
+> [WEEK2_RESULTS.md](../WEEK2_RESULTS.md), which serves an upper estimate and
 > generator advice. The backtest and calibration results here still stand.
 
 The approved May–July checks, July split calibration and local API demo are
