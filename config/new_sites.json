@@ -1,0 +1,35 @@
+{
+  "note": "Sites added on 2026-11-30 from the MoreData folder. Kept apart from config/sites.json, which run_baselines.py reads for the original data ZIP.",
+  "sites": [
+    {
+      "site_id": "souraya",
+      "site_name": "Souraya building",
+      "location": "Mtaylib, near the US Embassy in Awkar (stated by the team, 2026-11-30)",
+      "latitude": null,
+      "longitude": null,
+      "source_file": "Building_log_20260601-0000_to_20261126-2331.zip (Victron VRM data export)",
+      "period": "2026-06-01 to 2026-11-26",
+      "system": "Off-grid in this period: Victron inverters, battery, AC-coupled PV, one generator on AC input 2; AC input 1 never active",
+      "power_unit": "W in the source; kW after preparation",
+      "meter_clock": "Asia/Beirut with summer time (the log repeats 23:00 on 2026-10-24, when clocks went back)",
+      "generator_capacity_kw": null,
+      "status": "used: hourly load and net load, evaluated in NEW_SITES.md"
+    },
+    {
+      "site_id": "starco",
+      "site_name": "Starco, Beirut Souks",
+      "location": "Beirut Souks (stated by the team, 2026-11-30)",
+      "source_file": "Beirut-Starco/ (10 monthly meter-reading exports, January to October 2026)",
+      "content": "One snapshot a month of cumulative counters for about 260 meters (electricity, water, gas, heat, cooling)",
+      "status": "not used: monthly snapshots cannot support an hourly day-ahead forecast"
+    },
+    {
+      "site_id": "aub_mayfair",
+      "site_name": "AUB Mayfair",
+      "location": "Sidani Street, Hamra, Beirut (stated by the team, 2026-11-30)",
+      "source_file": "AUB-Mayfair/Trend Log.xls and Trend Log.pdf",
+      "content": "12-hour averages of one series labelled 'Total_Active_Power_kW_Solar_Pm_16_PH1', site 'AUB-MC', 2026-01-01 to 2026-11-20",
+      "status": "not used: 12-hour averages of a solar meter, not hourly building load (the AUB-MC label was confirmed by the team as not a concern)"
+    }
+  ]
+}
