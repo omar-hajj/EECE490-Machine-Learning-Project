@@ -13,7 +13,7 @@
     "maximum_nmae": null,
     "maximum_nmae_gap": null,
     "evaluation_requirement": "Unseen-site evaluation without that site's history as model input, training data, or normalization input",
-    "results_report": "LOCATION_ONLY_RESULTS.md"
+    "results_report": "archive/LOCATION_ONLY_RESULTS.md"
   },
   "generator_policy": {
     "parallel_operation_confirmed_by_user": true,

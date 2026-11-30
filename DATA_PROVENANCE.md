@@ -339,7 +339,7 @@ In order of application. The full approved rules are in `BASELINE_PROTOCOL.md`.
    calendar columns (section 4) and hourly generator columns (section 6).
 10. **Weather** enters models only as forecasts available at midnight, never as
     observed future weather. Instantaneous and preceding-hour radiation values
-    are aligned separately (`MODEL_RESULTS.md`).
+    are aligned separately (`archive/MODEL_RESULTS.md`).
 
 ## Excluded files and why
 
@@ -358,7 +358,7 @@ because night-time and outage zeros match trivially:
 | Industrial 2 | Copy of Industrial 1 | **Not a copy:** no identical non-zero readings. Its load is almost always near zero (median 0.03 W) with bursts up to 1,258 W. The bursts move with Industrial 1 (correlation 0.88): in its 402 hours above 100 W, Industrial 1's median is 448 W against 242 W overall. Likely a sub-meter, not an independent site. | Excluded: data suspect, though the roadmap's reason was wrong |
 | Industrial 3 | Copy of Industrial 1 | **Not a copy.** Median load is 3.1 W with bursts up to 1,207 W, correlated with Industrial 1 (0.86) and Industrial 2 (0.98) | Excluded: data suspect, though the roadmap's reason was wrong |
 | Industrial 2, July 2025 | Listed separately | Not checked: July is the final-test month and was not opened | Excluded anyway, since the whole site is excluded |
-| Municipality | Listed | Its clock behaves differently from the other six sites at the March 2025 change (`VILLAGE_CLOCK_INSPECTION.md`). Its monthly median load swings from 11 W (Jan) to 404 W (Feb), 22 W (Apr) and 683 W (May). | Excluded: confirmed |
+| Municipality | Listed | Its clock behaves differently from the other six sites at the March 2025 change (`archive/VILLAGE_CLOCK_INSPECTION.md`). Its monthly median load swings from 11 W (Jan) to 404 W (Feb), 22 W (Apr) and 683 W (May). | Excluded: confirmed |
 
 Household 3, by contrast, has a plausible seasonal pattern: monthly median
 load of 646 W in August 2024, 209 W in April 2025 and 403 W in June 2025. It
