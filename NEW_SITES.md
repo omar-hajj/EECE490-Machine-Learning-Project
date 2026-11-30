@@ -128,6 +128,56 @@ at midnight):
   ("Total (day-ahead) forecasted consumption") is the manufacturer's and was
   not verified. Only days with a value and all 24 hours are compared.
 
+## One model for all sites (pooling)
+
+Question: does one model trained on Azm, Household 3 and Souraya together
+beat one model per site? Script: `scripts/pooled_sites.py --archive <zip>`
+(module `src/lebanon_energy/models/pooled.py`), results in `outputs/pooled/`.
+
+How it was set up:
+
+- Target: hourly **load** at every site (not net load, so these numbers
+  differ from Azm's net-load results elsewhere).
+- Each site's load and history inputs are divided by its own average load
+  before its test month, so a 120 kW campus and a 6 kW building share one
+  scale; forecasts are converted back to kW before scoring.
+- Same inputs for every model, plus the site's name. 14,572 training rows:
+  Azm 3,606, Household 3 6,866, Souraya 4,100.
+- **Strict timing:** a forecast learns only from rows that existed at its
+  midnight, at any site. Household 3 (2024 to 2025) is therefore training
+  data for every 2026 forecast; its own months cannot use 2026 data and are
+  not scored.
+- Ridge strength chosen on each site's development month (Azm August,
+  Souraya October), separately for per-site and pooled models. XGBoost uses
+  the project's fixed settings.
+- The test months were already opened, so their scores are a comparison,
+  not a new clean test.
+
+| Error (nMAE) | Azm, August (development) | Azm, September (test) | Souraya, October (development) | Souraya, November (test) |
+| --- | ---: | ---: | ---: | ---: |
+| Same hour last week | 17.4% | 21.5% | 23.5% | 24.5% |
+| **Per-site Ridge** | **13.3%** | 17.9% | 19.1% | 20.7% |
+| **Per-site XGBoost** | 15.8% | **15.1%** | **18.0%** | **19.7%** |
+| Pooled Ridge | 19.9% | 27.8% | 20.0% | 22.8% |
+| Pooled XGBoost | 17.1% | 21.3% | 18.4% | 20.3% |
+
+- **Pooling does not help.** At Azm it is clearly worse: the best pooled
+  model is 4.5 kW per hour worse than the best per-site model in August and
+  11.8 kW worse in September (both p < 0.001). At Souraya it is about the
+  same or slightly worse (0.02 to 0.04 kW; p = 0.21 in October, 0.03 in
+  November).
+- **Why:** the sites have different daily shapes. A campus follows a class
+  timetable; a home and an apartment building peak in the evening. A pooled
+  linear model shares one hour-of-week shape across all sites, and Household
+  3, the largest site by rows, pulls that shape towards a home's. XGBoost can
+  split on the site's name and recovers most of the gap, but still does not
+  beat a model of the site alone.
+- Pooled models do have the smallest bias (MBE near zero at both sites):
+  other sites' data steadies the overall level, but not the hourly shape.
+- **Conclusion for the project:** keep one model per site. Pooling would
+  only be worth revisiting for sites of the same kind (several campuses, or
+  several apartment buildings), which this data does not have.
+
 ## What this does not cover
 
 - **No generator advice for Souraya.** It has one generator, so the decision
