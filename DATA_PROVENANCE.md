@@ -375,6 +375,17 @@ has one masked freeze (section 2) and a consistent power balance (section 3).
 | `El Qlaiaat history_export 2018.xlsx` | 2018 weather workbook | No | Not checked |
 | `LebanonSystem.xlsx`, `220 kV Network.doc`, `Data_year_karoun.m`, `IEEE9.txt` | Regional power-system material; Karoun 2016 is the roadmap's stretch goal | No | Not checked |
 
+## Data added on November 30, 2026
+
+A second folder (`MoreData`, outside the repository, never modified) holds
+three more sources: the Souraya building's Victron log (used), monthly
+meter readings for Starco in the Beirut Souks (not used: monthly snapshots),
+and a 12-hour solar trend log labelled AUB-MC (not used: not hourly load).
+How each was read, every rule applied, and the results are in
+[NEW_SITES.md](NEW_SITES.md); locations and status are in
+`config/new_sites.json`. The same publication rule applies: none of it is
+committed.
+
 ## Publication permission
 
 Not established. Whether the school allows its data to be published in a

@@ -10,6 +10,7 @@ site for checking that the method transfers.
 |---|---|
 | [FINAL_RESULTS.md](FINAL_RESULTS.md) | **September final test**: results table, what held, what failed, final recommendation |
 | [MODEL_TUNING.md](MODEL_TUNING.md) | Model scored with the course's chapter 6 metrics (MBE/MAE/RMSE, train-test gap, confusion matrix, McNemar, Z-test) and tuned on validation folds; the tuned model is not yet served; clean test of the tuning on Household 3's July |
+| [NEW_SITES.md](NEW_SITES.md) | Third site (Souraya building, Victron log): preparation, results, comparison with the building's own commercial forecast; why the Starco and AUB-Mayfair files could not be used |
 | [WEEK2_RESULTS.md](WEEK2_RESULTS.md) | Model choice, generator advice, missing-input test, leakage check |
 | [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md) | Error analysis, 3 worst days, explainability, distribution shift, human oversight, Household 3 transfer, limitations, final-test procedure |
 | [GENERATORS.md](GENERATORS.md) | Observed capacities, draft selection rule, wrong-generator metric |
@@ -107,6 +108,7 @@ this folder, after `run_baselines.py` (Quick start). Outputs go to
 | Input effects (explainability) | WEEK3_ANALYSIS.md | `explain_model.py` | `build_serving_bundle.py` |
 | Chapter 6 metrics and statistical tests | MODEL_TUNING.md | `score_course_metrics.py` | `walk_forward.py` |
 | Tuning (regularization, features, ensemble, sizing rule) | MODEL_TUNING.md | `tune_model.py` | `walk_forward.py` |
+| Souraya building (new site) | NEW_SITES.md | `prepare_victron_site.py --archive <zip>`, then `evaluate_new_site.py` | the MoreData folder |
 | Household 3 July test of the tuning | MODEL_TUNING.md, results/final_test_household_3.json | **Already run once; do not rerun.** `transfer_test.py --archive <zip>` rehearses on June | |
 | Household 3 transfer | WEEK3_ANALYSIS.md | `walk_forward.py --site household_3` | baselines |
 | September final test | FINAL_RESULTS.md, results/final_test_azm.json | **Already run once; do not rerun.** `final_test.py` without `--open-test-set` rehearses on August | |
