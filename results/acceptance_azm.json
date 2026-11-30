@@ -1,0 +1,165 @@
+{
+  "run_time_utc": "2026-11-30T10:50:14.988317+00:00",
+  "undersized_limit": 0.01,
+  "condition_written": "2026-11-30, after the September test had been opened (see ACCEPTANCE.md)",
+  "source_sha256": "f7de0f76ca533604134a4968be672c53c49116a37c860babd9bdb15c23b367aa",
+  "september_hours_with_no_generator_running": 26,
+  "periods": {
+    "May-August (rolling origin)": {
+      "all_scored_hours": {
+        "rule": {
+          "hours": 2699,
+          "undersized": 14,
+          "oversized": 578,
+          "undersized_share": 0.005187106335679882,
+          "oversized_share": 0.21415339014449797
+        }
+      },
+      "hours_with_one_operator_configuration": {
+        "rule": {
+          "hours": 2519,
+          "undersized": 9,
+          "oversized": 519,
+          "undersized_share": 0.003572846367606193,
+          "oversized_share": 0.20603414053195712
+        },
+        "operator": {
+          "hours": 2519,
+          "undersized": 0,
+          "oversized": 1642,
+          "undersized_share": 0.0,
+          "oversized_share": 0.6518459706232632
+        }
+      },
+      "verdict": {
+        "A_undersized_at_most_1pct": true,
+        "B_less_oversizing_than_operator": true,
+        "C_every_hour_planned_without_meter_data": true,
+        "passes": true,
+        "sensitivity_A": {
+          "0.5%": true,
+          "1.0%": true,
+          "2.0%": true,
+          "3.0%": true
+        }
+      }
+    },
+    "September (test)": {
+      "all_scored_hours": {
+        "rule": {
+          "hours": 617,
+          "undersized": 15,
+          "oversized": 307,
+          "undersized_share": 0.024311183144246355,
+          "oversized_share": 0.49756888168557534
+        }
+      },
+      "hours_with_one_operator_configuration": {
+        "rule": {
+          "hours": 492,
+          "undersized": 8,
+          "oversized": 237,
+          "undersized_share": 0.016260162601626018,
+          "oversized_share": 0.4817073170731707
+        },
+        "operator": {
+          "hours": 492,
+          "undersized": 0,
+          "oversized": 273,
+          "undersized_share": 0.0,
+          "oversized_share": 0.5548780487804879
+        }
+      },
+      "verdict": {
+        "A_undersized_at_most_1pct": false,
+        "B_less_oversizing_than_operator": true,
+        "C_every_hour_planned_without_meter_data": true,
+        "passes": false,
+        "sensitivity_A": {
+          "0.5%": false,
+          "1.0%": false,
+          "2.0%": true,
+          "3.0%": true
+        }
+      }
+    },
+    "September days 1-7 (start of term)": {
+      "all_scored_hours": {
+        "rule": {
+          "hours": 164,
+          "undersized": 14,
+          "oversized": 62,
+          "undersized_share": 0.08536585365853659,
+          "oversized_share": 0.3780487804878049
+        }
+      },
+      "hours_with_one_operator_configuration": {
+        "rule": {
+          "hours": 133,
+          "undersized": 7,
+          "oversized": 52,
+          "undersized_share": 0.05263157894736842,
+          "oversized_share": 0.39097744360902253
+        },
+        "operator": {
+          "hours": 133,
+          "undersized": 0,
+          "oversized": 80,
+          "undersized_share": 0.0,
+          "oversized_share": 0.6015037593984962
+        }
+      },
+      "verdict": {
+        "A_undersized_at_most_1pct": false,
+        "B_less_oversizing_than_operator": true,
+        "C_every_hour_planned_without_meter_data": true,
+        "passes": false,
+        "sensitivity_A": {
+          "0.5%": false,
+          "1.0%": false,
+          "2.0%": false,
+          "3.0%": false
+        }
+      }
+    },
+    "September days 8-30": {
+      "all_scored_hours": {
+        "rule": {
+          "hours": 453,
+          "undersized": 1,
+          "oversized": 245,
+          "undersized_share": 0.002207505518763797,
+          "oversized_share": 0.5408388520971302
+        }
+      },
+      "hours_with_one_operator_configuration": {
+        "rule": {
+          "hours": 359,
+          "undersized": 1,
+          "oversized": 185,
+          "undersized_share": 0.002785515320334262,
+          "oversized_share": 0.5153203342618384
+        },
+        "operator": {
+          "hours": 359,
+          "undersized": 0,
+          "oversized": 193,
+          "undersized_share": 0.0,
+          "oversized_share": 0.5376044568245125
+        }
+      },
+      "verdict": {
+        "A_undersized_at_most_1pct": true,
+        "B_less_oversizing_than_operator": true,
+        "C_every_hour_planned_without_meter_data": true,
+        "passes": true,
+        "sensitivity_A": {
+          "0.5%": true,
+          "1.0%": true,
+          "2.0%": true,
+          "3.0%": true
+        }
+      }
+    }
+  }
+}

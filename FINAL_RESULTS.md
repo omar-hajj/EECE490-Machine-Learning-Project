@@ -95,6 +95,13 @@ All three are under-forecasts at the morning switch-on (07:00–08:00).
 
 ## Final recommendation
 
+**Against the acceptance condition** ([ACCEPTANCE.md](ACCEPTANCE.md), written
+after this test): the advice **passes in May to August** (0.5% undersized;
+20.6% oversized against the operator's 65.2%) and **fails in September as a
+whole** (2.4% undersized against a 1% limit), entirely because of the first
+week of term (8.5%). After the first week it passes again, but with almost no
+saving over the operator (51.5% against 53.8% oversized).
+
 - **Is ML worth it over the baseline here?** Yes, but for the calibrated
   upper estimate rather than for accuracy. The forecast is only about two
   points better than "same hour last week" (20.2% against 22.4%). The
