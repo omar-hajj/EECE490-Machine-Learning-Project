@@ -14,6 +14,9 @@ Safeguards:
 
 Rehearsal:  python scripts/final_test.py --archive <data zip>
 Real run:   python scripts/final_test.py --archive <data zip> --open-test-set
+Re-check:   python scripts/final_test.py --archive <data zip> --verify-recorded
+            (after the real run: repeats it, writes no new record, and compares every
+            score with results/final_test_azm.json; for an independent reviewer)
 """
 
 import argparse
@@ -63,6 +66,20 @@ def evaluate(net, start, end, configuration, policy, holidays, progress=None):
     return table, summary, label
 
 
+def compare(recorded, repeated):
+    """Absolute difference for every numeric score present in both summaries of the test month."""
+    differences = {}
+
+    def walk(a, b, path):
+        if isinstance(a, dict) and isinstance(b, dict):
+            for key in a.keys() & b.keys():
+                walk(a[key], b[key], f"{path}/{key}")
+        elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+            differences[path] = abs(float(a) - float(b))
+    walk(recorded, repeated, "")
+    return differences
+
+
 def main():
     from threadpoolctl import threadpool_limits
 
@@ -70,6 +87,8 @@ def main():
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--open-test-set", action="store_true",
                         help="Read and score the reserved test month. Allowed once.")
+    parser.add_argument("--verify-recorded", action="store_true",
+                        help="Repeat the recorded final test and compare with the record (writes no new record)")
     parser.add_argument("--protocol", type=Path, default=Path("config/baseline.json"))
     parser.add_argument("--sites", type=Path, default=Path("config/sites.json"))
     parser.add_argument("--config", type=Path, default=Path("config/walk_forward.json"))
@@ -82,14 +101,19 @@ def main():
     validation_start = datetime.fromisoformat(protocol["azm"]["validation_start"])
     test_start = datetime.fromisoformat(protocol["azm"]["validation_end_exclusive"])
     test_end = datetime.fromisoformat(protocol["azm"]["reserved_test_end_exclusive"])
-    if args.open_test_set:
+    if args.verify_recorded:
+        if not RECORD.exists():
+            raise SystemExit(f"Nothing to verify: {RECORD} does not exist.")
+        start, end, mode = test_start, test_end, "verification_of_recorded_final_test"
+    elif args.open_test_set:
         if RECORD.exists():
             raise SystemExit(f"Refusing to run: {RECORD} exists, so the test set was already opened. "
                              "The final test is run once.")
         start, end, mode = test_start, test_end, "final_test"
     else:
         start, end, mode = validation_start, test_start, "rehearsal_on_validation_month"
-    output_dir = args.output_dir or Path("outputs/final_test" if args.open_test_set else "outputs/final_test_rehearsal")
+    output_dir = args.output_dir or Path("outputs/final_test_verify" if args.verify_recorded else
+                                         "outputs/final_test" if args.open_test_set else "outputs/final_test_rehearsal")
     source_sha256 = file_sha256(args.archive)
     net, preparation = read_net_load(args.archive, sites, protocol, end)
     policy = load_policy(args.policy)
@@ -100,7 +124,7 @@ def main():
     report = {"run_time_utc": datetime.now(timezone.utc).isoformat(), "mode": mode, "site_id": "azm",
               "target": "signed_net_load_kw = campus_load_kw - solar_pv_kw", "unit": "kW",
               "scored_period": [start.isoformat(), end.isoformat()], "warm_up_days": WARM_UP_DAYS,
-              "test_period_scored": bool(args.open_test_set), "configuration": configuration,
+              "test_period_scored": bool(args.open_test_set or args.verify_recorded), "configuration": configuration,
               "reserve_margin_fraction": policy[2], "preparation": preparation,
               "source_sha256": source_sha256, "source_unchanged": file_sha256(args.archive) == source_sha256,
               "policy_sha256": file_sha256(args.policy), "config_sha256": file_sha256(args.config),
@@ -133,7 +157,13 @@ def main():
                         "identifier_sha256": report["code_sha256"]["final_test.py"][:12]}
                        for metric, value in metrics.items()]
     run_log.append(logged)
-    if args.open_test_set:
+    if args.verify_recorded:
+        recorded = json.loads(RECORD.read_text(encoding="utf-8"))["summary"]["periods"][label]
+        differences = compare(recorded, section)
+        largest = max(differences.values()) if differences else 0.0
+        print(f"Verification against {RECORD.name}: {len(differences)} scores compared, largest absolute difference "
+              f"{largest:.2e}. " + ("MATCH (within 1e-6)." if largest <= 1e-6 else "DIFFERENT: see the scores above."))
+    elif args.open_test_set:
         RECORD.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
         print(f"Final test recorded in {RECORD}. Do not rerun.")
     print(summary_markdown(report))

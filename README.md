@@ -8,6 +8,8 @@ site for checking that the method transfers.
 
 | Read this | For |
 |---|---|
+| **[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)** | **Start here: the problem on one real day, how to run it, a case with its expected result, two difficult cases, and checks you can rerun** |
+| [ACCEPTANCE.md](ACCEPTANCE.md) | When the advice is worth using, against the operator's own choices, with the verdict by period |
 | [FINAL_RESULTS.md](FINAL_RESULTS.md) | **September final test**: results table, what held, what failed, final recommendation |
 | [MODEL_TUNING.md](MODEL_TUNING.md) | Model scored with the course's chapter 6 metrics (MBE/MAE/RMSE, train-test gap, confusion matrix, McNemar, Z-test) and tuned on validation folds; the tuned model is not yet served; clean test of the tuning on Household 3's July |
 | [NEW_SITES.md](NEW_SITES.md) | Third site (Souraya building, Victron log): preparation, results, comparison with the building's own commercial forecast; why the Starco and AUB-Mayfair files could not be used |
@@ -112,6 +114,8 @@ this folder, after `run_baselines.py` (Quick start). Outputs go to
 | One model for all sites, against per-site models | NEW_SITES.md | `pooled_sites.py --archive <zip>` | `prepare_victron_site.py` |
 | Household 3 July test of the tuning | MODEL_TUNING.md, results/final_test_household_3.json | **Already run once; do not rerun.** `transfer_test.py --archive <zip>` rehearses on June | |
 | Household 3 transfer | WEEK3_ANALYSIS.md | `walk_forward.py --site household_3` | baselines |
+| September final test, repeated and compared with the record | FINAL_RESULTS.md | `final_test.py --archive <zip> --verify-recorded` | |
+| Acceptance verdict against the operator | ACCEPTANCE.md, results/acceptance_azm.json | `check_acceptance.py --archive <zip>` | backtest tables |
 | September final test | FINAL_RESULTS.md, results/final_test_azm.json | **Already run once; do not rerun.** `final_test.py` without `--open-test-set` rehearses on August | |
 
 Tested with Python 3.12 and 3.13. On some Windows machines the first import
