@@ -7,7 +7,12 @@ estimate, wrong-generator hours, and hours left without any forecast.
 
 Weather is not an input of the served model (it did not reduce the error,
 WEEK2_RESULTS.md), so "weather forecast missing" changes nothing here; the
-report states that rather than simulating it. September is never read.
+report states that rather than simulating it.
+
+By default only August (validation) is used. --test-month september reads
+September from the source ZIP and runs the same scenarios there: the month
+the fallback margin window was not chosen on, so a fair check of the
+constraint. September had already been opened by the final test.
 """
 
 import argparse
@@ -84,7 +89,7 @@ def evaluate(bundle, load, pv, first_day, end_day):
 
 
 def summary_markdown(report):
-    lines = ["# Missing-input test (Azm, validation month)", "",
+    lines = [f"# Missing-input test (Azm, {report.get('split', 'August (validation)')})", "",
              f"Days {report['first_day'][:10]} to {report['last_day'][:10]}, forecast through the served API function. "
              "Weather is not an input, so a missing weather forecast has no effect.", "",
              "| Scenario | Fallback | Hours with no forecast | Net nMAE | Upper coverage | Undersized hours | Oversized hours | Changes per day |",
@@ -110,21 +115,34 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--baseline-dir", type=Path, default=Path("outputs/baselines_confirmed_azm"))
     parser.add_argument("--bundle", type=Path, default=Path("outputs/serving/azm_bundle.joblib"))
-    parser.add_argument("--output-dir", type=Path, default=Path("outputs/missing_inputs"))
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--test-month", choices=["september"], help="Score September instead of August")
+    parser.add_argument("--archive", type=Path, help="Data ZIP; needed with --test-month")
     args = parser.parse_args()
-    _, groups, series, _ = load_inputs(args.baseline_dir)
     bundle = joblib.load(args.bundle)
-    group = groups[("azm", "load")]
-    first_day = max(datetime.fromisoformat(group["validation_start"]), bundle["training_end_exclusive"])
-    end_day = datetime.fromisoformat(group["validation_end_exclusive"])
+    if args.test_month:
+        from .fairness import read_azm_hourly
+        if args.archive is None:
+            raise SystemExit("--test-month needs --archive")
+        hourly = read_azm_hourly(args.archive, datetime(2026, 10, 1))
+        load, pv = hourly["load"], hourly["pv"]
+        first_day, end_day, split = datetime(2026, 9, 1), datetime(2026, 10, 1), "September (test, already opened)"
+    else:
+        _, groups, series, _ = load_inputs(args.baseline_dir)
+        load, pv = series[("azm", "load")], series[("azm", "pv")]
+        group = groups[("azm", "load")]
+        first_day = max(datetime.fromisoformat(group["validation_start"]), bundle["training_end_exclusive"])
+        end_day = datetime.fromisoformat(group["validation_end_exclusive"])
+        split = "August (validation)"
+    output_dir = args.output_dir or Path("outputs/missing_inputs" + ("_september" if args.test_month else ""))
     report = {"run_time_utc": datetime.now(timezone.utc).isoformat(), "site_id": "azm",
               "first_day": first_day.isoformat(), "last_day": (end_day - timedelta(days=1)).isoformat(),
-              "model_sha256": file_sha256(args.bundle), "test_period_scored": False,
+              "model_sha256": file_sha256(args.bundle), "test_period_scored": bool(args.test_month), "split": split,
               "weather_missing": "no effect: weather is not an input of the served model",
-              "scenarios": evaluate(bundle, series[("azm", "load")], series[("azm", "pv")], first_day, end_day)}
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    (args.output_dir / "results.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
-    (args.output_dir / "summary.md").write_text(summary_markdown(report), encoding="utf-8")
+              "scenarios": evaluate(bundle, load, pv, first_day, end_day)}
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "results.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
+    (output_dir / "summary.md").write_text(summary_markdown(report), encoding="utf-8")
     from . import run_log
     logged = []
     for name, entry in report["scenarios"].items():
@@ -135,7 +153,7 @@ def main():
                            oversized_hours=entry["generator_choice"]["oversized_hours"],
                            generator_changes_per_day=entry["generator_changes_per_day"])
         logged += [{"run_time_utc": report["run_time_utc"], "script": "evaluate_missing_inputs", "site_id": "azm",
-                    "split": "August (validation)", "method": name, "metric": metric, "value": value,
+                    "split": split, "method": name, "metric": metric, "value": value,
                     "hours": entry["observed_hours"], "identifier_sha256": report["model_sha256"][:12]}
                    for metric, value in metrics.items()]
     run_log.append(logged)

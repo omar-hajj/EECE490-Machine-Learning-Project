@@ -432,3 +432,42 @@ run_time_utc,script,site_id,split,method,metric,value,hours,identifier_sha256
 2026-11-30T10:53:48.646013+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday_plus_recent_errors,undersized_hours,15,617,8f6e2b4c9fa1
 2026-11-30T10:53:48.646013+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday_plus_recent_errors,oversized_hours,295,617,8f6e2b4c9fa1
 2026-11-30T10:53:48.646013+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday_plus_recent_errors,coverage,0.8865478119935171,617,8f6e2b4c9fa1
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",full_inputs|with_fallback,hours_without_forecast,0,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",full_inputs|with_fallback,nmae,0.223834752886012,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",full_inputs|with_fallback,coverage,0.8600883652430045,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",full_inputs|with_fallback,undersized_hours,17,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",full_inputs|with_fallback,oversized_hours,318,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",full_inputs|with_fallback,generator_changes_per_day,5.133333333333334,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|with_fallback,hours_without_forecast,0,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|with_fallback,nmae,0.2341336922182163,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|with_fallback,coverage,0.8262150220913107,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|with_fallback,undersized_hours,18,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|with_fallback,oversized_hours,259,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|with_fallback,generator_changes_per_day,4.933333333333334,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|without_fallback,hours_without_forecast,225,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|without_fallback,nmae,0.23997502224915268,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|without_fallback,coverage,0.8634361233480177,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|without_fallback,undersized_hours,14,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|without_fallback,oversized_hours,217,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_6_hours_missing|without_fallback,generator_changes_per_day,7.366666666666666,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_24_hours_missing|with_fallback,hours_without_forecast,0,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_24_hours_missing|with_fallback,nmae,0.23217558696471266,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_24_hours_missing|with_fallback,coverage,0.7658321060382917,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_24_hours_missing|with_fallback,undersized_hours,35,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_24_hours_missing|with_fallback,oversized_hours,205,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_24_hours_missing|with_fallback,generator_changes_per_day,3.7666666666666666,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_24_hours_missing|without_fallback,hours_without_forecast,679,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_8_days_missing|with_fallback,hours_without_forecast,0,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_8_days_missing|with_fallback,nmae,0.4031726203230504,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_8_days_missing|with_fallback,coverage,0.44624447717231225,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_8_days_missing|with_fallback,undersized_hours,96,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_8_days_missing|with_fallback,oversized_hours,61,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_8_days_missing|with_fallback,generator_changes_per_day,4.733333333333333,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",last_8_days_missing|without_fallback,hours_without_forecast,679,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,hours_without_forecast,0,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,nmae,0.4031726203230504,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,coverage,0.44624447717231225,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,undersized_hours,96,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,oversized_hours,61,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,generator_changes_per_day,4.733333333333333,679,4db9445c7399
+2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|without_fallback,hours_without_forecast,679,679,4db9445c7399

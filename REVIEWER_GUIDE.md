@@ -56,7 +56,41 @@ docker compose up --build
 Then open http://localhost:8501 (the page) and http://localhost:8000/docs
 (the API). Without Docker, start `uvicorn` and `streamlit` as in the README.
 
-## 3. A representative case and its expected result
+## 3a. A fresh task you can run without the private data
+
+The Docker setup and the **Add a site** view run from a plain clone of this
+repository, with no data ZIP. Checked from a fresh clone on 2026-11-30.
+
+```powershell
+docker compose up --build
+```
+
+Open http://localhost:8501. The Azm view says "Meter history not found"
+(expected without the data). Then:
+
+1. In the sidebar choose **+ Add a site**.
+2. Site name: `Example workshop`.
+3. Upload `docs/example_site_history.csv` (a synthetic site: 42 days,
+   half-hourly, in watts, with solar).
+4. Power unit in the file: **W**.
+5. Optionally, under Generators, add `Small` 30 kW and `Large` 60 kW.
+6. Click **Add the site**.
+
+| | Expected |
+| --- | --- |
+| Read line | "1,008 hours over 42 days, 02 Mar 2026 to 12 Apr 2026. Net load = load minus PV." |
+| Plan for | Monday 13 April 2026 |
+| Banner | Green, "Inputs complete" |
+| Highest load to plan for | **45 kW** (44.7) at 08:00; forecast peak 42 kW at 08:00 |
+| With the two generators | **Small 00:00 to 08:00, Large 08:00 to 18:00, Small 18:00 to 24:00** |
+| History check | Forecast error **1.2 kW** (5% of average load), baseline 1.2 kW, against the baseline **"worse"**, hours below the upper estimate **95%** |
+| Sidebar | The new site appears under Sites |
+
+The "worse" is correct: the synthetic file repeats the same week with
+random noise, so "same hour last week" is already near-perfect. The page
+reports this rather than claiming a gain.
+
+## 3b. A representative Azm case and its expected result (needs the data)
 
 In the page: site **Azm**, view **Tomorrow**, set **Plan for** to
 **2026-08-11**, switch on **Show what actually happened**.
@@ -95,7 +129,11 @@ It is why the recommendation says not to use it in the first week of a term.
 
 > In ordinary months, the advice cuts the operator's oversized hours from
 > 65% to about 21% while keeping undersized hours at 0.5%; it fails the
-> safety condition only at the start of term.
+> safety condition only at the start of term. Most of the safety comes
+> from the margin; the model's own contribution is less waste at equal
+> safety (shown against a baseline given the same holidays and margin).
+
+- Fair-baseline check and the September constraint test: [WEEK2_RESULTS.md](WEEK2_RESULTS.md).
 
 - Acceptance condition and verdict by period: [ACCEPTANCE.md](ACCEPTANCE.md).
 - The test month, opened once: [FINAL_RESULTS.md](FINAL_RESULTS.md).

@@ -115,7 +115,42 @@ Read this with care:
 - The operator may have reasons we cannot see (maintenance, a unit out of
   service, rotation of running hours). This still needs the school's answer.
 
-## What the API now returns
+## Is the comparison fair? (added November 30)
+
+`scripts/check_baseline_fairness.py --archive <zip>` gives the "same hour
+last week" baseline, step by step, what the served model has: the same
+holiday rule, then the same safety margin (upper range of its own errors at
+that hour over the last 28 days). Effort is already equal: the served Ridge
+strength (alpha 1) was fixed in advance, not tuned. Decisions use the same
+rule and 10% reserve.
+
+| May to August, 2,528 hours | Error | Undersized | Oversized |
+| --- | ---: | ---: | ---: |
+| Last week | 19.0% | 67 (2.7%) | 118 (4.7%) |
+| Last week + holidays | 17.5% | 65 (2.6%) | 107 (4.2%) |
+| Last week + holidays + safety margin | | 20 (0.8%) | 681 (26.9%) |
+| Served model, no margin | 16.3% | 52 (2.1%) | 129 (5.1%) |
+| **Served model + margin (what is served)** | | **14 (0.6%)** | **518 (20.5%)** |
+
+| September (test month, already opened), 617 hours | Error | Undersized | Oversized |
+| --- | ---: | ---: | ---: |
+| Last week + holidays | 22.4% | 58 (9.4%) | 54 (8.8%) |
+| Last week + holidays + safety margin | | 19 (3.1%) | 377 (61.1%) |
+| **Served model + margin** | 20.2% (no margin) | **15 (2.4%)** | **295 (47.8%)** |
+
+- **The safety comes mostly from the margin, not the model.** Given the same
+  margin, even the baseline is nearly as safe (0.8% against 0.6%
+  undersized).
+- **What the model adds is less waste at equal safety:** 163 fewer oversized
+  hours in May to August (20.5% against 26.9%) and 13 points fewer in
+  September (47.8% against 61.1%). With only the margin, September's
+  oversizing (61.1%) would be worse than the operator's own (55.5%,
+  `ACCEPTANCE.md`); with the model it is better.
+- **Holiday information explains part of the baseline's gap** (19.0% to
+  17.5% error) but not all of it: the model stays more accurate on equal
+  information (1.0 kW per hour better, p = 0.007; September 3.2 kW, p = 0.012).
+
+
 
 `POST /forecast` (see `src/lebanon_energy/api/service.py`) returns, for each
 of the 24 hours: load, PV and net forecasts, the upper estimate, the method
@@ -173,6 +208,39 @@ fallbacks (740 observed hours):
   results with a 28-day window (coverage 67% to 71%). August is the
   validation month, so this is allowed tuning, but these August numbers are
   therefore not a clean estimate. September will be.
+
+### Missing meter data in September (added November 30)
+
+The August test above uses the month on which the fallback margin window
+was chosen, so it flatters the fallbacks. `scripts/evaluate_missing_inputs.py
+--test-month september --archive <zip>` runs the same scenarios through the
+served function on September, which played no part in that choice (it was
+already opened by the final test). 679 observed hours:
+
+| Meter data missing at midnight | Hours with no plan | Net nMAE | Upper coverage | Undersized | Oversized |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nothing | 0 | 22.4% | 86.0% | 17 (2.5%) | 318 |
+| Last 6 hours | 0 | 23.4% | 82.6% | 18 (2.7%) | 259 |
+| Last 6 hours, no fallback | **225** | 24.0% | 86.3% | 14 | 217 |
+| Last 24 hours | 0 | 23.2% | 76.6% | **35 (5.2%)** | 205 |
+| Last 24 hours, no fallback | **679 (all)** | | | | |
+| 8 days or all history | 0 | 40.3% | 44.6% | **96 (14.1%)** | 61 |
+
+**Where the system stays useful under this constraint:**
+
+- **Up to 6 hours of meter data missing:** as safe as with full data (2.7%
+  against 2.5% undersized). Without the fallbacks a third of the hours
+  would have no plan.
+- **About a day missing:** still a plan for every hour, but undersized hours
+  double (5.2%). The amber banner should be read as "check the morning hours
+  against your own judgement".
+- **More than a week missing: do not follow the plan.** The last fallback is
+  a weekday profile learned before August; it is far too low for a heavier
+  month, and 14% of hours would be undersized. Rebuilding the model bundle
+  regularly (`scripts/build_serving_bundle.py`) would refresh that profile.
+- In this month the served bundle was already a month old (trained before
+  August 1), which is why its full-input result (2.5% undersized) is
+  slightly worse than the daily-refitted final test (2.4%).
 
 ## Leakage check
 
