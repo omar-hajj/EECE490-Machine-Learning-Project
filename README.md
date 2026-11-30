@@ -109,6 +109,7 @@ this folder, after `run_baselines.py` (Quick start). Outputs go to
 | Chapter 6 metrics and statistical tests | MODEL_TUNING.md | `score_course_metrics.py` | `walk_forward.py` |
 | Tuning (regularization, features, ensemble, sizing rule) | MODEL_TUNING.md | `tune_model.py` | `walk_forward.py` |
 | Souraya building (new site) | NEW_SITES.md | `prepare_victron_site.py --archive <zip>`, then `evaluate_new_site.py` | the MoreData folder |
+| One model for all sites, against per-site models | NEW_SITES.md | `pooled_sites.py --archive <zip>` | `prepare_victron_site.py` |
 | Household 3 July test of the tuning | MODEL_TUNING.md, results/final_test_household_3.json | **Already run once; do not rerun.** `transfer_test.py --archive <zip>` rehearses on June | |
 | Household 3 transfer | WEEK3_ANALYSIS.md | `walk_forward.py --site household_3` | baselines |
 | September final test | FINAL_RESULTS.md, results/final_test_azm.json | **Already run once; do not rerun.** `final_test.py` without `--open-test-set` rehearses on August | |
