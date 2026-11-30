@@ -1,35 +1,83 @@
-# Azm generator planner (EECE 490 project)
+# Day-ahead load forecasting for Lebanese buildings (EECE 490 project)
 
-Azm's campus runs on four diesel generators of very different size. Someone
-picks which one runs each hour, without a forecast. This project forecasts
-tomorrow's net load hour by hour, adds a safety margin, and recommends the
-smallest generator that covers it, with an explanation and a warning when
-inputs are missing. The operator keeps the final decision.
+Many buildings in Lebanon run on their own diesel generators, often with
+solar and batteries, because grid power is unreliable. Whoever runs them
+decides each day which generator to run and when, usually without a
+forecast. This project forecasts a building's net load for tomorrow, hour by
+hour, from that building's own meter history, adds a safety margin, and,
+when the building's generators are known, recommends the smallest one that
+covers each hour. The operator keeps the final decision.
+
+- **Who it is for:** the facility or generator operator of a Lebanese
+  building with a meter log.
+- **Main case study:** Azm's campus in Tripoli, which runs on four diesel
+  generators of very different size. It is the one building whose
+  generators are in the data, so it gets the full generator advice.
+- **Generalisation test:** the same method, unchanged, on two more
+  buildings of different kinds in other regions: a home in the South and an
+  off-grid building in Mount Lebanon.
+- **New buildings:** the page's **Add a site** view takes any building's
+  meter history as a CSV and fits the same method to it.
 
 **Team:** Omar El Hajj, Houssein Karnib, Sami Marouni. **Status (November 30, 2026):**
-complete; the September test was run once and reproduces exactly.
+complete; each building's test month was opened once, and Azm's test
+reproduces exactly.
 
 ## Start here
 
-**[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)**: the problem on one real day, how
-to run the system (with or without the private data), a case with its
-expected result, two difficult cases, and checks you can rerun.
+**[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)**: the problem on one real day at
+Azm, how to run the system (with or without the private data), a case with
+its expected result, two difficult cases, and checks you can rerun.
 
-## Results in brief
+## Does it work beyond one building?
 
-- **Normal months (May to August):** the advice runs a larger unit than
-  needed in about 21% of hours, against 65% for what the operator actually
-  ran, and too small a unit in 0.5% of hours (the operator: 0%).
+One method, applied to each building's own history, with the settings fixed
+in advance (not tuned to any one building). Each row is that building's
+test month, a month nothing had been built on:
+
+| Building | Kind | Region | Test month | Error: same hour last week | Error: method | Error: method, tuned | Hours below the upper estimate (target 90%) |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| Azm | Campus; four diesel generators | Tripoli, North | Sep 2026 | 22.4% | **20.2%** | 18.4%* | 88.7% |
+| Household 3 | Home; solar, battery, grid | Deir Qanoun en Nahr, South | Jul 2025 | 67.4% | **53.5%** | 49.4% | 89.1% |
+| Souraya | Building (evening peaks, likely residential); solar, battery, one generator, off-grid | Mtaylib, Mount Lebanon | Nov 2026 | 24.4% | **24.4%** | 20.9% | 90.5% |
+
+Error is the average hourly error as a share of the average load. *Azm's
+tuned figure is after the fact: its test month had already been opened when
+the tuning was done ([MODEL_TUNING.md](MODEL_TUNING.md)).
+
+- **The method carries over.** It matches or beats "same hour last week" at
+  every building, and the safety margin holds close to 90% at all three.
+- **The tuning procedure carries over too:** chosen on earlier months only,
+  it lowered the error on Household 3's and Souraya's unseen months (by 8%
+  and 14%), and at Azm by 8% after the fact.
+- **Accuracy depends on the kind of building.** A campus with a timetable
+  is predictable; a single home is not. No setting fixes that.
+- **One model for all buildings does not work.** Training a single model on
+  the three buildings together made Azm clearly worse, and forecasting a
+  building from its location alone, without its history, lost in all 12
+  comparisons. What generalises is the method, not one trained model
+  ([NEW_SITES.md](NEW_SITES.md)).
+- **Limits:** three buildings in three regions is evidence, not proof for
+  every building in Lebanon. Each building needs at least 14 days of its own
+  meter history, and generator advice needs its generator ratings.
+
+## Results at Azm, the main case study
+
+- **Normal months (May to August):** the advice runs a larger generator
+  than needed in about 21% of hours, against 65% for what the operator
+  actually ran, and too small a generator in 0.5% of hours (the operator:
+  0%).
 - **Test month (September, opened once):** the method chosen beforehand was
   still the best of those compared (error 20.2% against 22.4% for the
   baseline; 2.4% of hours too small, against about 10% for a forecast used
   alone). It **fails the safety condition in the first week of term** (8.5%
-  of hours too small), and after that barely beats the operator on waste.
+  of hours too small), and after that barely beats the operator on waste
+  ([ACCEPTANCE.md](ACCEPTANCE.md)).
 - **What the ML adds:** given the same holiday information and the same
   safety margin, a simple baseline is nearly as safe; the model's own
   contribution is less waste at equal safety.
 - **Simpler choices held up:** Ridge over XGBoost, no weather input, one
-  model per site (pooling sites made Azm worse).
+  model per building.
 
 ## Documents
 
@@ -37,11 +85,11 @@ expected result, two difficult cases, and checks you can rerun.
 | --- | --- |
 | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) | Where to start; expected results to check |
 | [ACCEPTANCE.md](ACCEPTANCE.md) | When the advice is worth using, against the operator's own choices, by period |
-| [FINAL_RESULTS.md](FINAL_RESULTS.md) | The September test: results, what held, what failed, the recommendation |
+| [FINAL_RESULTS.md](FINAL_RESULTS.md) | Azm's September test: results, what held, what failed, the recommendation |
 | [WEEK2_RESULTS.md](WEEK2_RESULTS.md) | Model choice, the fair-baseline check, generator advice, the missing-data constraint, leakage check |
 | [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md) | Errors by condition, worst days, explainability, distribution shift, human oversight, limitations |
-| [MODEL_TUNING.md](MODEL_TUNING.md) | The model scored with the course's chapter 6 metrics, tuning, and a clean test of the tuning |
-| [NEW_SITES.md](NEW_SITES.md) | A third site (Souraya building) and one model for all sites |
+| [MODEL_TUNING.md](MODEL_TUNING.md) | The model scored with the course's chapter 6 metrics, tuning, and a clean test of the tuning on Household 3 |
+| [NEW_SITES.md](NEW_SITES.md) | The Souraya building, why two more data sources could not be used, and one model for all buildings |
 | [GENERATORS.md](GENERATORS.md) | Generator capacities, the selection rule, the wrong-generator metric |
 | [DATA_PROVENANCE.md](DATA_PROVENANCE.md), [BASELINE_PROTOCOL.md](BASELINE_PROTOCOL.md) | Where the data comes from, every change made to it, the hourly rules |
 | [docs/POSTER.md](docs/POSTER.md), [docs/PRESENTATION.md](docs/PRESENTATION.md), [docs/DEFENSE_PREP.md](docs/DEFENSE_PREP.md) | Poster text; presentation outline; each member's technical choice to defend, with evidence |
@@ -115,17 +163,18 @@ The Azm views then say the meter history is missing, but the **Add a site**
 view works with the committed example file; see section 3a of
 [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) for the steps and the expected result.
 
-## Forecasting another site
+## Forecasting another building
 
 The page's **Add a site** view takes a CSV of a site's hourly history
 (`timestamp`, `load_kw`, optional `pv_kw`; kW or W) and, optionally, its
 generators, and returns a plan for the day after the last reading. The API
-equivalent is `POST /sites/forecast`. The model is fitted on the upload each
-time and nothing is stored. At least 14 days of history are required; the
-view also shows how the method scored on the site's own recent days, which
-is the only evidence for a new site. `docs/example_site_history.csv` is a
-synthetic file to try it with. This was added after the final test and is
-not part of the evaluated system.
+equivalent is `POST /sites/forecast`. It fits the same method that was
+evaluated on the three buildings above to the uploaded history; nothing is
+stored. At least 14 days of history are required, and the view also shows
+how the method scored on that building's own recent days, which is the only
+evidence for a new building. `docs/example_site_history.csv` is a synthetic
+file to try it with. The view itself was added after Azm's test month had
+been opened.
 
 ## Reproduce each results table
 
