@@ -1,0 +1,129 @@
+# Defence preparation (Friday, 4 December)
+
+The slides ask each member to: **explain your own contribution, defend one
+technical choice with evidence, and say what would change your conclusion.**
+Each of you takes a different choice below, learns it until you can explain
+it without notes, and practises answering the questions under it. Every
+number here comes from a logged run; the source document is given.
+
+| Member | Choice to defend |
+| --- | --- |
+| _______ | 1. Why the margin from recent errors, not a P90 model |
+| _______ | 2. Why Ridge and not XGBoost (and no weather) |
+| _______ | 3. Why the test is fair, and what it shows |
+
+Fill in the names, then rehearse with each person answering questions on
+**someone else's** choice too.
+
+## 1. Why the margin from recent errors, not a P90 model
+
+**The choice.** To size the generator we add a margin to the forecast: for
+each clock hour, the upper range (90th percentile) of the forecast's own
+errors at that hour over the last 28 days. We did not use a quantile (P90)
+model.
+
+**The evidence.**
+- From May to August, the XGBoost P90 model's coverage swung between 79%
+  and 97% by month. The margin stayed between 89% and 98%
+  (`WEEK2_RESULTS.md`).
+- A fixed correction of the P90 model, calibrated on early July, failed on
+  late July: coverage fell from 96% to 84% (`archive/AZM_BACKTEST_RESULTS.md`).
+- On the September test: margin 88.7% coverage and 2.4% of hours too small;
+  XGBoost P90 80.4% and 7.0% (`FINAL_RESULTS.md`).
+- The margin is what makes the advice safe. A plain forecast is too small in
+  about 10% of September hours; with the margin, 2.4%. Even a simple baseline
+  becomes nearly as safe with it (`WEEK2_RESULTS.md`, fairness check).
+
+**What would change the conclusion.** If the load stopped changing level, a
+quantile model would have stable coverage too. And the margin's weakness is
+known: it reacts within days but forgets slowly, so after the first week of
+September it stayed too wide (48% of hours oversized). A shorter or weighted
+window could fix that; it needs new data to test.
+
+**Likely questions.**
+- *Is 90% a guarantee?* No. It is an empirical figure on hourly averages; it
+  says nothing about peaks inside an hour.
+- *Why 28 days?* Fixed in advance; long enough for 7+ errors per clock hour,
+  short enough to follow a change in level.
+
+## 2. Why Ridge and not XGBoost (and no weather)
+
+**The choice.** The served forecast is a Ridge regression on yesterday's and
+last week's load at the same hour, the hour of the week and holidays.
+
+**The evidence.**
+- May to August: Ridge (holiday-aware) 16.3% error, XGBoost 17.2%, best
+  baseline 19.2%. September: 20.2%, 21.0% and 22.4% (`WEEK2_RESULTS.md`,
+  `FINAL_RESULTS.md`).
+- Ridge against XGBoost is not significant (September p = 0.14); Ridge
+  against the baseline is (p < 0.05 in every split) (`MODEL_TUNING.md`). So:
+  keep the simpler model.
+- Trees cannot predict above the largest value they were trained on;
+  September's load (peak 462 kW) was above anything seen (395 kW). Ridge
+  follows a rising level through yesterday's value.
+- Forecast weather made it slightly worse: 16.7% against 16.3%. The load
+  follows the timetable, not the temperature, in these months.
+- Every forecast splits exactly into its inputs, so the page can explain
+  each peak (`WEEK3_ANALYSIS.md`).
+
+**What would change the conclusion.** At the Souraya building XGBoost was
+slightly better (18.6% against 19.7%, `NEW_SITES.md`), so "simpler is
+enough" is an Azm finding. With a full year of data, or a winter with
+heating load, weather and trees might earn their place.
+
+**Likely questions.**
+- *Did you tune Ridge?* The served model's strength was fixed in advance
+  (alpha 1). Tuning later found a better setting (19% lower validation
+  error, 8% on clean unseen data), but it was found after the test, so the
+  tested model is the one served (`MODEL_TUNING.md`).
+- *Why not one model for all sites?* We tried: it was clearly worse at Azm,
+  because a campus and a home use electricity in different patterns
+  (`NEW_SITES.md`).
+
+## 3. Why the test is fair, and what it shows
+
+**The choice.** A chronological split fixed before modelling: train April 16
+to July 31, select on August, test on September, opened once.
+
+**The evidence.**
+- Every input is known at midnight. Checked on all 137 days by deleting all
+  data from midnight on and confirming the inputs do not change: zero
+  violations (`WEEK2_RESULTS.md`).
+- The test script refuses to run twice; its result is recorded, and a rerun
+  reproduces all 197 scores exactly (`REVIEWER_GUIDE.md`).
+- Against the operator's own choices on the same hours: in May to August
+  the advice is oversized 21% of hours against the operator's 65%, at 0.5%
+  undersized. In September it fails the 1% safety limit (2.4%), almost all in
+  the first week of term (8.5%) (`ACCEPTANCE.md`).
+- The baseline was given the same holidays and the same margin; the model
+  still wastes less at equal safety (`WEEK2_RESULTS.md`).
+
+**What would change the conclusion.** The acceptance condition was written
+after the test; at a 3% limit September would pass, at 2% it fails. New
+data from October onwards would give a clean test of the tuned model.
+Confirmed generator ratings could turn some "too small" hours into safe
+ones.
+
+**Likely questions.**
+- *Why September as the test month?* It is the last month, so strictly after
+  everything used to build the model, and the hardest: term starts and the
+  load rises above anything seen.
+- *You analysed September after opening it. Isn't that test reuse?* Yes for
+  the later analyses (tuning, pooling, the acceptance condition), and each is
+  labelled as such. The tuning got its own clean test on a month nothing had
+  read (Household 3, July 2025).
+
+## Questions anyone may get
+
+- *Who is the user and what do they do differently?* The generator operator:
+  runs the recommended unit each hour instead of the largest one for the
+  whole working day (see the traced day in `REVIEWER_GUIDE.md`).
+- *How much diesel does it save?* We cannot say. We measure unused capacity,
+  not litres; that needs each unit's fuel curve.
+- *Why no graph model?* The sites share no relationship structure; the
+  guidelines prefer no graph over an unneeded one.
+- *How did you use AI?* Answer from `CONTRIBUTIONS.md`, honestly and in your
+  own words: what the team decided, what the assistant built, and what you
+  personally checked and can explain.
+- *What was your own contribution?* Point to your rows in
+  `CONTRIBUTIONS.md`, and to what you did outside the code.
