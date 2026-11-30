@@ -115,6 +115,8 @@ this folder, after `run_baselines.py` (Quick start). Outputs go to
 | Household 3 July test of the tuning | MODEL_TUNING.md, results/final_test_household_3.json | **Already run once; do not rerun.** `transfer_test.py --archive <zip>` rehearses on June | |
 | Household 3 transfer | WEEK3_ANALYSIS.md | `walk_forward.py --site household_3` | baselines |
 | September final test, repeated and compared with the record | FINAL_RESULTS.md | `final_test.py --archive <zip> --verify-recorded` | |
+| Fair-baseline check (holidays and safety margin given to the baseline) | WEEK2_RESULTS.md | `check_baseline_fairness.py --archive <zip>` | `walk_forward.py`, `final_test.py` |
+| Missing meter data on September | WEEK2_RESULTS.md | `evaluate_missing_inputs.py --test-month september --archive <zip>` | `build_serving_bundle.py` |
 | Acceptance verdict against the operator | ACCEPTANCE.md, results/acceptance_azm.json | `check_acceptance.py --archive <zip>` | backtest tables |
 | September final test | FINAL_RESULTS.md, results/final_test_azm.json | **Already run once; do not rerun.** `final_test.py` without `--open-test-set` rehearses on August | |
 
