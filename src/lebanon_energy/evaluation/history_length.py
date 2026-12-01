@@ -28,14 +28,40 @@ def score_history_window(rows):
 
     point = finite_pairs("point")
     upper = finite_pairs("upper")
-    baseline = finite_pairs("baseline")
     point_mae = (math.fsum(abs(actual - estimate) for actual, estimate in point) / len(point)
                  if point else None)
     upper_coverage = (sum(actual <= estimate for actual, estimate in upper) / len(upper)
                       if upper else None)
     mean_actual = math.fsum(actual for actual, _ in point) / len(point) if point else None
-    baseline_mae = (math.fsum(abs(actual - estimate) for actual, estimate in baseline) / len(baseline)
-                    if baseline else None)
+
+    # Compare the model and weekly baseline only on rows where BOTH predictions
+    # exist. Otherwise, missing values can make the two MAEs use different hours.
+    paired_errors = []
+    for row in rows:
+        actual, point_estimate, baseline_estimate = (
+            row.get("actual"), row.get("point"), row.get("baseline")
+        )
+        if actual is None or point_estimate is None or baseline_estimate is None:
+            continue
+        actual = float(actual)
+        point_estimate = float(point_estimate)
+        baseline_estimate = float(baseline_estimate)
+        if not all(math.isfinite(value) for value in (actual, point_estimate, baseline_estimate)):
+            raise ValueError("Non-finite value in paired point/baseline comparison")
+        paired_errors.append((actual, point_estimate, baseline_estimate))
+
+    comparison_point_mae = (
+        math.fsum(abs(actual - estimate) for actual, estimate, _ in paired_errors) / len(paired_errors)
+        if paired_errors else None
+    )
+    baseline_mae = (
+        math.fsum(abs(actual - estimate) for actual, _, estimate in paired_errors) / len(paired_errors)
+        if paired_errors else None
+    )
+    comparison_mean_actual = (
+        math.fsum(actual for actual, _, _ in paired_errors) / len(paired_errors)
+        if paired_errors else None
+    )
     methods = [row.get("method") for row in rows]
     expected_hours = len(rows)
     return {
@@ -44,11 +70,15 @@ def score_history_window(rows):
         "point_availability_fraction": len(point) / expected_hours,
         "mae_kw": point_mae,
         "nmae_pct": 100 * point_mae / mean_actual if point_mae is not None and mean_actual else None,
+        "baseline_comparison_hours": len(paired_errors),
+        "point_mae_kw_same_baseline_hours": comparison_point_mae,
         "baseline_mae_kw_same_available_hours": baseline_mae,
-        "baseline_nmae_pct_same_available_hours": 100 * baseline_mae / mean_actual
-        if baseline_mae is not None and mean_actual else None,
-        "relative_mae_improvement_vs_baseline_pct": 100 * (1 - point_mae / baseline_mae)
-        if point_mae is not None and baseline_mae not in (None, 0) else None,
+        "point_nmae_pct_same_baseline_hours": 100 * comparison_point_mae / comparison_mean_actual
+        if comparison_point_mae is not None and comparison_mean_actual else None,
+        "baseline_nmae_pct_same_available_hours": 100 * baseline_mae / comparison_mean_actual
+        if baseline_mae is not None and comparison_mean_actual else None,
+        "relative_mae_improvement_vs_baseline_pct": 100 * (1 - comparison_point_mae / baseline_mae)
+        if comparison_point_mae is not None and baseline_mae not in (None, 0) else None,
         "upper_hours": len(upper),
         "upper_availability_fraction": len(upper) / expected_hours,
         "upper_coverage_pct_when_available": 100 * upper_coverage if upper_coverage is not None else None,
