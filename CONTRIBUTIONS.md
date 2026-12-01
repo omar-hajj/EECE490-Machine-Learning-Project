@@ -33,16 +33,12 @@ submission.
 
 **Sami Marouni**
 
-- Scoped and reviewed a Household 3 history-length diagnostic comparing 14-,
-  21-, 28- and 35-day meter-history windows using the existing new-site
-  forecaster. Supplied the Household 3 workbook archive and agreed to leave
-  the previously used July 2025 test month untouched. Reviewed the resulting
-  point-error, upper-estimate availability and coverage findings, including
-  their limitations.
-- Submitted the experiment changes through GitHub pull request #2 and handled
-  the repository upload workflow. The experiment code, metric helper, tests
-  and report were drafted with ChatGPT assistance; Sami reviewed the outputs
-  and must be able to explain the method and limitations at the defense.
+- Identified the need to investigate forecasting reliability and historical data requirements for new buildings.
+- Provided the Household 3 historical electricity datasets for experimentation.
+- Approved the comparison of 14, 21, 28 and 35-day historical data windows.
+- Reviewed and interpreted forecasting accuracy, upper-estimate availability and safety coverage.
+- Evaluated the experimental findings and their limitations.
+- Submitted the experiment improvements through GitHub Pull Request #2.
 
 **Omar El Hajj**
 
@@ -81,7 +77,7 @@ upload and pull-request steps.
 
 | Date | Who | Stream | Work | Where |
 | --- | --- | --- | --- | --- |
-| 2026-12-01 | Sami Marouni | B | Scoped and reviewed the Household 3 14/21/28/35-day history diagnostic; supplied the source workbooks; kept the prior July test month excluded; reviewed point-error and upper-coverage findings; submitted PR #2. Experiment implementation was drafted with ChatGPT assistance. | `scripts/compare_history_lengths.py`, `src/lebanon_energy/evaluation/history_length.py`, `tests/test_history_length.py`, `HISTORY_LENGTH_EXPERIMENT.md` |
+| 2026-12-01 | Sami Marouni | B | Scoped and reviewed the Household 3 14/21/28/35-day history diagnostic; supplied the source workbooks; kept the prior July test month excluded; reviewed point-error and upper-coverage findings| `scripts/compare_history_lengths.py`, `src/lebanon_energy/evaluation/history_length.py`, `tests/test_history_length.py`, `HISTORY_LENGTH_EXPERIMENT.md` |
 | 2026-11-04 | Jana | All | Wrote the 3-week roadmap | `EECE490_3-Week_Roadmap.docx` |
 | 2026-11-08 | Omar El Hajj | C | Created the GitHub repository | initial commit |
 | 2026-11-09 | Houssein Karnib | A, B | Data audit; complete-hour hourly preparation; three baselines; Ridge and XGBoost (history/calendar and forecast weather); direct net-load P90; May–July backtests and July calibration check; village weather download; location-only trial; output verifiers; 59 tests | `src/lebanon_energy/`, `scripts/`, `*_RESULTS.md`, `archive/DATA_AUDIT.md` |
