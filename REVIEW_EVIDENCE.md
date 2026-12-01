@@ -7,16 +7,16 @@ Start at [REVIEW_START.md](REVIEW_START.md). This index does not award a grade.
 | User/problem | Operator records and representative day in REVIEWER_GUIDE.md | Workflow inferred; operator interview unconfirmed |
 | Success | ACCEPTANCE.md: thresholds, sensitivity and failed verdict | Post-test proposal; approval pending |
 | Alternative | Equal-information baseline comparison in WEEK2_RESULTS.md | Capacity slack is not fuel use |
-| Design | Ridge/tree/weather/weekly-change comparisons; MODEL_TUNING.md | Later September tuning is post-hoc |
-| Data/test validity | DATA_PROVENANCE.md, leakage tests and source hashes | Weather publication provenance incomplete; served model excludes weather |
-| User outcome | FINAL_RESULTS.md and ACCEPTANCE.md, with denominators | Simulated equipment outcomes; not a field safety trial |
-| Failure analysis | WEEK3_ANALYSIS.md and September first-week analysis | New mitigation requires new data |
+| Design | Ridge/tree/weather/weekly-change comparisons; MODEL_TUNING.md; Household 3 history-window diagnostic in HISTORY_LENGTH_EXPERIMENT.md | History-window diagnostic is retrospective, not a fresh independent test |
+| Data/test validity | DATA_PROVENANCE.md, leakage tests and source hashes; history experiment uses prior-only 14/21/28/35-day windows, excludes July 2025, and records the source archive hash | History experiment uses May–June 2025 already seen during development/validation |
+| User outcome | FINAL_RESULTS.md and ACCEPTANCE.md; Household 3 point MAE and upper-coverage availability by history length in HISTORY_LENGTH_EXPERIMENT.md | Historical Household 3 diagnostic only; not a generator or field-safety trial |
+| Failure analysis | WEEK3_ANALYSIS.md, September first-week analysis, and history-length result showing 14-day upper estimates unavailable for 696/1,464 hours | History-length comparison is one building and retrospective; new mitigation requires separate validation |
 | Constraint | Missing-meter experiments, refusal and recovery checks | Team must provide course approval evidence |
 | Responsible ML | Shift/explanations/oversight; simulation and handoff status in API/UI | Operational assumptions remain unverified |
 | Working application | scripts/verify_review.py: fresh CSV, API and Streamlit controls | Native file-picker action is a separate manual check |
 | Reliability | tests/test_review_reliability.py; corrupted-model repair; interface outage/retry | HTTP outage is simulated, not a physical network disconnection |
-| Recommendation/depth | Failed acceptance retained; explicit simulation boundary | No operational or nationwide approval claimed |
-| Reproduction | --verify-recorded replay; strict result structure and tolerance | Requires authorized private-data access |
+| Recommendation/depth | Failed acceptance retained; explicit simulation boundary; history study recommends treating 14 days as a technical minimum and 35 days as provisional for point accuracy only | History study does not meet 90% coverage and does not justify changing the safety threshold |
+| Reproduction | --verify-recorded replay; history-length script, JSON result, source hash, report and tests | Requires authorized private-data access; history diagnostic is retrospective |
 
 ## Observed checks, December 1, 2026
 
@@ -38,8 +38,19 @@ Start at [REVIEW_START.md](REVIEW_START.md). This index does not award a grade.
   entered in that browser case; the two-unit schedule is verified by the API/
   AppTest case above. Azm's simulation warning and schedule-change handoff were
   also inspected visually. This does not replace operator validation.
-- All **160 regression tests passed**. This is a local environment check,
-  not a fresh-clone installation on another machine.
+- After adding the history-length evaluation tests, **165 tests were discovered**.
+  In this execution environment, **164 passed and one Streamlit-dependent test
+  could not run** because Streamlit was not installed. The blocked test raised
+  `ModuleNotFoundError: streamlit`; it was not a failed behavioral assertion.
+  This is a local check, not a fresh-clone installation on another machine.
+- Household 3 history-length diagnostic: 61 complete days (May 1–June 30, 2025),
+  1,464 hourly targets, with 14/21/28/35 days of prior history. The July 2025
+  workbook was excluded. Point MAE was 0.270/0.266/0.245/0.238 kW respectively;
+  35 days was lowest in this sample. The 14-day upper estimate was available
+  for 768/1,464 hours (52.5%); 21/28/35-day availability was 100%, while their
+  empirical coverage was 85.4%/89.5%/87.4%. None of the fully available windows
+  reached 90%. These are retrospective development/validation results, not an
+  independent test or a safety guarantee.
 
 ### Uncertainty in the September forecast improvement
 

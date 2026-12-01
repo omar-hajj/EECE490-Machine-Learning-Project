@@ -20,9 +20,12 @@ covers each hour. The operator keeps the final decision.
   meter history as a CSV and fits the same method to it.
 
 **Team:** Omar El Hajj, Houssein Karnib, Sami Marouni. **Status (December 1, 2026):**
-working prototype with 160 passing tests, verified interface/recovery checks,
-and a reproduced Azm final-test comparison. The original test scores and
-forecast-model settings are unchanged by the reliability fixes.
+working prototype with 165 automated test cases. In the current review
+environment, 164 passed and one Streamlit-dependent test was blocked because
+Streamlit was not installed; see `REVIEW_EVIDENCE.md`. Interface/recovery checks
+and a reproduced Azm final-test comparison are also recorded. The official
+September result and forecast-model settings were not changed by the
+history-length diagnostic.
 
 **Use boundary:** generator schedules are simulations using unconfirmed
 equipment ratings and operating rules. September fails the proposed safety
@@ -121,6 +124,7 @@ has been measured; capacity slack and oversizing are proxies.
 | [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md) | Errors by condition, worst days, explainability, distribution shift, human oversight, limitations |
 | [MODEL_TUNING.md](MODEL_TUNING.md) | The model scored with the course's chapter 6 metrics, tuning, and a clean test of the tuning on Household 3 |
 | [NEW_SITES.md](NEW_SITES.md) | The Souraya building, why two more data sources could not be used, and one model for all buildings |
+| [HISTORY_LENGTH_EXPERIMENT.md](HISTORY_LENGTH_EXPERIMENT.md) | Household 3 experiment comparing 14, 21, 28 and 35 days of meter history |
 | [GENERATORS.md](GENERATORS.md) | Generator capacities, the selection rule, the wrong-generator metric |
 | [DATA_PROVENANCE.md](DATA_PROVENANCE.md), [BASELINE_PROTOCOL.md](BASELINE_PROTOCOL.md) | Where the data comes from, every change made to it, the hourly rules |
 | [docs/POSTER.md](docs/POSTER.md), [docs/PRESENTATION.md](docs/PRESENTATION.md), [docs/DEFENSE_PREP.md](docs/DEFENSE_PREP.md) | Poster text; presentation outline; each member's technical choice to defend, with evidence |
@@ -299,6 +303,7 @@ Detailed verification outputs stay under ignored `outputs/review_verification/`.
 | One model for all sites, against per-site models | NEW_SITES.md | `pooled_sites.py --archive <zip>` | `prepare_victron_site.py` |
 | Household 3 July test of the tuning | MODEL_TUNING.md, results/final_test_household_3.json | **Already run once; do not rerun.** `transfer_test.py --archive <zip>` rehearses on June | |
 | Household 3 transfer | WEEK3_ANALYSIS.md | `walk_forward.py --site household_3` | baselines |
+| Household 3 history-length diagnostic (14/21/28/35 days) | HISTORY_LENGTH_EXPERIMENT.md | `compare_history_lengths.py --household3-zip <zip>` | Household3 Data.zip |
 | September final test, repeated and compared with the record | FINAL_RESULTS.md | `final_test.py --archive <zip> --verify-recorded` | |
 | Fair-baseline check (holidays and safety margin given to the baseline) | WEEK2_RESULTS.md | `check_baseline_fairness.py --archive <zip>` | `walk_forward.py`, `final_test.py` |
 | Missing meter data on September | WEEK2_RESULTS.md | `evaluate_missing_inputs.py --test-month september --archive <zip>` | `build_serving_bundle.py` |
@@ -319,7 +324,7 @@ under `src/lebanon_energy/`:
 | `data/` | Read the source ZIP, prepare complete hourly data, weather, calendar, data checks, Victron logs and validate uploads | `preparation`, `audit`, `weather`, `azm_weather`, `calendar_days`, `data_checks`, `victron`, `upload` |
 | `features/` | Model inputs known at the midnight issue time | `history`, `holidays`, `village` |
 | `models/` | Baselines, Ridge, XGBoost, P90 quantile model, rolling-origin check, served bundle, exact explanations, tuning, pooled model, new-site forecasts | `baselines`, `ridge`, `boosting`, `quantiles`, `walk_forward`, `serving`, `explain`, `tuning`, `pooled`, `site_forecast` |
-| `evaluation/` | Error metrics, wrong-generator hours, missing-input test, leakage check, error analysis, backtest table, one-shot final test, acceptance check, fair-baseline check, course metrics, new sites, run log | `metrics`, `generator_choice`, `missing_inputs`, `leakage`, `error_analysis`, `backtest_table`, `final_test`, `acceptance`, `fairness`, `course_metrics`, `new_site`, `run_log` |
+| `evaluation/` | Error metrics, wrong-generator hours, missing-input test, leakage check, error analysis, backtest table, one-shot final test, acceptance check, fair-baseline check, course metrics, new sites, run log | `metrics`, `generator_choice`, `missing_inputs`, `leakage`, `error_analysis`, `backtest_table`, `final_test`, `acceptance`, `fairness`, `course_metrics`, `new_site`, `history_length`, `run_log` |
 | `generators/` | Generator capacities, operating pattern, selection rule | `capacity`, `policy` |
 | `api/` | FastAPI forecast and generator-advice service | `service` |
 | `app/` | Streamlit operator page | `main` |

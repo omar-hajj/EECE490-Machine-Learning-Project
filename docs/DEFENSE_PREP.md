@@ -113,6 +113,55 @@ ones.
   labelled as such. The tuning got its own clean test on a month nothing had
   read (Household 3, July 2025).
 
+## 4. Sami Marouni: What changes when a building has more history?
+
+**The choice.** I reviewed a diagnostic comparing the existing Household 3
+new-site forecaster with 14, 21, 28 and 35 calendar days of history. Model
+settings were held fixed (Ridge alpha 1, 90th-percentile upper estimate,
+28-day recent-error window). Forecasts were made at midnight using only the
+preceding history. The July 2025 workbook was excluded because July was already
+the recorded transfer-test month.
+
+**The evidence.** May 1–June 30, 2025 contains 61 complete days (1,464 hourly
+targets). Household 3 was scored as load in kW, not net load.
+
+| History | Point MAE | Upper estimate available | Coverage when available |
+|---:|---:|---:|---:|
+| 14 days | 0.270 kW | 52.5% (768/1,464 hours) | 90.9% |
+| 21 days | 0.266 kW | 100% | 85.4% |
+| 28 days | 0.245 kW | 100% | 89.5% |
+| 35 days | **0.238 kW** | 100% | 87.4% |
+
+The 35-day window had the lowest point MAE in this sample. However, none of
+the fully available upper estimates reached the 90% target. The 14-day
+coverage figure applies only to the 768 hours with an upper estimate; it is
+not coverage of the full period.
+
+**What I conclude.** The diagnostic supports retaining 14 days as a technical
+minimum for generating point forecasts, but it shows that upper estimates may
+be unavailable that early. Thirty-five days is a provisional choice for
+better point accuracy in this sample, not a safety setting or an operating
+guarantee. The existing warning/handoff behavior should remain when the
+upper estimate is unavailable or misses the target.
+
+**Limitations.** May–June 2025 had already been used in development/validation,
+so this is not independent test evidence. It is one building, evaluates load
+(not net load), and does not assess generator selection. A later untouched
+month or a new building could change the conclusion.
+
+**Likely questions.**
+- *Why compare 14, 21, 28 and 35 days?* They bracket the current 14-day
+  technical minimum and the 35-day full-history setting to measure the trade-off.
+- *Which window is best?* 35 days had the lowest point MAE (0.238 kW), but
+  its upper coverage was only 87.4%; it is not best on every criterion.
+- *Does 14 days satisfy the safety goal?* Not on availability: upper estimates
+  existed for only 768 of 1,464 hours.
+- *Does this prove 35 days should replace 14?* No. It is a retrospective
+  diagnostic, not an independent test. It supports further evaluation, not a
+  production-setting change.
+- *Why was July excluded?* July 2025 was already used for the recorded
+  Household 3 transfer test; this experiment deliberately did not rescore it.
+
 ## Questions anyone may get
 
 - *Who is the user and what do they do differently?* The generator operator:
