@@ -1,0 +1,78 @@
+{
+  "run_time_utc": "2026-12-01T00:19:39.145626+00:00",
+  "fresh_synthetic_task": {
+    "input_hours": 960,
+    "input_days": 40,
+    "issue_time": "2026-06-10T00:00:00",
+    "expected_net_kw": "20 outside 08\u201318; 40 inside",
+    "expected_plan": "Small 00\u201308, Large 08\u201318, Small 18\u201324; capacities 30/60 kW; reserve 10%",
+    "max_forecast_error_kw": 0.00505539407337352,
+    "passed": true,
+    "limitation": "Synthetic functional contract, not real-world accuracy or safety evidence."
+  },
+  "streamlit_integration": {
+    "passed": true,
+    "checks": [
+      "initial view",
+      "add site",
+      "outage refusal",
+      "retry recovery",
+      "24 outputs and schedule",
+      "sidebar persistence",
+      "simulation warning",
+      "remove site"
+    ],
+    "transport": "In-process TestClient via intercepted urllib; no real network outage claimed.",
+    "upload": "Parser tested on fixture bytes; Streamlit state receives parsed data because AppTest does not implement native file selection."
+  },
+  "recorded_test_reproduction": {
+    "numeric_scores": 198,
+    "largest_difference": 1.9895196601282805e-13,
+    "tolerance": 1e-06,
+    "passed": true,
+    "note": "Replay of already-used September record; not a new independent test month."
+  },
+  "posthoc_day_block_uncertainty": {
+    "hours": 617,
+    "days": 30,
+    "replicates": 5000,
+    "ridge_minus_weekly_mae_kw": -3.2857384591803744,
+    "percentile_95_interval_kw": [
+      -8.176113775167442,
+      1.8437324506644772
+    ],
+    "interpretation": "Negative favors Ridge. Descriptive post-hoc interval; days may remain dependent and this is one site/month."
+  },
+  "regression_tests": {
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests",
+    "tests_run": 160,
+    "failures": 0,
+    "errors": 0,
+    "elapsed_seconds": 28.402
+  },
+  "browser_check": {
+    "performed_locally": true,
+    "native_csv_upload": true,
+    "w_to_kw_import_hours": 960,
+    "site_added": "Browser verification workshop",
+    "forecast_issue": "2026-06-10",
+    "displayed_forecast_peak_kw": 40,
+    "generator_inputs": "None; two-unit schedule separately checked in AppTest/API.",
+    "azm_simulation_warning_visible": true,
+    "schedule_change_handoff_visible": true,
+    "limit": "Manual observation in this environment, not an operator trial."
+  },
+  "review_base_commit": "029120e6312583cb33272d11763e5588fe2caeb7",
+  "reviewed_files_sha256": {
+    "src/lebanon_energy/api/service.py": "d0dc2ff0bbd341a34d3ac2b1f862c0204f0e13bcbb451fc67f3274a928a70ed6",
+    "src/lebanon_energy/app/main.py": "bca642011e8e44b8e60fb53f3de899a610ec3b7a344eb58125bf5711d23aab60",
+    "src/lebanon_energy/data/upload.py": "2826d7b9fd2846c3a1be94416a1396dd1e6f5d03a6520a060a6fd4d0dfe5f6cd",
+    "src/lebanon_energy/models/site_forecast.py": "ec20a23f54c8696b60e316ecedf5055d560b4569b79d58aa9ae0c634b33e32d8",
+    "src/lebanon_energy/evaluation/final_test.py": "7f40da734bd9e9302c9885b2f25c41f6351814182591dc87e81fe5f2fc09dde4",
+    "scripts/verify_review.py": "d194624be8092b5e89242f9a8368344bf3099f2a5c46048ac30a5297f5371a7c",
+    "tests/test_review_reliability.py": "afe5732df39361e1ef5f2d5f97a7461bcc242a86548a0ae1c50b9251d874be29",
+    "tests/test_acceptance.py": "9985ee34a3793016fdc346c7aba59c48c09074964fc51b39ff920bfad89f8497"
+  },
+  "official_record_sha256": "8b5ff7363ab2937ba5916cd018ca4d8a4050274348e96ce342254b2f862cb591",
+  "remaining_external_confirmations": "REVIEW_CONFIRMATIONS.md"
+}
