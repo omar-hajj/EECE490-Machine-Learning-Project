@@ -1,0 +1,62 @@
+{
+  "development_period": "2026-05-01 through 2026-07-31",
+  "holdout_period": "2026-08-01 through 2026-08-31",
+  "september_used_for_selection_or_scoring": false,
+  "signal_definition": "First available 5-minute net-load reading in the 06:00 hour minus the median of prior same-weekday 06:00 readings in the preceding 28 calendar days; at least two prior observations required.",
+  "risk_day_definition": "At least one available hourly actual net-load value from 07:00\u201310:00 exceeds the midnight upper estimate. This is an upper-estimate breach proxy, not generator undersizing.",
+  "source_workbook_sha256": "a05337a92b20bdeceffda731833bd9f01bb373fee2206b7ba61b1e80b9018538",
+  "presep_predictions_sha256": "f75ce26f8b80288599f9b049ea9ca214454be1115d9817070dee8b0d9057ac59",
+  "eligible_days": {
+    "development": 82,
+    "holdout": 31
+  },
+  "thresholds": {
+    "10.0": {
+      "threshold_kw": 10.0,
+      "development": {
+        "days": 82,
+        "risk_days": 9,
+        "flagged_days": 19,
+        "true_positive_days": 8,
+        "false_positive_days": 11,
+        "missed_risk_days": 1,
+        "precision_pct": 42.1,
+        "recall_pct": 88.9
+      },
+      "holdout": {
+        "days": 31,
+        "risk_days": 11,
+        "flagged_days": 18,
+        "true_positive_days": 9,
+        "false_positive_days": 9,
+        "missed_risk_days": 2,
+        "precision_pct": 50.0,
+        "recall_pct": 81.8
+      }
+    },
+    "20.0": {
+      "threshold_kw": 20.0,
+      "development": {
+        "days": 82,
+        "risk_days": 9,
+        "flagged_days": 10,
+        "true_positive_days": 6,
+        "false_positive_days": 4,
+        "missed_risk_days": 3,
+        "precision_pct": 60.0,
+        "recall_pct": 66.7
+      },
+      "holdout": {
+        "days": 31,
+        "risk_days": 11,
+        "flagged_days": 10,
+        "true_positive_days": 6,
+        "false_positive_days": 4,
+        "missed_risk_days": 5,
+        "precision_pct": 60.0,
+        "recall_pct": 54.5
+      }
+    }
+  },
+  "interpretation": "This is a human-review warning diagnostic only. It must not change the generator schedule or be treated as a safety guarantee."
+}
