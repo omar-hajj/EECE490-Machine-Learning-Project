@@ -20,11 +20,11 @@ covers each hour. The operator keeps the final decision.
   meter history as a CSV and fits the same method to it.
 
 **Team:** Omar El Hajj, Houssein Karnib, Sami Marouni. **Status (December 1, 2026):**
-working prototype with 165 automated test cases. In the current review
-environment, 164 passed and one Streamlit-dependent test was blocked because
-Streamlit was not installed; see `REVIEW_EVIDENCE.md`. Interface/recovery checks
-and a reproduced Azm final-test comparison are also recorded. The official
-September result and forecast-model settings were not changed by the
+working prototype with 164 discovered unittest cases, verified interface/recovery
+checks, and a reproduced Azm final-test comparison. In a review environment
+without Streamlit, 163 tests passed and one Streamlit-dependent test could not
+run; install the application requirements before running the full suite. The
+original test scores and forecast-model settings are unchanged by the
 history-length diagnostic.
 
 **Use boundary:** generator schedules are simulations using unconfirmed
@@ -324,7 +324,7 @@ under `src/lebanon_energy/`:
 | `data/` | Read the source ZIP, prepare complete hourly data, weather, calendar, data checks, Victron logs and validate uploads | `preparation`, `audit`, `weather`, `azm_weather`, `calendar_days`, `data_checks`, `victron`, `upload` |
 | `features/` | Model inputs known at the midnight issue time | `history`, `holidays`, `village` |
 | `models/` | Baselines, Ridge, XGBoost, P90 quantile model, rolling-origin check, served bundle, exact explanations, tuning, pooled model, new-site forecasts | `baselines`, `ridge`, `boosting`, `quantiles`, `walk_forward`, `serving`, `explain`, `tuning`, `pooled`, `site_forecast` |
-| `evaluation/` | Error metrics, wrong-generator hours, missing-input test, leakage check, error analysis, backtest table, one-shot final test, acceptance check, fair-baseline check, course metrics, new sites, run log | `metrics`, `generator_choice`, `missing_inputs`, `leakage`, `error_analysis`, `backtest_table`, `final_test`, `acceptance`, `fairness`, `course_metrics`, `new_site`, `history_length`, `run_log` |
+| `evaluation/` | Error metrics, wrong-generator hours, missing-input test, leakage check, error analysis, backtest table, one-shot final test, acceptance check, fair-baseline check, course metrics, new sites, run log | `metrics`, `generator_choice`, `missing_inputs`, `leakage`, `error_analysis`, `backtest_table`, `final_test`, `acceptance`, `fairness`, `course_metrics`, `new_site`, `run_log` |
 | `generators/` | Generator capacities, operating pattern, selection rule | `capacity`, `policy` |
 | `api/` | FastAPI forecast and generator-advice service | `service` |
 | `app/` | Streamlit operator page | `main` |
