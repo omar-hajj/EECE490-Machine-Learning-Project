@@ -23,20 +23,20 @@ estimate?
   calendar days of readings.
 - Model and settings: the existing `forecast_site` implementation, Ridge
   (`alpha=1`), holiday-aware features, 90th-percentile upper estimate, and
-  28-day recent-error window. The same-hour-last-week baseline is scored on
-  the same point-forecast hours.
+  28-day recent-error window. The model and same-hour-last-week baseline are
+  compared only on hours where both predictions are available.
 - July 2025 is not read by this experiment. May–June 2025 had already been used
   in the project's development/validation work, so this is a retrospective
   diagnostic, not a new independent test.
 
 ## Results
 
-| Recent history | Point MAE (kW) | nMAE | Same-hour-last-week MAE (kW) | Upper estimate available | Upper coverage when available | Fallback hours |
-|---:|---:|---:|---:|---:|---:|---:|
-| 14 days | 0.270 | 56.7% | 0.262 | 52.5% | 90.9% | 264 |
-| 21 days | 0.266 | 55.8% | 0.262 | 100.0% | 85.4% | 0 |
-| 28 days | 0.245 | 51.5% | 0.262 | 100.0% | 89.5% | 0 |
-| 35 days | **0.238** | **50.0%** | 0.262 | 100.0% | 87.4% | 0 |
+| Recent history | Point MAE (kW) | nMAE | Baseline MAE on paired hours (kW) | Paired hours | Upper estimate available | Upper coverage when available | Fallback hours |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 14 days | 0.270 | 56.7% | 0.262 | 1,464 | 52.5% | 90.9% | 264 |
+| 21 days | 0.266 | 55.8% | 0.262 | 1,464 | 100.0% | 85.4% | 0 |
+| 28 days | 0.245 | 51.5% | 0.262 | 1,464 | 100.0% | 89.5% | 0 |
+| 35 days | **0.238** | **50.0%** | 0.262 | 1,464 | 100.0% | 87.4% | 0 |
 
 All four settings produced point predictions for 1,464 hours. The 14-day run
 produced an upper estimate for only 768 of those hours; its 90.9% coverage is
