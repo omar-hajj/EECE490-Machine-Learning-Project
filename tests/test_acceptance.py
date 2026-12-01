@@ -50,9 +50,12 @@ class AcceptanceTests(unittest.TestCase):
 
 
 class VerifyComparisonTests(unittest.TestCase):
-    def test_compare_reports_every_shared_number(self):
+    def test_compare_reports_all_numbers_and_rejects_partial_structure(self):
         recorded = {"hours": 617, "point": {"ridge": {"nmae": 0.20, "name": "x"}}, "flag": True}
         repeated = {"hours": 617, "point": {"ridge": {"nmae": 0.21, "name": "x"}, "extra": {"nmae": 1}}, "flag": True}
+        with self.assertRaises(ValueError):
+            compare(recorded, repeated)
+        del repeated['point']['extra']
         differences = compare(recorded, repeated)
         self.assertEqual(set(differences), {"/hours", "/point/ridge/nmae"})
         self.assertAlmostEqual(differences["/point/ridge/nmae"], 0.01)

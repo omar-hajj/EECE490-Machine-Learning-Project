@@ -1,5 +1,11 @@
 # When is the generator advice worth using?
 
+**Current review boundary (December 1):** the following is a retrospective
+simulation under provisional capacity/rule assumptions. Its 1% threshold has
+not been operator-approved. The application now labels these outputs simulation
+only; passing a subsection below does not establish operational safety. See
+[REVIEW_START.md](REVIEW_START.md).
+
 November 30, 2026. Script: `scripts/check_acceptance.py --archive <zip>`;
 record: `results/acceptance_azm.json`.
 
@@ -42,7 +48,7 @@ before September.
 - **At the start of term it fails the safety condition.** 14 undersized
   hours in seven days, all at the morning switch-on, when the load jumped
   above anything the model had seen.
-- **After the first week it is safe again, but its value nearly vanishes:**
+- **After the first week it meets the proposed simulation threshold, but its value nearly vanishes:**
   51.5% oversized against the operator's 53.8%. Two causes: the September
   load was high enough that large units were often justified, so the
   operator oversized less than before (55.5% against 65.2%); and the safety

@@ -1,5 +1,15 @@
 # Contribution log
 
+## December 1 review corrections
+
+At the user's request, Codex implemented strict CSV import, model-artifact
+refusal/recovery, explicit simulation-only/handoff status and a correction to
+new-site fallback residual replay. It added reliability and fresh-task interface
+checks, reproduced the original September result, and simplified the review entry
+point. These assistant-produced changes require team review and understanding;
+no individual student's contribution is inferred. Forecast settings and the
+official final-test scores were not tuned.
+
 Required in the final submission: who did what. Team: **Omar El Hajj,
 Houssein Karnib, Sami Marouni.**
 

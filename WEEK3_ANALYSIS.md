@@ -4,7 +4,8 @@ Updated November 15, 2026. Everything here uses data before the reserved
 test months (Azm September 2026, Household 3 July 2025) and was written
 **before** the September test. The test has since been run once; its
 results, and how the expectations below held up, are in
-[FINAL_RESULTS.md](FINAL_RESULTS.md). Household 3's July remains unopened. Model choice and the
+[FINAL_RESULTS.md](FINAL_RESULTS.md). Household 3's July was subsequently opened
+on November 16; its result is in MODEL_TUNING.md. Model choice and the
 missing-input test are in [WEEK2_RESULTS.md](WEEK2_RESULTS.md).
 
 ## 1. Error analysis (Azm)
