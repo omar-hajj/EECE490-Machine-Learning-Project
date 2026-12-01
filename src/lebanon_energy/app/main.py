@@ -15,6 +15,7 @@ its title and the one finding that matters.
 """
 
 import csv
+import hashlib
 from datetime import date, datetime, timedelta
 from html import escape
 import json
@@ -150,7 +151,7 @@ def load_backtest(path, modified):
     return days
 
 
-def request_forecast(issue, history, missing_hours):
+def request_forecast(issue, history, missing_hours, known_schedule_change=False):
     readings = []
     if missing_hours is not None:
         cutoff, start = issue - timedelta(hours=missing_hours), issue - timedelta(days=HISTORY_DAYS_SENT)
@@ -158,7 +159,8 @@ def request_forecast(issue, history, missing_hours):
             if start <= stamp < cutoff:
                 readings.append({"timestamp_local": stamp.isoformat(), "load_kw": history["load"].get(stamp),
                                  "pv_kw": history["pv"].get(stamp)})
-    body = json.dumps({"issue_time_local": issue.isoformat(), "readings": readings}).encode("utf-8")
+    body = json.dumps({"issue_time_local": issue.isoformat(), "readings": readings,
+                       "known_schedule_change": known_schedule_change}).encode("utf-8")
     call = urllib.request.Request(f"{API_URL}/forecast", data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(call, timeout=30) as response:
         return json.load(response)
@@ -183,13 +185,14 @@ def switch_blocks(labels, hours):
 
 
 def day_scores(rows):
-    scored = [row for row in rows if row["actual_kw"] is not None and row["forecast_kw"] is not None]
+    scored = [row for row in rows if all(row.get(key) is not None
+              for key in ('actual_kw', 'forecast_kw', 'baseline_kw'))]
     if not scored:
         return None
     count = len(scored)
     return {"model": sum(abs(row["actual_kw"] - row["forecast_kw"]) for row in scored) / count,
-            "baseline": sum(abs(row["actual_kw"] - row["baseline_kw"]) for row in scored
-                            if row["baseline_kw"] is not None) / count,
+            "baseline": sum(abs(row["actual_kw"] - row["baseline_kw"]) for row in scored) / count,
+            "comparison_hours": count,
             "peak": max(row["actual_kw"] for row in scored),
             "undersized": sum(row["verdict"] == "undersized" for row in rows),
             "oversized": sum(row["verdict"] == "oversized" for row in rows),
@@ -336,10 +339,12 @@ def tomorrow_page():
                                  help="Try a missing-data case to see how the plan changes when the meter feed is late or down.")
         show_actual = st.toggle("Show what actually happened", value=False,
                                 help="Only for past days. Never shown to the model.")
+        known_change = st.checkbox("Known closure, event or term change", value=False,
+                                   help="Flags a required handoff to the operator; it does not claim to predict the event.")
     issue = datetime.combine(day, datetime.min.time())
     title = f"Azm: plan for {day:%A %d %B %Y}"
     try:
-        data = request_forecast(issue, history, MISSING_OPTIONS[missing_label])
+        data = request_forecast(issue, history, MISSING_OPTIONS[missing_label], known_change)
     except urllib.error.HTTPError as error:
         st.title(title)
         notice("unavailable", f"The forecast service refused this request: {error.read().decode('utf-8', 'replace')[:300]}")
@@ -350,6 +355,7 @@ def tomorrow_page():
         return
 
     status, rows, policy = data["input_status"], data["hourly"], data["generator_policy"]
+    st.warning(data.get("operational_status", {}).get("message", "Simulation only: equipment and operating assumptions are unconfirmed."))
     available = [row for row in rows if row["net_upper_kw"] is not None]
     stamp = f"Forecast made at 00:00 · model trained to {data['model_training_end_exclusive'][:10]}"
     if not available:
@@ -366,7 +372,7 @@ def tomorrow_page():
     spans = ", ".join(f"{start:%H:%M}–{end:%H:%M}" if end.date() == start.date() else f"{start:%H:%M}–24:00"
                       for start, end, _ in largest_blocks)
     others = sorted({block[2] for block in blocks if block[2] != largest_label})
-    finding = (f"Run <b>{escape(largest_label)}</b> {spans}" + (f", and {escape(' or '.join(others))} the rest of the day" if others else " all day")
+    finding = (f"Simulated selection: <b>{escape(largest_label)}</b> {spans}" + (f", and {escape(' or '.join(others))} the rest of the day" if others else " all day")
                + f". The plan covers up to <b>{peak['net_upper_kw']:.0f} kW</b> at {peak['timestamp_local'][11:16]}.")
     header(title, finding, stamp, status)
     if status["level"] != "full":
@@ -411,7 +417,7 @@ def tomorrow_page():
     chart, why = st.columns([5, 3], gap="medium")
     with chart, card("load"):
         card_title("Net load on the generators", "Campus load minus solar, hourly average. "
-                   "About 9 hours in 10 stay below the upper estimate.")
+                   "The upper estimate targets 90% hourly coverage; actual coverage varies. It is not a guarantee.")
         st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows],
                                     actual_net if show_actual else None, height=336), use_container_width=True, config=NO_TOOLBAR)
     with why, card("why"):
@@ -534,51 +540,7 @@ TIME_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M:%S", "%d/
 TEMPLATE = "timestamp,load_kw,pv_kw\n2026-08-01 00:00,82.4,0\n2026-08-01 01:00,80.9,0\n2026-08-01 02:00,79.6,0\n"
 
 
-def parse_time(text):
-    text = text.strip()
-    try:
-        return datetime.fromisoformat(text.replace("Z", "")).replace(tzinfo=None)
-    except ValueError:
-        for pattern in TIME_FORMATS:
-            try:
-                return datetime.strptime(text, pattern)
-            except ValueError:
-                continue
-    raise ValueError(f"Cannot read the time '{text}'")
-
-
-def parse_history(content, scale):
-    """Hourly net load {timestamp: kW} from an uploaded CSV, plus a short description of what was read.
-
-    Readings finer than an hour are averaged into the hour. Net load is load
-    minus PV when a PV column is present, otherwise the load itself.
-    """
-    rows = list(csv.DictReader(content.decode("utf-8-sig").splitlines()))
-    if not rows:
-        raise ValueError("The file has no data rows.")
-    names = {name.strip().lower(): name for name in rows[0] if name}
-    pick = lambda options: next((names[option] for option in options if option in names), None)
-    time_column, load_column, pv_column = pick(TIME_COLUMNS), pick(LOAD_COLUMNS), pick(PV_COLUMNS)
-    if time_column is None or load_column is None:
-        raise ValueError("The file needs a 'timestamp' column and a 'load_kw' column. Found: " + ", ".join(rows[0]))
-    buckets, skipped = {}, 0
-    for row in rows:
-        try:
-            stamp = parse_time(row[time_column]).replace(minute=0, second=0, microsecond=0)
-            load = float(row[load_column])
-            pv = float(row[pv_column]) if pv_column and row[pv_column] not in ("", None) else 0.0
-        except (ValueError, TypeError):
-            skipped += 1
-            continue
-        buckets.setdefault(stamp, []).append((load - pv) * scale)
-    if not buckets:
-        raise ValueError("No row could be read. Check the time format, for example 2026-08-01 13:00.")
-    net = {stamp: sum(values) / len(values) for stamp, values in buckets.items()}
-    days = len({stamp.date() for stamp in net})
-    note = (f"{len(net):,} hours over {days} days, {min(net):%d %b %Y} to {max(net):%d %b %Y}. "
-            + ("Net load = load minus PV. " if pv_column else "No PV column: the load itself is forecast. ")
-            + (f"{skipped} unreadable rows were skipped." if skipped else ""))
-    return net, note
+from lebanon_energy.data.upload import parse_history
 
 
 def request_site_forecast(name, net, generators, parallel, reserve, minimum_run, location="", lebanese_holidays=True):
@@ -592,6 +554,7 @@ def request_site_forecast(name, net, generators, parallel, reserve, minimum_run,
 
 
 def site_result(data):
+    st.warning("Demonstration forecast: uploaded equipment values and site performance are unverified. Human review is required; this is not automatic switching advice.")
     rows, policy, status = data["hourly"], data["generator_policy"], data["input_status"]
     hours = [datetime.fromisoformat(row["timestamp_local"]) for row in rows]
     available = [row for row in rows if row["net_upper_kw"] is not None]
@@ -639,7 +602,7 @@ def site_result(data):
             st.html('<table class="plan"><tr><th>When</th><th>Run</th><th class="num">Capacity</th>'
                     f'<th class="num">For</th></tr>{body}</table>')
     with card("site-load"):
-        card_title("Net load forecast", "Hourly average. About 9 hours in 10 stay below the upper estimate.")
+        card_title("Net load forecast", "Hourly average. The upper estimate targets 90% coverage; actual coverage varies.")
         st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows]),
                         use_container_width=True, config=NO_TOOLBAR)
     check = data["history_check"]
@@ -684,8 +647,8 @@ def new_site_page():
     state = st.session_state
     left, right = st.columns([1, 1], gap="medium")
     with left, card("site-history"):
-        card_title("1. Site and history", "A CSV with a timestamp column and load_kw; pv_kw is optional. Finer than "
-                   "hourly is averaged to hours.")
+        card_title("1. Site and history", "A CSV with local timestamps and load; PV is optional. Select W or kW below. "
+                   "Only complete hours are kept; invalid readings are reported.")
         name = st.text_input("Site name", value=state.get("site_name", ""), placeholder="For example: North campus")
         location = st.text_input("Location", value=state.get("site_location", ""), placeholder="Town, or latitude and longitude",
                                  help="Shown with the plan. The forecast itself is learned from the site's own readings; "
@@ -708,12 +671,13 @@ def new_site_page():
         state["site_units"] = [{"Name": "G3", "Capacity (kW)": 146.1}, {"Name": "G2", "Capacity (kW)": 236.8},
                                {"Name": "G4", "Capacity (kW)": 315.0}, {"Name": "G1", "Capacity (kW)": 413.4}]
         st.rerun()
-    if upload is not None and state.get("site_file") != (upload.name, upload.size, unit):
+    if upload is not None and state.get("site_file") != (upload.name, hashlib.sha256(upload.getvalue()).hexdigest(), unit):
         try:
             state["site_net"], state["site_note"] = parse_history(upload.getvalue(), 0.001 if unit == "W" else 1.0)
-            state["site_file"] = (upload.name, upload.size, unit)
+            state["site_file"] = (upload.name, hashlib.sha256(upload.getvalue()).hexdigest(), unit)
         except (ValueError, UnicodeDecodeError) as error:
             state.pop("site_net", None)
+            state.pop("site_file", None)
             state["site_note"] = None
             with left:
                 notice("unavailable", str(error))
@@ -731,7 +695,8 @@ def new_site_page():
                                help="Allows any combination of units to share the load.")
         first, second = st.columns(2)
         reserve = first.slider("Reserve margin", 0, 30, 10, format="%d%%") / 100
-        minimum_run = second.number_input("Minimum run (hours)", min_value=1, max_value=12, value=3)
+        minimum_run = second.number_input("Hold short dips (hours)", min_value=1, max_value=12, value=3,
+                                          help="Keeps the larger configuration across short lower-load dips; this is not a full unit minimum-run constraint.")
     generators = [{"generator_id": str(row["Name"]).strip(), "usable_capacity_kw": float(row["Capacity (kW)"])}
                   for row in units if row.get("Name") and str(row["Name"]).strip() and row.get("Capacity (kW)")]
     ready = bool(state.get("site_net"))
@@ -811,4 +776,5 @@ def main():
     else:
         added_site_page(site)
 
-main()
+if __name__ == "__main__":
+    main()

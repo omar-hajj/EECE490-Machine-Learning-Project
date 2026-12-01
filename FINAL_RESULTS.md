@@ -1,5 +1,11 @@
 # Final test: Azm, September 2026
 
+**Current review boundary (December 1):** the original scores below are
+unchanged and have been reproduced. Equipment capacities remain provisional;
+undersizing counts are simulation outcomes, not measured overload incidents.
+The application is now explicitly simulation only. Historical operational
+recommendations below are limited by [REVIEW_CONFIRMATIONS.md](REVIEW_CONFIRMATIONS.md).
+
 Run once on November 15, 2026 with `scripts/final_test.py --open-test-set`,
 from commit `37efb42` (settings and generator policy as committed). The full
 record is `results/final_test_azm.json`; the script refuses to run again

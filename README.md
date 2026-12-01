@@ -12,22 +12,36 @@ covers each hour. The operator keeps the final decision.
   building with a meter log.
 - **Main case study:** Azm's campus in Tripoli, which runs on four diesel
   generators of very different size. It is the one building whose
-  generators are in the data, so it gets the full generator advice.
+  generators are in the data, so it gets the full generator simulation.
 - **Generalisation test:** the same method, unchanged, on two more
   buildings of different kinds in other regions: a home in the South and an
   off-grid building in Mount Lebanon.
 - **New buildings:** the page's **Add a site** view takes any building's
   meter history as a CSV and fits the same method to it.
 
-**Team:** Omar El Hajj, Houssein Karnib, Sami Marouni. **Status (November 30, 2026):**
-complete; each building's test month was opened once, and Azm's test
-reproduces exactly.
+**Team:** Omar El Hajj, Houssein Karnib, Sami Marouni. **Status (December 1, 2026):**
+working prototype with 160 passing tests, verified interface/recovery checks,
+and a reproduced Azm final-test comparison. The original test scores and
+forecast-model settings are unchanged by the reliability fixes.
+
+**Use boundary:** generator schedules are simulations using unconfirmed
+equipment ratings and operating rules. September fails the proposed safety
+limit. A green input banner means complete inputs, not operational approval.
+The operator keeps the final decision; the application switches no equipment.
 
 ## Start here
 
-**[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)**: the problem on one real day at
-Azm, how to run the system (with or without the private data), a case with
-its expected result, two difficult cases, and checks you can rerun.
+This README is the main entry point; the other documents are supporting evidence.
+
+1. Read **Results at Azm** below for the baseline, measured outcome and failure.
+2. Follow **Quick start** to run the application. The **Without the private data**
+   subsection gives a fresh task and its expected result.
+3. Use **Reproduce each results table** to check the recorded comparison and
+   **Forecasting another building** to inspect difficult-input behavior.
+
+The latest [verification receipt](results/review_verification.json) records
+the checks and code hashes. The September replay matched 197 monthly scores
+within 1e-6; the largest difference was approximately 1.99e-13.
 
 ## Does it work beyond one building?
 
@@ -45,15 +59,16 @@ Error is the average hourly error as a share of the average load. *Azm's
 tuned figure is after the fact: its test month had already been opened when
 the tuning was done ([MODEL_TUNING.md](MODEL_TUNING.md)).
 
-- **The method carries over.** It matches or beats "same hour last week" at
-  every building, and the safety margin holds close to 90% at all three.
+- **The method matched or beat the weekly baseline in these cases.** Upper
+  coverage was near 90%, but that is hourly empirical coverage, not a safety
+  guarantee or evidence that future months will behave the same way.
 - **The tuning procedure carries over too:** chosen on earlier months only,
   it lowered the error on Household 3's and Souraya's unseen months (by 8%
   and 14%), and at Azm by 8% after the fact.
 - **Accuracy depends on the kind of building.** A campus with a timetable
   is predictable; a single home is not. No setting fixes that.
-- **One model for all buildings does not work.** Training a single model on
-  the three buildings together made Azm clearly worse, and forecasting a
+- **The tested pooled model was worse at Azm.** Training a single model on
+  these three buildings made Azm worse, and forecasting a
   building from its location alone, without its history, lost in all 12
   comparisons. What generalises is the method, not one trained model
   ([NEW_SITES.md](NEW_SITES.md)).
@@ -70,20 +85,36 @@ the tuning was done ([MODEL_TUNING.md](MODEL_TUNING.md)).
 - **Test month (September, opened once):** the method chosen beforehand was
   still the best of those compared (error 20.2% against 22.4% for the
   baseline; 2.4% of hours too small, against about 10% for a forecast used
-  alone). It **fails the safety condition in the first week of term** (8.5%
-  of hours too small), and after that barely beats the operator on waste
+  alone). It **fails the proposed safety condition for September overall**:
+  2.4% undersized against a limit of at most 1%. Most failures were in the
+  first week of term (8.5% undersized), and after that it barely beats the
+  operator on simulated oversizing
   ([ACCEPTANCE.md](ACCEPTANCE.md)).
 - **What the ML adds:** given the same holiday information and the same
   safety margin, a simple baseline is nearly as safe; the model's own
-  contribution is less waste at equal safety.
+  contribution is lower simulated oversizing at similar undersizing rates.
 - **Simpler choices held up:** Ridge over XGBoost, no weather input, one
   model per building.
+
+The September point-forecast improvement is modest: Ridge's MAE was 3.29 kW
+lower than the weekly baseline. A post-hoc bootstrap resampling whole days
+(30 days, 5,000 replicates) gave a descriptive 95% interval of **[-8.18, +1.84]
+kW** for Ridge-minus-baseline MAE. It includes zero; this month alone does
+not establish a conclusive statistical advantage. Days may remain dependent.
+
+**What remains unconfirmed:** usable generator ratings, allowed parallel
+combinations, reserve and switching rules, operator agreement with the
+post-test 1% threshold, and evidence of the professor-approved constraint.
+The team must also finish its individual contribution statements. We cannot
+replace these facts with software assumptions. No fuel or monetary saving
+has been measured; capacity slack and oversizing are proxies.
 
 ## Documents
 
 | Document | What it answers |
 | --- | --- |
-| [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) | Where to start; expected results to check |
+| [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) | Historical operating examples and detailed expected outputs |
+| [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md), [REVIEW_CONFIRMATIONS.md](REVIEW_CONFIRMATIONS.md) | Optional rubric evidence index and outstanding confirmations |
 | [ACCEPTANCE.md](ACCEPTANCE.md) | When the advice is worth using, against the operator's own choices, by period |
 | [FINAL_RESULTS.md](FINAL_RESULTS.md) | Azm's September test: results, what held, what failed, the recommendation |
 | [WEEK2_RESULTS.md](WEEK2_RESULTS.md) | Model choice, the fair-baseline check, generator advice, the missing-data constraint, leakage check |
@@ -103,11 +134,14 @@ differences are deliberate, and each document states which applies:
 
 - **Net load or load.** Azm's results use net load (load minus solar), what
   the generators supply. The multi-site and pooling results use load.
-- **With or without the 3-hour minimum run.** Generator outcomes computed
-  with the served rule (upper estimate, 10% reserve, 3-hour minimum run) are
+- **With or without the 3-hour dip-hold rule.** Generator outcomes computed
+  with the served rule (upper estimate, 10% reserve, 3-hour dip hold) are
   slightly higher on oversizing: September 49.8% instead of 47.8%; May to
   August 20.6% instead of 19.7% on the operator's hours. Undersized hours
   barely change.
+  The legacy parameter is named `minimum_run_hours`, but it holds the larger
+  configuration through short dips; it does not enforce every unit's minimum
+  on/off time, startup or synchronization constraints.
 - **Refitted daily or served bundle.** Rolling-origin and test results refit
   the model every night; the page and the API use one saved model trained
   before August 1, so their plans can differ slightly.
@@ -121,17 +155,25 @@ PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-api.lock.txt
-.\.venv\Scripts\python.exe -m pip install streamlit==1.67.0 plotly==7.1.0
+.\.venv\Scripts\python.exe -m pip install -r requirements-app.lock.txt
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-Build the hourly data and the served model, then start the API and the page:
+Build the hourly data and the served model:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/run_baselines.py --archive '..\Data for EECE 490 Project.zip' --config config/baseline.json --sites config/sites.json --output-dir outputs/baselines_confirmed_azm
 .\.venv\Scripts\python.exe scripts/build_serving_bundle.py
+```
+
+Then start the API and the page in **two separate terminals**:
+
+```powershell
 .\.venv\Scripts\python.exe -m uvicorn lebanon_energy.api.service:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
 .\.venv\Scripts\python.exe -m streamlit run src/lebanon_energy/app/main.py
 ```
 
@@ -155,13 +197,45 @@ build commands above. Minimal API request:
 With no readings the answer uses the weekday-average fallback and says so in
 `input_status`. Readings are complete hourly averages in kW:
 `{"timestamp_local": "2026-08-09T23:00:00", "load_kw": 80.5, "pv_kw": 0.0}`.
+The separate `operational_status` remains simulation only. Selecting **Known
+closure, event or term change** flags operator handoff; it does not predict
+the effect of that event.
 
 ### Without the private data
 
-`docker compose up --build` starts the API and the page from a plain clone.
-The Azm views then say the meter history is missing, but the **Add a site**
-view works with the committed example file; see section 3a of
-[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) for the steps and the expected result.
+After installing the requirements above, run:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_review.py
+```
+
+This generates `outputs/review_verification/fresh_workshop.csv` and checks
+CSV import, API predictions, repeat requests, invalid-input refusal, and the
+Streamlit add/retry/remove workflow. API outage is simulated in-process;
+AppTest receives parsed data rather than manipulating the native file picker.
+Native upload was checked separately in the local browser.
+
+For a manual task, start the two services above, open http://localhost:8501,
+and choose **+ Add a site**:
+
+1. Upload the generated CSV, enter a site name, select **W**, and select
+   **None (site outside Lebanon)** for this synthetic example.
+2. Add **Small = 30 kW** and **Large = 60 kW**; leave parallel operation off,
+   reserve at 10%, and **Hold short dips** at 3 hours. Click **Add the site**.
+3. Check **960 complete hours over 40 days**, forecast for **June 10, 2026**.
+   Expected net demand is 20 kW outside 08:00–18:00 and 40 kW within it;
+   forecast error should be below 1 kW per hour.
+4. Expected simulated schedule: **Small 00–08, Large 08–18, Small 18–24**.
+   The warning must remain visible even when inputs are complete.
+5. Remove the site and add it again. If the API is stopped, expect a visible
+   connection error; after restarting it, retry should succeed.
+
+This is a synthetic functional check, not real-world accuracy or safety
+evidence. The Azm view needs the private data and model; **Add a site** does
+not. Alternatively, `docker compose up --build` starts both services from a
+plain clone. The older `docs/example_site_history.csv` also works; select
+**None (site outside Lebanon)** because its uniform synthetic clock crosses
+a Lebanese DST transition.
 
 ## Forecasting another building
 
@@ -176,11 +250,37 @@ evidence for a new building. `docs/example_site_history.csv` is a synthetic
 file to try it with. The view itself was added after Azm's test month had
 been opened.
 
+CSV timestamps must be local ISO times or explicitly day/month/year
+(`DD/MM/YYYY HH:MM`), without UTC offsets, and denote interval starts. Use
+regular 1, 5, 10, 15, 20, 30 or 60-minute readings; the interval is inferred
+from the shortest separation, so missing an entire sampling pattern cannot
+be detected without additional source metadata. Incomplete hours are excluded
+and counted. Duplicate times, NaN/infinity, negative load/PV and missing PV
+cells in a supplied PV column reject the file with an explanation. A missing
+PV column is distinct from a missing PV cell. Issue-time and Lebanese DST
+checks prevent silently discarding future readings or changing the clock.
+
+Missing or corrupt Azm model files produce a refusal and recovery instruction;
+repairing the file allows retry without restarting the API. New-site fallback
+error margins now replay each past day using only its earlier history.
+
 ## Reproduce each results table
 
 Every command is run as `.\.venv\Scripts\python.exe scripts/<name>.py` from
 this folder, after `run_baselines.py` (Quick start). Outputs go to
 `outputs/`; scores are also appended to `results/run_log.csv`.
+
+To verify the main recorded result and fresh workflow together, use your
+actual private ZIP path:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_review.py --reproduce --archive 'Data for EECE 490 Project (1).zip'
+```
+
+This replays the already-used September comparison and requires every result
+field to match, with numeric differences <=1e-6. It does not tune parameters,
+create a fresh test month, or overwrite `results/final_test_azm.json`.
+Detailed verification outputs stay under ignored `outputs/review_verification/`.
 
 | Table | Where | Script | Needs first |
 |---|---|---|---|
@@ -216,7 +316,7 @@ under `src/lebanon_energy/`:
 
 | Folder | What it does | Main modules |
 |---|---|---|
-| `data/` | Read the source ZIP, prepare complete hourly data, weather, calendar, data checks, Victron logs | `preparation`, `audit`, `weather`, `azm_weather`, `calendar_days`, `data_checks`, `victron` |
+| `data/` | Read the source ZIP, prepare complete hourly data, weather, calendar, data checks, Victron logs and validate uploads | `preparation`, `audit`, `weather`, `azm_weather`, `calendar_days`, `data_checks`, `victron`, `upload` |
 | `features/` | Model inputs known at the midnight issue time | `history`, `holidays`, `village` |
 | `models/` | Baselines, Ridge, XGBoost, P90 quantile model, rolling-origin check, served bundle, exact explanations, tuning, pooled model, new-site forecasts | `baselines`, `ridge`, `boosting`, `quantiles`, `walk_forward`, `serving`, `explain`, `tuning`, `pooled`, `site_forecast` |
 | `evaluation/` | Error metrics, wrong-generator hours, missing-input test, leakage check, error analysis, backtest table, one-shot final test, acceptance check, fair-baseline check, course metrics, new sites, run log | `metrics`, `generator_choice`, `missing_inputs`, `leakage`, `error_analysis`, `backtest_table`, `final_test`, `acceptance`, `fairness`, `course_metrics`, `new_site`, `run_log` |

@@ -1,5 +1,10 @@
 # Model checked against chapter 6 (tuning and testing), and tuned
 
+**Review clarification (December 1):** hourly errors are serially correlated.
+The hourly Z/McNemar p-values below are descriptive classroom calculations,
+not corrected evidence of significance. They should not establish a reliable
+advantage by themselves. Post-hoc September numbers remain post-hoc.
+
 November 16, 2026. This applies the course notes "Statistical Model Tuning
 and Testing" to the Azm model: first score it with the chapter's metrics,
 then tune it the way the chapter prescribes.

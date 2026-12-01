@@ -1,5 +1,11 @@
 # Reviewer guide: start here
 
+**Updated entry point:** [REVIEW_START.md](REVIEW_START.md) supersedes the
+operating recommendation and startup walkthrough below. This file retains
+historical examples. Schedules are now explicitly simulation only. For its
+March synthetic CSV, choose **None (site outside Lebanon)**: it includes
+uniform timestamps across a Lebanese DST transition and is not a local clock log.
+
 **Who has the problem.** The generator operator at Azm's campus, which runs
 on four diesel units of very different size (146, 237, 315 and 413 kW).
 Each hour someone picks which unit runs; too small risks an overload, too

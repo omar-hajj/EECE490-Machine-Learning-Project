@@ -54,6 +54,7 @@ class ForecastRequest(BaseModel):
     readings: list[Reading] = Field(default_factory=list, max_length=20000)
     apply_fallbacks: bool = Field(default=True, description='False leaves hours without the main model empty '
                                   '(used only to measure what the fallbacks are worth)')
+    known_schedule_change: bool = Field(default=False, description='Operator reports a closure, event or term change; generator advice requires handoff.')
 
     @model_validator(mode='after')
     def check_history(self):
@@ -126,6 +127,15 @@ class SiteForecastRequest(BaseModel):
             raise ValueError('Issue time must be a midnight in local time without a UTC offset')
         if len({unit.generator_id for unit in self.generators}) != len(self.generators):
             raise ValueError('Generator names must be unique')
+        issue = issue or (max(seen).replace(hour=0) + timedelta(days=1))
+        if any(stamp + timedelta(hours=1) > issue for stamp in seen):
+            raise ValueError('All readings must be completed before issue time; future readings are not silently ignored')
+        if self.use_lebanese_holidays:
+            zone = ZoneInfo('Asia/Beirut')
+            for stamp in [*seen, *(issue + timedelta(hours=h) for h in range(25))]:
+                if stamp.replace(tzinfo=zone, fold=0).utcoffset() != stamp.replace(tzinfo=zone, fold=1).utcoffset():
+                    raise ValueError('Ambiguous or nonexistent Lebanese DST hour requires explicit clock handling')
+        self.issue_time_local = issue
         return self
 
 
@@ -149,6 +159,9 @@ def site_forecast(request):
                            reserve_margin_fraction=request.reserve_margin_fraction,
                            minimum_run_hours=request.minimum_run_hours)
     return {'site_name': request.site_name, 'location': request.location,
+            'operational_status': {'status': 'demonstration_only', 'operational_use_allowed': False,
+                                   'requires_operator_handoff': True,
+                                   'message': 'Uploaded equipment values and site performance are unverified; human review is required.'},
             'holiday_calendar': 'Lebanon' if request.use_lebanese_holidays else 'none', **result}
 
 
@@ -290,7 +303,14 @@ def forecast(bundle, request):
         row['generator']['held_through_short_dip'] = capacity != row['generator']['capacity_kw']
         if row['generator']['held_through_short_dip']:
             row['generator'].update(capacity_kw=capacity, configurations=by_capacity[capacity])
+    operational = {'status': 'simulation_only', 'operational_use_allowed': False,
+        'message': 'Simulation only: generator ratings, permitted combinations and operating policy are unconfirmed. '
+                   'September failed the proposed safety condition. Input completeness is not a safety approval.',
+        'requires_operator_handoff': True, 'known_schedule_change': request.known_schedule_change}
+    if request.known_schedule_change:
+        operational['message'] += ' A schedule change was reported: use the established operator procedure.'
     return {'site_id': 'azm', 'timezone': 'Asia/Beirut', 'units': 'kW', 'issue_time_local': issue.isoformat(),
+            'operational_status': operational,
             'peak_drivers': _peak_drivers(bundle, net, hourly, holidays),
             'status': 'development_not_final_tested',
             'model_training_end_exclusive': bundle['training_end_exclusive'].isoformat(),
@@ -318,20 +338,43 @@ def create_app(bundle=None):
     def model_path():
         return Path(os.environ.get('AZM_MODEL_PATH', DEFAULT_MODEL_PATH))
 
+    def load_bundle():
+        nonlocal bundle
+        if bundle is not None:
+            return bundle
+        if not model_path().is_file():
+            raise HTTPException(503, 'Model missing. Run scripts/build_serving_bundle.py, then retry.')
+        import joblib
+        try:
+            loaded = joblib.load(model_path())
+            required = {'models', 'profiles', 'generator_policy', 'training_end_exclusive', 'stored_margins_kw',
+                        'stored_ridge_errors_kw', 'quantile', 'recent_error_window_days', 'recent_error_minimum_days',
+                        'holidays', 'holiday_covered_periods', 'source_sha256'}
+            if not isinstance(loaded, dict) or not required <= loaded.keys():
+                raise ValueError('Incompatible model bundle')
+            if not all(hasattr(loaded['models'][target], 'predict') for target in ('load', 'net')):
+                raise ValueError('Missing prediction model')
+            bundle = loaded
+        except Exception as error:
+            # Local administrator-owned artifacts only; never deserialize uploaded models.
+            raise HTTPException(503, 'Model unreadable or incompatible. Rebuild the local bundle and retry; '
+                                'no forecast was issued.') from error
+        return bundle
+
     @app.get('/health')
     def health():
-        return {'status': 'ready' if bundle is not None or model_path().is_file() else 'model_missing'}
+        try:
+            load_bundle()
+            return {'status': 'ready', 'operational_use_allowed': False}
+        except HTTPException:
+            return {'status': 'model_missing' if not model_path().is_file() else 'model_unreadable',
+                    'operational_use_allowed': False}
 
     @app.post('/forecast')
     def endpoint(request: ForecastRequest):
-        nonlocal bundle
-        if bundle is None:
-            import joblib
-            if not model_path().is_file():
-                raise HTTPException(503, 'Run scripts/build_serving_bundle.py to build the model bundle')
-            bundle = joblib.load(model_path())
+        active = load_bundle()
         try:
-            return forecast(bundle, request)
+            return forecast(active, request)
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
     @app.post('/sites/forecast')
