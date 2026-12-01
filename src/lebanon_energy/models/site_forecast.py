@@ -24,6 +24,22 @@ from .walk_forward import recent_error_margin, upper_rank_value
 MINIMUM_DAYS, FULL_CONFIDENCE_DAYS = 14, 35
 
 
+def historical_profile_residuals(history, start):
+    """Replay each day's profile from strictly earlier days, never self-fit it."""
+    profiles = {}
+    residuals = {}
+    for stamp, value in sorted(history.items()):
+        if stamp < start:
+            continue
+        day = stamp.replace(hour=0)
+        if day not in profiles:
+            profiles[day] = fit_weekday_profile(history, day)
+        prior = profiles[day].get((stamp.weekday(), stamp.hour))
+        if prior is not None:
+            residuals[stamp] = value - prior[0]
+    return residuals
+
+
 def all_combinations(names):
     """Every non-empty set of units (used when units may run in parallel)."""
     sets = [[]]
@@ -65,10 +81,7 @@ def forecast_site(series, issue, holidays, generators=(), *, allow_parallel=Fals
         earlier = history.get(stamp - timedelta(hours=168))
         if earlier is not None:
             fallback_errors["last_week"].append(value - earlier)
-        # The weekday average includes this hour itself, so this margin is slightly optimistic.
-        typical = profile.get((stamp.weekday(), stamp.hour))
-        if typical is not None:
-            fallback_errors["weekday_average"].append(value - typical[0])
+    fallback_errors["weekday_average"] = list(historical_profile_residuals(history, first_rolled).values())
     pooled = upper_rank_value(residuals.values(), quantile) if residuals else None
 
     units = [Generator(item["generator_id"], float(item["usable_capacity_kw"])) for item in generators]

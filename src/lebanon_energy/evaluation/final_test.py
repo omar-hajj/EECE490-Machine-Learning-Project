@@ -20,6 +20,7 @@ Re-check:   python scripts/final_test.py --archive <data zip> --verify-recorded
 """
 
 import argparse
+import math
 import csv
 from datetime import datetime, timedelta, timezone
 import json
@@ -67,15 +68,21 @@ def evaluate(net, start, end, configuration, policy, holidays, progress=None):
 
 
 def compare(recorded, repeated):
-    """Absolute difference for every numeric score present in both summaries of the test month."""
+    """Require matching structure, then compare every numeric score."""
     differences = {}
 
     def walk(a, b, path):
         if isinstance(a, dict) and isinstance(b, dict):
-            for key in a.keys() & b.keys():
+            if a.keys() != b.keys():
+                raise ValueError(f'Result fields differ at {path}; a partial comparison is invalid')
+            for key in a:
                 walk(a[key], b[key], f"{path}/{key}")
         elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+            if not math.isfinite(a) or not math.isfinite(b):
+                raise ValueError(f'Nonfinite result at {path}')
             differences[path] = abs(float(a) - float(b))
+        elif a != b:
+            raise ValueError(f'Result value differs at {path}')
     walk(recorded, repeated, "")
     return differences
 
@@ -163,6 +170,8 @@ def main():
         largest = max(differences.values()) if differences else 0.0
         print(f"Verification against {RECORD.name}: {len(differences)} scores compared, largest absolute difference "
               f"{largest:.2e}. " + ("MATCH (within 1e-6)." if largest <= 1e-6 else "DIFFERENT: see the scores above."))
+        if not differences or not math.isfinite(largest) or largest > 1e-6:
+            raise SystemExit('Recorded-result verification failed; do not report a successful reproduction.')
     elif args.open_test_set:
         RECORD.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
         print(f"Final test recorded in {RECORD}. Do not rerun.")

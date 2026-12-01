@@ -471,3 +471,36 @@ run_time_utc,script,site_id,split,method,metric,value,hours,identifier_sha256
 2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,oversized_hours,61,679,4db9445c7399
 2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|with_fallback,generator_changes_per_day,4.733333333333333,679,4db9445c7399
 2026-11-30T11:08:38.564681+00:00,evaluate_missing_inputs,azm,"September (test, already opened)",no_meter_history|without_fallback,hours_without_forecast,679,679,4db9445c7399
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,last_week,undersized_hours,58,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,last_week,oversized_hours,54,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,last_week,nmae,0.2244910238117689,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,weekday_average,undersized_hours,130,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,weekday_average,oversized_hours,0,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,weekday_average,nmae,0.37664552432180864,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge,undersized_hours,64,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge,oversized_hours,49,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge,nmae,0.21036804278630233,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday,undersized_hours,60,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday,oversized_hours,52,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday,nmae,0.20152360296315902,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost,undersized_hours,67,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost,oversized_hours,37,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost,nmae,0.21039348318679485,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_change,undersized_hours,63,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_change,oversized_hours,43,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_change,nmae,0.21447913535798768,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,weekday_p90,undersized_hours,52,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,weekday_p90,oversized_hours,40,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,weekday_p90,coverage,0.5364667747163695,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_p90,undersized_hours,43,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_p90,oversized_hours,156,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_p90,coverage,0.8038897893030794,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_p90_change,undersized_hours,29,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_p90_change,oversized_hours,181,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,xgboost_p90_change,coverage,0.8508914100486223,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_plus_recent_errors,undersized_hours,19,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_plus_recent_errors,oversized_hours,285,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_plus_recent_errors,coverage,0.8816855753646677,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday_plus_recent_errors,undersized_hours,15,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday_plus_recent_errors,oversized_hours,295,617,8f6e2b4c9fa1
+2026-12-01T00:04:05.060856+00:00,verification_of_recorded_final_test,azm,September 2026,ridge_holiday_plus_recent_errors,coverage,0.8865478119935171,617,8f6e2b4c9fa1
