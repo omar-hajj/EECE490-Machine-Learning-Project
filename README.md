@@ -121,6 +121,7 @@ has been measured; capacity slack and oversizing are proxies.
 | [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md) | Errors by condition, worst days, explainability, distribution shift, human oversight, limitations |
 | [MODEL_TUNING.md](MODEL_TUNING.md) | The model scored with the course's chapter 6 metrics, tuning, and a clean test of the tuning on Household 3 |
 | [NEW_SITES.md](NEW_SITES.md) | The Souraya building, why two more data sources could not be used, and one model for all buildings |
+| [HISTORY_LENGTH_EXPERIMENT.md](HISTORY_LENGTH_EXPERIMENT.md) | Household 3 experiment comparing 14, 21, 28 and 35 days of meter history |
 | [GENERATORS.md](GENERATORS.md) | Generator capacities, the selection rule, the wrong-generator metric |
 | [DATA_PROVENANCE.md](DATA_PROVENANCE.md), [BASELINE_PROTOCOL.md](BASELINE_PROTOCOL.md) | Where the data comes from, every change made to it, the hourly rules |
 | [docs/POSTER.md](docs/POSTER.md), [docs/PRESENTATION.md](docs/PRESENTATION.md), [docs/DEFENSE_PREP.md](docs/DEFENSE_PREP.md) | Poster text; presentation outline; each member's technical choice to defend, with evidence |

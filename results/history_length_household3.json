@@ -1,0 +1,187 @@
+{
+  "status": "retrospective_development_validation_diagnostic_not_independent_test",
+  "site_id": "household_3",
+  "source_archive": "Household3 Data (1).zip",
+  "source_sha256": "e7f7286e09f518c7eee44aba6a3ffc0af872afb35f038a6e98f8c3a6a2504b37",
+  "source_unchanged": true,
+  "scoring_period": [
+    "2025-05-01T00:00:00",
+    "2025-07-01T00:00:00"
+  ],
+  "complete_scoring_days": 61,
+  "skipped_incomplete_scoring_days": [],
+  "history_windows_days": [
+    14,
+    21,
+    28,
+    35
+  ],
+  "model": "existing site_forecast implementation: Ridge, holiday-aware features",
+  "fixed_settings": {
+    "ridge_alpha": 1.0,
+    "upper_quantile": 0.9,
+    "recent_error_window_days": 28
+  },
+  "code_sha256": {
+    "history_length_script": "cd4b9d0546a5b77e7e042d0844e6285e91b9e602feb778b083f9edf922df4994",
+    "history_length_metrics": "d140065f03fc25544c4c9e932ee624082a639619ab1e21e093b34388726cba45",
+    "site_forecast": "13f5b58167deebcf0797ebd4b6ae2745648cead07c7f168d8d142d8b328be704",
+    "walk_forward": "c9c54581feab0699fcec67524b49a9ba2cce85458f33e787eb88a43d539a4bc7",
+    "data_preparation": "4dd4f6015f4d4e432957c6b3fddffb1e467f214d543f4389ee01143005f2f889"
+  },
+  "preparation": {
+    "read_workbooks": [
+      "Household3 April 2025.xlsx",
+      "Household3 August 2024.xlsx",
+      "Household3 December 2024.xlsx",
+      "Household3 February 2025.xlsx",
+      "Household3 January 2025.xlsx",
+      "Household3 June 2025.xlsx",
+      "Household3 March 2025.xlsx",
+      "Household3 May 2025.xlsx",
+      "Household3 September 2024.xlsx"
+    ],
+    "skipped_workbooks_at_or_after_cutoff": [
+      "Household3 July 2025.xlsx"
+    ],
+    "raw_records_read": 13102,
+    "frozen_stretches_masked": [
+      {
+        "start": "2025-04-04T19:30:00",
+        "end": "2025-04-05T04:00:00",
+        "readings": 18,
+        "values": {
+          "load": 137,
+          "pv": 0
+        }
+      }
+    ],
+    "hourly_preparation": {
+      "included_raw_records": 13102,
+      "reserved_or_later_raw_records_excluded": 0,
+      "observed_hour_buckets": 6551,
+      "expected_readings_per_hour": 2,
+      "exclusions_by_target": {
+        "load": {
+          "missing_nonnumeric_nonfinite_or_negative_value": 10
+        },
+        "pv": {
+          "missing_nonnumeric_nonfinite_or_negative_value": 10
+        }
+      },
+      "retained_hours_by_target": {
+        "load": 6541,
+        "pv": 6541
+      }
+    },
+    "timestamp_interpretations": {
+      "excel_datetime": 13102
+    },
+    "source_clock": "naive local timestamps as recorded; no timezone conversion",
+    "target": "Household 3 Load power (W), converted to kW; matches the project's transfer evaluation"
+  },
+  "summary_by_history_days": {
+    "14": {
+      "eligible_hours": 1464,
+      "point_hours": 1464,
+      "point_availability_fraction": 1.0,
+      "mae_kw": 0.2699884387625741,
+      "nmae_pct": 56.70725327679015,
+      "baseline_mae_kw_same_available_hours": 0.26231080601092893,
+      "baseline_nmae_pct_same_available_hours": 55.094675097483034,
+      "relative_mae_improvement_vs_baseline_pct": -2.926922023687162,
+      "upper_hours": 768,
+      "upper_availability_fraction": 0.5245901639344263,
+      "upper_coverage_pct_when_available": 90.88541666666666,
+      "undersized_upper_hours": 70,
+      "ridge_hours": 1200,
+      "fallback_hours": 264,
+      "unavailable_point_hours": 0
+    },
+    "21": {
+      "eligible_hours": 1464,
+      "point_hours": 1464,
+      "point_availability_fraction": 1.0,
+      "mae_kw": 0.26559661106976495,
+      "nmae_pct": 55.78481198091244,
+      "baseline_mae_kw_same_available_hours": 0.26231080601092893,
+      "baseline_nmae_pct_same_available_hours": 55.094675097483034,
+      "relative_mae_improvement_vs_baseline_pct": -1.2526380856376695,
+      "upper_hours": 1464,
+      "upper_availability_fraction": 1.0,
+      "upper_coverage_pct_when_available": 85.38251366120218,
+      "undersized_upper_hours": 214,
+      "ridge_hours": 1464,
+      "fallback_hours": 0,
+      "unavailable_point_hours": 0
+    },
+    "28": {
+      "eligible_hours": 1464,
+      "point_hours": 1464,
+      "point_availability_fraction": 1.0,
+      "mae_kw": 0.2450769269913452,
+      "nmae_pct": 51.474942537880686,
+      "baseline_mae_kw_same_available_hours": 0.26231080601092893,
+      "baseline_nmae_pct_same_available_hours": 55.094675097483034,
+      "relative_mae_improvement_vs_baseline_pct": 6.570022517053953,
+      "upper_hours": 1464,
+      "upper_availability_fraction": 1.0,
+      "upper_coverage_pct_when_available": 89.48087431693989,
+      "undersized_upper_hours": 154,
+      "ridge_hours": 1464,
+      "fallback_hours": 0,
+      "unavailable_point_hours": 0
+    },
+    "35": {
+      "eligible_hours": 1464,
+      "point_hours": 1464,
+      "point_availability_fraction": 1.0,
+      "mae_kw": 0.23816772201473735,
+      "nmae_pct": 50.02376174530494,
+      "baseline_mae_kw_same_available_hours": 0.26231080601092893,
+      "baseline_nmae_pct_same_available_hours": 55.094675097483034,
+      "relative_mae_improvement_vs_baseline_pct": 9.203999012982212,
+      "upper_hours": 1464,
+      "upper_availability_fraction": 1.0,
+      "upper_coverage_pct_when_available": 87.36338797814209,
+      "undersized_upper_hours": 185,
+      "ridge_hours": 1464,
+      "fallback_hours": 0,
+      "unavailable_point_hours": 0
+    }
+  },
+  "common_hour_comparison": {
+    "14": {
+      "common_point_hours": 1464,
+      "common_point_mae_kw": 0.2699884387625741,
+      "common_upper_hours": 768,
+      "common_upper_coverage_pct": 90.88541666666666
+    },
+    "21": {
+      "common_point_hours": 1464,
+      "common_point_mae_kw": 0.26559661106976495,
+      "common_upper_hours": 768,
+      "common_upper_coverage_pct": 84.765625
+    },
+    "28": {
+      "common_point_hours": 1464,
+      "common_point_mae_kw": 0.2450769269913452,
+      "common_upper_hours": 768,
+      "common_upper_coverage_pct": 88.54166666666666
+    },
+    "35": {
+      "common_point_hours": 1464,
+      "common_point_mae_kw": 0.23816772201473735,
+      "common_upper_hours": 768,
+      "common_upper_coverage_pct": 86.06770833333334
+    }
+  },
+  "common_point_hours_all_windows": 1464,
+  "common_upper_hours_all_windows": 768,
+  "limitations": [
+    "May-June 2025 had already been used in the project's development/validation work; this is a retrospective diagnostic, not a new independent test.",
+    "The July 2025 workbook is skipped; this script does not rescore or alter the recorded July final-test result.",
+    "This compares point forecasting and empirical upper-estimate availability/coverage; it does not validate generator selection or guarantee future coverage.",
+    "Household 3 is forecast as load, matching the existing transfer evaluation; no claim is made that this measures net load."
+  ]
+}
