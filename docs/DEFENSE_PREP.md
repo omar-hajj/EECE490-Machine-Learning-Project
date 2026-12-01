@@ -168,6 +168,63 @@ the conclusion.
   the findings and limitations, and integrated the experiment into the
   repository. See `CONTRIBUTIONS.md`.
 
+## 5. Sami: can an early-morning reading flag Azm term-start risk?
+
+**The question.** After most of September's undersized-generator hours occurred
+in the first week of term, could a reading available around 06:00 warn the
+operator that the following morning may exceed the forecast's upper estimate?
+
+**The method.** For each eligible day, the signal is the first available
+5-minute net-load reading in the 06:00 hour minus the median 06:00 reading from
+prior observations on the same weekday in the preceding 28 calendar days. At
+least two prior same-weekday readings are required. A day is labelled a risk
+day if at least one available hourly actual net-load value from 07:00–10:00
+exceeds the midnight upper estimate, with at least three of those four hourly
+comparisons available. This is an upper-estimate-breach proxy, **not** the
+same as an undersized-generator hour.
+
+Thresholds were examined on May–July development days and checked on August
+holdout days. September was not used to choose or score the thresholds.
+There were 82 eligible development days (9 risk days) and 31 eligible August
+days (11 risk days).
+
+| Threshold | Period | Risk days detected | False alerts | Missed risk days | Precision | Recall |
+|---|---|---:|---:|---:|---:|---:|
+| +10 kW | May–July | 8/9 | 11 | 1/9 | 42.1% | 88.9% |
+| +10 kW | August | 9/11 | 9 | 2/11 | 50.0% | 81.8% |
+| +20 kW | May–July | 6/9 | 4 | 3/9 | 60.0% | 66.7% |
+| +20 kW | August | 6/11 | 4 | 5/11 | 60.0% | 54.5% |
+
+**What I conclude.** The thresholds trade missed risk days against false alerts.
+On August, +10 kW caught more risk days but generated 9 false alerts; +20 kW
+had fewer false alerts but missed 5 of 11 risk days. Neither is dependable
+enough to control generator selection. The warning was therefore not added to
+the production logic. For known timetable or operating-regime changes, keep the
+existing operator handoff and established operating procedure.
+
+**Limitations.** This is a retrospective, single-building diagnostic. The
+risk label measures an upper-estimate breach, not actual generator undersizing
+or a physical overload. August is one holdout month; the signal is not a safety
+guarantee and does not detect an unexpected regime change unless the reading
+is available and the pattern is represented in the reference history.
+
+**Likely questions.**
+- *Why use a 06:00 reading?* It is available before the 07:00–10:00 period
+  being checked, so it could in principle provide an early warning.
+- *What exactly is a risk day?* At least one available 07:00–10:00 hourly
+  actual net-load value exceeded the midnight upper estimate. This is only a
+  proxy for risk, not the generator undersizing metric.
+- *Was September used to choose the thresholds?* No. May–July were development
+  data, August was the holdout, and September was excluded from this diagnostic.
+- *Which threshold should be deployed?* Neither. +10 kW misses fewer risk days
+  but raises many false alerts; +20 kW reduces false alerts but misses too many.
+- *What would change the conclusion?* More independent months, more verified
+  operating-change examples, and a warning tested on a later untouched period.
+- *What was my contribution?* I reviewed the follow-up question and its
+  development/holdout evidence, interpreted the trade-off, and supported the
+  recommendation to retain human oversight. The diagnostic code and tests
+  were developed with coding assistance; see `CONTRIBUTIONS.md`.
+
 ## Questions anyone may get
 
 - *Who is the user and what do they do differently?* The generator operator:

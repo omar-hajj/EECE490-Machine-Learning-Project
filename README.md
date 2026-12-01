@@ -20,12 +20,12 @@ covers each hour. The operator keeps the final decision.
   meter history as a CSV and fits the same method to it.
 
 **Team:** Omar El Hajj, Houssein Karnib, Sami Marouni. **Status (December 1, 2026):**
-working prototype with 164 discovered unittest cases, verified interface/recovery
-checks, and a reproduced Azm final-test comparison. In a review environment
-without Streamlit, 163 tests passed and one Streamlit-dependent test could not
-run; install the application requirements before running the full suite. The
-original test scores and forecast-model settings are unchanged by the
-history-length diagnostic.
+working prototype with 168 discovered unittest cases. In the current review
+environment, 167 passed and one Streamlit-dependent test could not run because
+Streamlit was not installed; see `REVIEW_EVIDENCE.md`. Interface/recovery checks
+and a reproduced Azm final-test comparison are also recorded. The official
+September result and forecast-model settings were not changed by the history-length
+or morning-warning diagnostics.
 
 **Use boundary:** generator schedules are simulations using unconfirmed
 equipment ratings and operating rules. September fails the proposed safety
@@ -93,6 +93,15 @@ the tuning was done ([MODEL_TUNING.md](MODEL_TUNING.md)).
   first week of term (8.5% undersized), and after that it barely beats the
   operator on simulated oversizing
   ([ACCEPTANCE.md](ACCEPTANCE.md)).
+- **Follow-up warning diagnostic (not adopted):** a pre-September experiment
+  tested whether the first available 06:00 net-load reading could flag a later
+  07:00–10:00 breach of the midnight upper estimate. On the August holdout,
+  a +10 kW threshold detected 9/11 risk days but produced 9 false alerts; a
+  +20 kW threshold detected 6/11 and missed 5/11. A risk day is an
+  upper-estimate-breach proxy, not an undersized-generator hour. Neither
+  threshold was reliable enough for operational use; the existing human
+  handoff for known timetable changes remains in place. See
+  [AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md).
 - **What the ML adds:** given the same holiday information and the same
   safety margin, a simple baseline is nearly as safe; the model's own
   contribution is lower simulated oversizing at similar undersizing rates.
@@ -118,6 +127,7 @@ has been measured; capacity slack and oversizing are proxies.
 | --- | --- |
 | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) | Historical operating examples and detailed expected outputs |
 | [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md), [REVIEW_CONFIRMATIONS.md](REVIEW_CONFIRMATIONS.md) | Optional rubric evidence index and outstanding confirmations |
+| [AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md) | Azm first-week safety failure and pre-September early-warning diagnostic (not adopted) |
 | [ACCEPTANCE.md](ACCEPTANCE.md) | When the advice is worth using, against the operator's own choices, by period |
 | [FINAL_RESULTS.md](FINAL_RESULTS.md) | Azm's September test: results, what held, what failed, the recommendation |
 | [WEEK2_RESULTS.md](WEEK2_RESULTS.md) | Model choice, the fair-baseline check, generator advice, the missing-data constraint, leakage check |
@@ -304,6 +314,7 @@ Detailed verification outputs stay under ignored `outputs/review_verification/`.
 | Household 3 July test of the tuning | MODEL_TUNING.md, results/final_test_household_3.json | **Already run once; do not rerun.** `transfer_test.py --archive <zip>` rehearses on June | |
 | Household 3 transfer | WEEK3_ANALYSIS.md | `walk_forward.py --site household_3` | baselines |
 | Household 3 history-length diagnostic (14/21/28/35 days) | HISTORY_LENGTH_EXPERIMENT.md | `compare_history_lengths.py --household3-zip <zip>` | Household3 Data.zip |
+| Azm morning-warning diagnostic (May–July development; August holdout) | AZM_SAFETY_FAILURE_ANALYSIS.md | `analyse_azm_morning_warning.py --workbook <private Azm workbook> --predictions outputs/walk_forward/predictions.csv` | Azm workbook and pre-September walk-forward predictions |
 | September final test, repeated and compared with the record | FINAL_RESULTS.md | `final_test.py --archive <zip> --verify-recorded` | |
 | Fair-baseline check (holidays and safety margin given to the baseline) | WEEK2_RESULTS.md | `check_baseline_fairness.py --archive <zip>` | `walk_forward.py`, `final_test.py` |
 | Missing meter data on September | WEEK2_RESULTS.md | `evaluate_missing_inputs.py --test-month september --archive <zip>` | `build_serving_bundle.py` |
@@ -324,7 +335,7 @@ under `src/lebanon_energy/`:
 | `data/` | Read the source ZIP, prepare complete hourly data, weather, calendar, data checks, Victron logs and validate uploads | `preparation`, `audit`, `weather`, `azm_weather`, `calendar_days`, `data_checks`, `victron`, `upload` |
 | `features/` | Model inputs known at the midnight issue time | `history`, `holidays`, `village` |
 | `models/` | Baselines, Ridge, XGBoost, P90 quantile model, rolling-origin check, served bundle, exact explanations, tuning, pooled model, new-site forecasts | `baselines`, `ridge`, `boosting`, `quantiles`, `walk_forward`, `serving`, `explain`, `tuning`, `pooled`, `site_forecast` |
-| `evaluation/` | Error metrics, wrong-generator hours, missing-input test, leakage check, error analysis, backtest table, one-shot final test, acceptance check, fair-baseline check, course metrics, new sites, run log | `metrics`, `generator_choice`, `missing_inputs`, `leakage`, `error_analysis`, `backtest_table`, `final_test`, `acceptance`, `fairness`, `course_metrics`, `new_site`, `run_log` |
+| `evaluation/` | Error metrics, wrong-generator hours, missing-input test, leakage check, error analysis, backtest table, one-shot final test, acceptance check, fair-baseline check, course metrics, new sites, history-length and morning-warning diagnostics, run log | `metrics`, `generator_choice`, `missing_inputs`, `leakage`, `error_analysis`, `backtest_table`, `final_test`, `acceptance`, `fairness`, `course_metrics`, `new_site`, `history_length`, `morning_shift`, `run_log` |
 | `generators/` | Generator capacities, operating pattern, selection rule | `capacity`, `policy` |
 | `api/` | FastAPI forecast and generator-advice service | `service` |
 | `app/` | Streamlit operator page | `main` |
