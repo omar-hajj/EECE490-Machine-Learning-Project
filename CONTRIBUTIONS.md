@@ -54,7 +54,7 @@ settings and the official September scores were not changed by any of this.
   is logged in `results/run_log.csv`; the September test reproduces exactly
   with `scripts/final_test.py --verify-recorded`.
 - **Each member** is responsible for understanding the parts they present
-  and can explain the choices behind them (see `docs/DEFENSE_PREP.md`).
+  and every member can explain the choices behind the whole project.
 
 ## Log
 

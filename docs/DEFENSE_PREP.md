@@ -1,19 +1,9 @@
 # Defence preparation (Friday, 4 December)
 
-The slides ask each member to: **explain your own contribution, defend one
-technical choice with evidence, and say what would change your conclusion.**
-Each of you takes a different choice below, learns it until you can explain
-it without notes, and practises answering the questions under it. Every
-number here comes from a logged run; the source document is given.
-
-| Member | Choice to defend |
-| --- | --- |
-| _______ | 1. Why the margin from recent errors, not a P90 model |
-| _______ | 2. Why Ridge and not XGBoost (and no weather) |
-| _______ | 3. Why the test is fair, and what it shows |
-
-Fill in the names, then rehearse with each person answering questions on
-**someone else's** choice too.
+Every member should be able to defend the whole project: each technical
+choice with its evidence, and what would change the conclusion. Rehearse
+by answering questions on every section below. Every number here comes from
+a logged run; the source document is given.
 
 ## 1. Why the margin from recent errors, not a P90 model
 
@@ -120,7 +110,7 @@ ones.
   labelled as such. The tuning got its own clean test on a month nothing had
   read (Household 3, July 2025).
 
-## 4. Sami: how much meter history does a new-site forecast need?
+## 4. How much meter history does a new-site forecast need?
 
 **The question.** Does changing the amount of recent Household 3 meter history
 change point-forecast accuracy or the availability and coverage of the upper
@@ -175,7 +165,7 @@ the conclusion.
   the findings and limitations, and integrated the experiment into the
   repository. See `CONTRIBUTIONS.md`.
 
-## 5. Sami: can an early-morning reading flag Azm term-start risk?
+## 5. Can an early-morning reading flag Azm term-start risk?
 
 **The question.** After most of September's undersized-generator hours occurred
 in the first week of term, could a reading available around 06:00 warn the
