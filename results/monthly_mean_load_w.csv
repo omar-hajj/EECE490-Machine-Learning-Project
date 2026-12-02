@@ -1,0 +1,51 @@
+site_or_aggregate,category,month,mean_load_w
+Household1,residential,2025-01,370.08131720430106
+Household1,residential,2025-02,387.3980654761905
+Household1,residential,2025-03,353.25694444444446
+Household1,residential,2025-04,296.88125
+Household1,residential,2025-05,296.4415322580645
+Household3,residential,2025-01,339.9899193548387
+Household3,residential,2025-02,268.6783165178572
+Household3,residential,2025-03,324.224449375
+Household3,residential,2025-04,258.7631126760563
+Household3,residential,2025-05,350.3993615591398
+Industrial 1,industrial,2025-01,358.7157258064516
+Industrial 1,industrial,2025-02,301.2604166666667
+Industrial 1,industrial,2025-03,243.35833333333332
+Industrial 1,industrial,2025-04,251.82777777777778
+Industrial 1,industrial,2025-05,260.1209677419355
+Industrial 2,industrial,2025-01,29.791210833333334
+Industrial 2,industrial,2025-02,26.42664997767857
+Industrial 2,industrial,2025-03,27.398627138888887
+Industrial 2,industrial,2025-04,31.049258451388887
+Industrial 2,industrial,2025-05,30.495107930107526
+Industrial 3,industrial,2025-01,27.373400537634407
+Industrial 3,industrial,2025-02,19.663526785714286
+Industrial 3,industrial,2025-03,27.577972222222222
+Industrial 3,industrial,2025-04,31.798493055555557
+Industrial 3,industrial,2025-05,30.6845564516129
+Municipality,municipality,2025-01,150.09138440860212
+Municipality,municipality,2025-02,387.4205877976191
+Municipality,municipality,2025-03,369.4487708333333
+Municipality,municipality,2025-04,253.89293055555555
+Municipality,municipality,2025-05,687.9973454301074
+Residential category total,aggregate,2025-01,710.0712365591398
+Residential category total,aggregate,2025-02,656.0763819940477
+Residential category total,aggregate,2025-03,677.4813938194444
+Residential category total,aggregate,2025-04,555.4102957746479
+Residential category total,aggregate,2025-05,646.8408938172043
+Industrial category total (all three),aggregate,2025-01,415.88033717741934
+Industrial category total (all three),aggregate,2025-02,347.3505934300595
+Industrial category total (all three),aggregate,2025-03,298.33493269444443
+Industrial category total (all three),aggregate,2025-04,314.67552928472224
+Industrial category total (all three),aggregate,2025-05,321.30063212365593
+Screened four-source total,aggregate,2025-01,1218.8783467741935
+Screened four-source total,aggregate,2025-02,1344.7573864583333
+Screened four-source total,aggregate,2025-03,1290.288497986111
+Screened four-source total,aggregate,2025-04,1061.5836267605634
+Screened four-source total,aggregate,2025-05,1594.9592069892471
+All six sources total,aggregate,2025-01,1276.0429581451613
+All six sources total,aggregate,2025-02,1390.8475632217262
+All six sources total,aggregate,2025-03,1345.2650973472223
+All six sources total,aggregate,2025-04,1125.2738757605634
+All six sources total,aggregate,2025-05,1656.1388713709678

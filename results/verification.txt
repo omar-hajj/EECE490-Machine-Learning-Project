@@ -1,0 +1,47 @@
+Community-level mixed-consumer forecasting experiment — verification receipt
+Date: 2026-12-02
+
+Community scope:
+- User confirmed that the six supplied residential, industrial, and municipality datasets belong to the same community.
+- The experiment uses all six sources in its primary aggregate; the source workbook files do not provide feeder identifiers.
+
+Input audit:
+- 6 source ZIP archives
+- 51 monthly workbooks
+- 74,292 half-hour observations
+- Identical five-column layout across all workbooks
+- No blank cells in load, grid, PV, or battery measurement columns
+- No duplicate timestamps
+- 30-minute sampling interval
+
+Processing:
+- Each hourly target is the mean of the :00 and :30 readings; incomplete hours excluded
+- March 30, 2025 excluded across all sources due different local-clock transition times
+- Known Household 3 frozen interval masked
+- Household 1 February/March identity concern flagged from project data-provenance notes
+- Industrial 2/3 low typical readings and high correlations flagged as possible submeter/overlap; included in primary six-source result and screened separately
+- Municipality level shift retained and flagged; no cause inferred
+
+Forecast protocol:
+- Initial training history: January–March 2025
+- April 2025: rolling-origin validation and Ridge alpha selection
+- May 2025: held-out month within this side experiment (not a fresh independent external cohort)
+- Selected Ridge alpha for full six-source aggregate: 300
+- 31 days / 744 hourly forecasts in May
+
+May full six-source results:
+- Direct aggregate Ridge WAPE: 37.10%; weekly baseline WAPE: 44.61%
+- Bottom-up six-source Ridge WAPE: 37.27%
+- Category-level Ridge WAPE: 37.13%
+- Direct aggregate upper-estimate coverage: 52.4% after 90% calibration on April
+- April full-six validation upper-estimate coverage: 90.0%
+
+Code verification:
+- Full run completed from the six uploaded ZIP archives
+- 4 unit tests passed
+- Summary outputs contain aggregate audits, monthly means, correlations, tuning metrics, and forecast scores only; no raw readings or timestamp-level predictions are exported
+
+Interpretation:
+- Direct, bottom-up, and category-level point forecast errors are very similar.
+- The April-calibrated safety margin does not transfer reliably to May.
+- This remains a side experiment; no original project model, results, app, or generator advice were changed.
