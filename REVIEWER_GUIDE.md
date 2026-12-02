@@ -1,21 +1,42 @@
 # Reviewer guide: start here
 
-**Updated entry point:** [REVIEW_START.md](REVIEW_START.md) supersedes the
-operating recommendation and startup walkthrough below. This file retains
-historical examples. Schedules are now explicitly simulation only. For its
-March synthetic CSV, choose **None (site outside Lebanon)**: it includes
-uniform timestamps across a Lebanese DST transition and is not a local clock log.
+This is the single walkthrough for a reviewer. The [README](README.md) gives
+the project overview and the full list of documents.
 
-**Who has the problem.** The generator operator at Azm's campus, which runs
-on four diesel units of very different size (146, 237, 315 and 413 kW).
-Each hour someone picks which unit runs; too small risks an overload, too
+**User:** the facility or generator operator of a building with an
+electricity-meter history. **Task:** inspect tomorrow's hourly net demand
+after solar, its empirical upper estimate, and a simulated generator
+schedule. Azm's campus in Tripoli is the main case: it runs on four diesel
+units of very different size (historical maxima 146, 237, 315 and 413 kW),
+and each hour someone picks which one runs. Too small risks an overload, too
 large wastes diesel.
 
-**What the project lets them do.** Get tomorrow's net load hour by hour,
-with a safety margin, and the smallest unit that covers it each hour, with
-an explanation and a warning when inputs are missing.
+**Recommendation today:** a supervised forecasting and planning prototype.
+Generator ratings and operating rules are unconfirmed, September failed the
+team's proposed safety limit, and the application switches no equipment.
+A green input banner means complete inputs, not operational approval.
 
-## 1. The problem on one real day (current workflow)
+## 1. The result to assess
+
+| September 2026 test (opened once) | Result |
+| --- | ---: |
+| Eligible hours shared by all methods | 617 of 720 |
+| Weekly baseline ("same hour last week") net-load nMAE | 22.4% |
+| Holiday-aware Ridge net-load nMAE | 20.2% |
+| Empirical upper-estimate coverage | 88.7%, below the intended 90% |
+| Simulated undersizing | 15/617 hours, 2.4%: fails the proposed 1% limit |
+
+nMAE is MAE divided by average actual power, not classification accuracy.
+Equipment capacities are historical observed maxima, not verified ratings.
+No measured fuel or financial saving is claimed. A post-hoc day-block
+bootstrap gives Ridge minus weekly MAE = -3.29 kW, 95% interval
+[-8.18, +1.84] kW: the interval includes zero, so the improvement is not a
+conclusive statistical advantage. Much of the safety comes from the error
+margin rather than the model alone: the fairness check gives last week's
+rule the same holidays and margin ([WEEK2_RESULTS.md](WEEK2_RESULTS.md)).
+Tables use different eligible hours; do not combine their percentages.
+
+## 2. The problem on one real day (current workflow)
 
 Tuesday 11 August 2026, from the meter and generator-status records:
 
@@ -30,76 +51,109 @@ Tuesday 11 August 2026, from the meter and generator-status records:
 - The operator moves to the largest unit for the whole working day, almost
   certainly because the morning peak slightly exceeds G3. From 11:00 the
   load is under 106 kW and G1 runs at about a quarter of its capacity.
-- **Consequence:** in the 22 hours with one unit, about 2,050 kWh of unused
-  capacity, against about 270 kWh for the advice on the same hours
-  (rolling-origin forecasts, `outputs/walk_forward/backtest.csv`). No hour
-  was undersized either way.
-- **The naive alternative** ("same hour last week") would have looked at
-  4 August, a quiet day, forecast about 71 kW at 08:00, picked G3, and been
-  2 kW short when 148 kW arrived.
+- In the 22 hours with one unit: about 2,050 kWh of unused capacity, against
+  about 270 kWh for the advice on the same hours (rolling-origin forecasts,
+  `outputs/walk_forward/backtest.csv`). No hour was undersized either way.
+- "Same hour last week" would have looked at 4 August, a quiet day,
+  forecast about 71 kW at 08:00, picked G3, and been 2 kW short.
 - Across May to August the operator ran a larger unit than needed in **65%**
   of 2,519 single-unit hours and never too small. How units are chosen is
   inferred from these records; the school has not confirmed it.
 
-## 2. How to run it
+## 3. Install
 
-**The data is not in this repository:** the school's permission to publish
-it was not obtained. The instructor can receive the data ZIP from the team
-(Omar El Hajj, Houssein Karnib, Sami Marouni) on request. Check it with
-SHA-256 `f7de0f76ca533604134a4968be672c53c49116a37c860babd9bdb15c23b367aa`
-and place it in the folder **above** this repository.
+From the repository root, with Python 3.12:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-api.lock.txt
-.\.venv\Scripts\python.exe -m pip install streamlit==1.67.0 plotly==7.1.0
+.\.venv\Scripts\python.exe -m pip install -r requirements-api.lock.txt -r requirements-app.lock.txt
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps
-.\.venv\Scripts\python.exe scripts/run_baselines.py --archive '..\Data for EECE 490 Project.zip' --config config/baseline.json --sites config/sites.json --output-dir outputs/baselines_confirmed_azm
-.\.venv\Scripts\python.exe scripts/build_serving_bundle.py
-docker compose up --build
 ```
 
-Then open http://localhost:8501 (the page) and http://localhost:8000/docs
-(the API). Without Docker, start `uvicorn` and `streamlit` as in the README.
+Or, for the page and the API together: `docker compose up --build`, then
+open http://localhost:8501 (page) and http://localhost:8000/docs (API).
 
-## 3a. A fresh task you can run without the private data
+## 4. A fresh task without the private data
 
-The Docker setup and the **Add a site** view run from a plain clone of this
-repository, with no data ZIP. Checked from a fresh clone on 2026-11-30.
+**Scripted check:**
 
 ```powershell
-docker compose up --build
+.\.venv\Scripts\python.exe scripts/verify_review.py
 ```
 
-Open http://localhost:8501. The Azm view says "Meter history not found"
-(expected without the data). Then:
+It generates `outputs/review_verification/fresh_workshop.csv`: 40 days of
+half-hour readings in watts (960 complete hours), net load 20 kW outside
+08:00 to 18:00 and 40 kW inside. Expected issue date 10 June 2026; all 24
+forecasts within 1 kW of the known pattern; with Small = 30 kW and Large =
+60 kW, Small 00 to 08, Large 08 to 18, Small 18 to 24. It also checks strict
+import, invalid-input refusal, repeatability and the Streamlit flow (AppTest,
+with the HTTP transport intercepted: native file selection and a real
+network outage are not claimed). This is a functional check, not accuracy
+evidence.
 
-1. In the sidebar choose **+ Add a site**.
-2. Site name: `Example workshop`.
-3. Upload `docs/example_site_history.csv` (a synthetic site: 42 days,
-   half-hourly, in watts, with solar).
-4. Power unit in the file: **W**.
-5. Optionally, under Generators, add `Small` 30 kW and `Large` 60 kW.
-6. Click **Add the site**.
+**By hand in the page.** Start the API and the page in two terminals (or use
+Docker):
 
-| | Expected |
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn lebanon_energy.api.service:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run src/lebanon_energy/app/main.py --server.address 127.0.0.1
+```
+
+Open http://localhost:8501. Without the data the Azm view says "Meter
+history not found"; that is expected. Then:
+
+1. In the sidebar choose **+ Add a site**; name it `Example workshop`.
+2. Upload `docs/example_site_history.csv` (synthetic: 42 days, half-hourly,
+   in watts, with solar) and choose power unit **W**.
+3. Public holidays: **None (site outside Lebanon)**. The synthetic file
+   uses uniform timestamps across Lebanon's March clock change, so it is
+   not a local clock log; with "Lebanon" the page correctly refuses it.
+4. Under Generators add `Small` 30 kW and `Large` 60 kW, then **Add the site**.
+
+| | Expected (rechecked on 2 December 2026) |
 | --- | --- |
-| Read line | "1,008 hours over 42 days, 02 Mar 2026 to 12 Apr 2026. Net load = load minus PV." |
+| Read line | Starts "1,008 hours over 42 days, 02 Mar 2026 to 12 Apr 2026. Net load = load minus PV." |
 | Plan for | Monday 13 April 2026 |
-| Banner | Green, "Inputs complete" |
+| Banner | Green, every hour uses the main model |
 | Highest load to plan for | **45 kW** (44.7) at 08:00; forecast peak 42 kW at 08:00 |
 | With the two generators | **Small 00:00 to 08:00, Large 08:00 to 18:00, Small 18:00 to 24:00** |
-| History check | Forecast error **1.2 kW** (5% of average load), baseline 1.2 kW, against the baseline **"worse"**, hours below the upper estimate **95%** |
+| History check | Forecast error **1.2 kW** (5% of average load), baseline 1.2 kW, **"worse"** than the baseline, hours below the upper estimate **95%** |
 | Sidebar | The new site appears under Sites |
 
-The "worse" is correct: the synthetic file repeats the same week with
-random noise, so "same hour last week" is already near-perfect. The page
-reports this rather than claiming a gain.
+The "worse" is correct: the file repeats the same week with random noise,
+so "same hour last week" is already near-perfect. The page reports this
+rather than claiming a gain.
 
-## 3b. A representative Azm case and its expected result (needs the data)
+## 5. With the private data
 
-In the page: site **Azm**, view **Tomorrow**, set **Plan for** to
-**2026-08-11**, switch on **Show what actually happened**.
+The data is not in this repository: publishing permission was not obtained.
+The instructor can receive the ZIP from the team (Omar El Hajj, Houssein
+Karnib, Sami Marouni). Check it with SHA-256
+`f7de0f76ca533604134a4968be672c53c49116a37c860babd9bdb15c23b367aa` and place
+it in the folder **above** this repository. Then:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_baselines.py --archive '..\Data for EECE 490 Project.zip' --config config/baseline.json --sites config/sites.json --output-dir outputs/baselines_confirmed_azm
+```
+
+```powershell
+.\.venv\Scripts\python.exe scripts/build_serving_bundle.py
+```
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_review.py --reproduce --archive '..\Data for EECE 490 Project.zip'
+```
+
+The last command replays the already-used September test with unchanged
+settings, requires the same result structure and every number within 1e-6,
+and writes nothing to the official record. It does not tune anything or
+claim a new independent test.
+
+**A representative Azm day.** In the page: site **Azm**, view **Tomorrow**,
+**Plan for** 2026-08-11, switch on **Show what actually happened**.
 
 | | Expected |
 | --- | --- |
@@ -110,50 +164,62 @@ In the page: site **Azm**, view **Tomorrow**, set **Plan for** to
 | Forecast error over the day | **7.2 kW** per hour, against **17.2 kW** for "same hour last week" |
 | Against the operator | G2 for 4 hours then G3, instead of G1 for 8 hours |
 
-The page uses the served model (trained on data before August 1, its margin
+The page uses the served model (trained on data before 1 August, its margin
 updated from the readings sent), so its plan can differ slightly from the
-rolling-origin plan in section 1.
+rolling-origin plan in section 2.
 
-## 4. Two difficult cases
-
-**Meter feed down.** Same day, set **Missing at midnight** to **Last 24 hours
-of meter data**. Expected: amber banner "Fallback in use" saying all 24 hours
-use last week's reading; plan G3, **G2 07:00 to 13:00**, G3; highest load to
-plan for **178 kW at 08:00**. The plan is longer on G2 (more cautious) and
-still has no undersized hour. This is the approved constraint: the operator
-is told, and still gets a plan.
-
-**First day of term.** Set **Plan for** to **2026-09-01** (the default).
-Expected plan: G3, G2 07:00 to 15:00, G3, G2 18:00 to 20:00, G3; highest load
-to plan for **197 kW at 07:00**. What actually happened (from the test
-month, not shown in the page because September is reserved): 162 kW at
-06:00, **282, 267 and 241 kW at 07:00 to 09:00**. **Four undersized hours.**
-This is the system's known failure: the first week after the load jumps.
-It is why the recommendation says not to use it in the first week of a term.
-
-## 5. The strongest claim and its evidence
-
-> In ordinary months, the advice cuts the operator's oversized hours from
-> 65% to about 21% while keeping undersized hours at 0.5%; it fails the
-> safety condition only at the start of term. Most of the safety comes
-> from the margin; the model's own contribution is less waste at equal
-> safety (shown against a baseline given the same holidays and margin).
-
-- Fair-baseline check and the September constraint test: [WEEK2_RESULTS.md](WEEK2_RESULTS.md).
-
-- Acceptance condition and verdict by period: [ACCEPTANCE.md](ACCEPTANCE.md).
-- The test month, opened once: [FINAL_RESULTS.md](FINAL_RESULTS.md).
-- Model choice and the missing-input test: [WEEK2_RESULTS.md](WEEK2_RESULTS.md).
-- Failure analysis and responsible ML: [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md).
-
-## 6. Results you can check independently
+**Other checks:**
 
 | Check | Command | Expected | Time |
 | --- | --- | --- | --- |
-| September test, repeated and compared with the record | `scripts/final_test.py --archive '..\Data for EECE 490 Project.zip' --verify-recorded` | "197 scores compared ... MATCH" (verified on 2026-11-30 with difference 0) | 2 to 3 min |
-| May to August comparison | `scripts/walk_forward.py`, then open `outputs/walk_forward/summary.md` | All months: holiday-aware Ridge 16.3% against 19.2% for last week; upper estimate coverage 92.1%, 14 undersized and 554 oversized of 2,694 hours | 3 min |
-| Acceptance verdict | After the two above: `scripts/build_backtest_table.py`, then `scripts/build_backtest_table.py --predictions outputs/final_test/predictions.csv --output outputs/final_test/backtest.csv`, then `scripts/check_acceptance.py --archive '..\Data for EECE 490 Project.zip'` | The table in ACCEPTANCE.md | 1 min |
-| Unit tests | `python -m unittest discover -s tests` | All pass | 1 min |
+| September test repeated against the record | `scripts/final_test.py --archive '..\Data for EECE 490 Project.zip' --verify-recorded` | "197 scores compared ... MATCH" | 2 to 3 min |
+| May to August comparison | `scripts/walk_forward.py`, then `outputs/walk_forward/summary.md` | Ridge 16.3% against 19.2% for last week; coverage 92.1%; 14 undersized and 554 oversized of 2,694 hours | 3 min |
+| Acceptance verdict | `scripts/build_backtest_table.py`, then `scripts/build_backtest_table.py --predictions outputs/final_test/predictions.csv --output outputs/final_test/backtest.csv`, then `scripts/check_acceptance.py --archive '..\Data for EECE 490 Project.zip'` | The table in ACCEPTANCE.md | 1 min |
+| Unit tests (no data needed) | `.\.venv\Scripts\python.exe -m unittest discover -s tests` | All pass | 1 min |
 
-Every score is also appended to `results/run_log.csv`. Who did what is in
-[CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+Every score is also appended to `results/run_log.csv`.
+
+## 6. Difficult cases
+
+**Meter feed down (needs the data).** Azm, 2026-08-11, set **Missing at
+midnight** to **Last 24 hours of meter data**. Expected: amber banner
+"Fallback in use", all 24 hours from last week's reading; plan G3, **G2
+07:00 to 13:00**, G3; highest load to plan for **178 kW at 08:00**. Longer on
+G2 (more cautious), still no undersized hour: the operator is told and still
+gets a plan.
+
+**First day of term (needs the data).** **Plan for** 2026-09-01 (the
+default). Expected plan: G3, G2 07:00 to 15:00, G3, G2 18:00 to 20:00, G3;
+highest load to plan for **197 kW at 07:00**. What actually happened (test
+month, not shown in the page): 162 kW at 06:00, then **282, 267 and 241 kW
+at 07:00 to 09:00**: four undersized hours. This is the known failure, the
+first week after the load jumps, analysed in
+[AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md). A known
+closure, event or term change is handed to the operator; the system does not
+claim to predict it.
+
+**Bad uploads (no data needed).** Duplicate timestamps, NaN, missing PV
+cells, negative load or PV, or offset timestamps: the upload is rejected
+with a row-specific message, with no silent clock shift. An incomplete
+half-hour pair: that hour is excluded and the count is shown.
+
+**Service faults.** Missing or corrupt Azm model: HTTP 503 with recovery
+instructions. API unavailable: the page shows the error and allows a retry;
+no fake forecast is saved.
+
+## 7. The strongest claim and its evidence
+
+> In ordinary months (May to August), the advice cuts the operator's
+> oversized hours from 65% to about 21% while keeping undersized hours at
+> 0.5%; it fails the safety condition at the start of term. Most of the
+> safety comes from the margin; the model's own contribution is less waste
+> at equal safety, shown against a baseline given the same holidays and
+> margin.
+
+- Acceptance condition and verdict by period: [ACCEPTANCE.md](ACCEPTANCE.md).
+- The test month, opened once: [FINAL_RESULTS.md](FINAL_RESULTS.md).
+- Model choice, fair baseline, missing-input test: [WEEK2_RESULTS.md](WEEK2_RESULTS.md).
+- Failure analysis and responsible ML: [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md).
+- Chapter 6 metrics, tuning, and Ridge against a neural network and XGBoost: [MODEL_TUNING.md](MODEL_TUNING.md).
+- Rubric evidence map and facts still to confirm: [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md), [REVIEW_CONFIRMATIONS.md](REVIEW_CONFIRMATIONS.md).
+- Who did what: [CONTRIBUTIONS.md](CONTRIBUTIONS.md).

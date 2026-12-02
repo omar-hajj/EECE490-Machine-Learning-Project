@@ -1,11 +1,21 @@
 r"""Standalone Azm neural-network experiment; does not change the application.
 
-Run from this folder:
-    .\.venv\Scripts\python.exe "neural network.py"
+Run from the repository root:
+    .\.venv\Scripts\python.exe scripts/neural_network_experiment.py
 
 Requires the existing prepared hourly data. Tune on June/July and compare on
 August 2026. August was previously examined: this is exploratory, not a fresh
 final test. September labels are excluded. Outputs are ignored by Git.
+
+Each model family (neural network, Ridge, XGBoost) is run on two input sets so
+the comparison is fair:
+  cyclical_hour  the original inputs: 24/48/168-hour lags, weekday, sine and
+                 cosine of the hour (a linear model cannot learn a different
+                 daily shape per weekday from these);
+  hour_of_week   the served model's kind of inputs: the 168 hours of the week
+                 as categories, plus the same 24/48/168-hour lags.
+Targets: load, PV, and net load (load minus PV), which is what the served model
+forecasts. Results are written up in MODEL_TUNING.md.
 """
 import argparse
 import csv
@@ -25,7 +35,7 @@ from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 from xgboost import XGBRegressor
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 GRID = {
     'neural_network': [{'layers': layers, 'alpha': alpha}
                        for layers in ([16], [32], [32, 16]) for alpha in (.001, .1)],
@@ -35,7 +45,7 @@ GRID = {
 }
 
 
-def feature_rows(values):
+def feature_rows(values, inputs='cyclical_hour'):
     rows = []
     for stamp, actual in sorted(values.items()):
         previous = [stamp - timedelta(hours=h) for h in (24, 48, 168)]
@@ -43,9 +53,12 @@ def feature_rows(values):
             continue
         available = max(t + timedelta(hours=1) for t in previous)
         assert available <= stamp.replace(hour=0)
-        features = {'weekday': str(stamp.weekday()),
-                    'hour_sin': math.sin(2 * math.pi * stamp.hour / 24),
-                    'hour_cos': math.cos(2 * math.pi * stamp.hour / 24)}
+        if inputs == 'hour_of_week':
+            features = {'hour_of_week': str(stamp.weekday() * 24 + stamp.hour)}
+        else:
+            features = {'weekday': str(stamp.weekday()),
+                        'hour_sin': math.sin(2 * math.pi * stamp.hour / 24),
+                        'hour_cos': math.cos(2 * math.pi * stamp.hour / 24)}
         features.update({f'lag_{h}': values[t] for h, t in zip((24, 48, 168), previous)})
         rows.append((stamp, features, actual, available))
     return rows
@@ -127,6 +140,7 @@ def main():
         parser.error('Prepared hourly data missing; run scripts/run_baselines.py first.')
     args.output_dir.mkdir(parents=True, exist_ok=True)
     values = {'load': {}, 'pv': {}}
+    input_sets = ('cyclical_hour', 'hour_of_week')
     with args.data.open(encoding='utf-8', newline='') as stream:
         for row in csv.DictReader(stream):
             stamp = datetime.fromisoformat(row['timestamp_local_unverified'])
@@ -137,22 +151,25 @@ def main():
                 if stamp in values[row['target']]:
                     raise ValueError('Repeated prepared timestamp')
                 values[row['target']][stamp] = value
+    values['net'] = {t: values['load'][t] - values['pv'][t] for t in values['load'].keys() & values['pv'].keys()}
     report = {'status': 'exploratory_previously_examined_august', 'targets': {},
               'protocol': {'selection': 'Mean June/July MAE; fit strictly before each month.',
                   'evaluation': 'August 2026; September target labels excluded.',
-                  'inputs': 'Exact 24/48/168-hour lags, cyclical hour, weekday category; no weather.',
+                  'inputs': 'Exact 24/48/168-hour lags with either cyclical hour + weekday, or hour-of-week categories; no weather.',
                   'stopping': 'Last 7 training days only; patience 30; cap 400; fresh full-training refit.',
                   'output': 'Nonnegative clipping applied equally to learned demand/PV predictions.',
                   'seeds': '42 chosen in advance; 7,19,73,101 are stability checks, not seed selection.',
-                  'limitations': 'One campus; August previously used; different features from the dashboard. No generator or nationwide claim.'},
+                  'limitations': 'One campus; August previously used. The hour_of_week set matches the kind of inputs the served model uses but not its holiday handling or its exact lags. No generator or nationwide claim.'},
               'data_sha256': hashlib.sha256(args.data.read_bytes()).hexdigest(),
               'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     saved = []
     began = time.monotonic()
     with threadpool_limits(limits=1):
         for target, series in values.items():
-            rows = feature_rows(series)
-            selected, searches = {}, {}
+          rows_by_input = {name: feature_rows(series, name) for name in input_sets}
+          selected, searches, measured, predictions = {}, {}, {}, {}
+          for inputs in input_sets:
+            rows = rows_by_input[inputs]
             for family, candidates in GRID.items():
                 logs = []
                 for parameters in candidates:
@@ -166,20 +183,21 @@ def main():
                                       **scores([r[2] for r in evaluation], p), **details})
                     logs.append({'parameters': parameters, 'folds': folds,
                                  'mean_fold_mae': float(np.mean([f['mae_kw'] for f in folds]))})
-                selected[family] = min(logs, key=lambda r: r['mean_fold_mae'])['parameters']
-                searches[family] = logs
-                print(target, family, 'selected:', selected[family], flush=True)
+                selected[f'{family}/{inputs}'] = min(logs, key=lambda r: r['mean_fold_mae'])['parameters']
+                searches[f'{family}/{inputs}'] = logs
+                print(target, inputs, family, 'selected:', selected[f'{family}/{inputs}'], flush=True)
             cutoff = datetime(2026, 8, 1)
             train = [r for r in rows if r[0] < cutoff]
             evaluation = [r for r in rows if cutoff <= r[0] < datetime(2026, 9, 1)]
             actual = [r[2] for r in evaluation]
-            predictions = {'last_week': np.array([series[r[0] - timedelta(hours=168)] for r in evaluation])}
-            measured = {}
-            for family, parameters in selected.items():
+            predictions['last_week'] = np.array([series[r[0] - timedelta(hours=168)] for r in evaluation])
+            for family in GRID:
+                parameters = selected[f'{family}/{inputs}']
                 for seed in ((42, 7, 19, 73, 101) if family == 'neural_network' else (42,)):
                     p, bundle, details = fit_predict(train, evaluation, family, parameters, seed)
-                    name = f'neural_network_seed_{seed}' if family == 'neural_network' else family
-                    path = args.output_dir / f'{target}_{name}.joblib'
+                    name = (f'neural_network_seed_{seed}' if family == 'neural_network' else family) + f'/{inputs}'
+                    file_name = name.replace('/', '__')
+                    path = args.output_dir / f'{target}_{file_name}.joblib'
                     joblib.dump(bundle, path)
                     reloaded = joblib.load(path)
                     matrix = reloaded['scaler'].transform(reloaded['vectorizer'].transform([r[1] for r in evaluation]))
@@ -189,16 +207,23 @@ def main():
                     measured[name] = {**scores(actual, p), **details}
             measured['last_week'] = scores(actual, predictions['last_week'])
             for method, prediction in predictions.items():
+                if method != 'last_week' and not method.endswith(f'/{inputs}'):
+                    continue
+                if method == 'last_week' and inputs != input_sets[0]:
+                    continue
                 saved.extend({'target': target, 'method': method, 'timestamp': r[0].isoformat(),
                               'actual_kw': r[2], 'prediction_kw': float(p),
                               'issue_time': r[0].replace(hour=0).isoformat(),
                               'latest_input_available_at': r[3].isoformat()}
                              for r, p in zip(evaluation, prediction))
-            seed_errors = [v['mae_kw'] for k, v in measured.items() if k.startswith('neural_network')]
-            report['targets'][target] = {'selection': searches, 'selected_parameters': selected,
-                'training_rows': len(train), 'evaluation': measured,
-                'seed_mae_mean_kw': float(np.mean(seed_errors)), 'seed_mae_range_kw': [min(seed_errors), max(seed_errors)]}
-            print(target, 'August MAE kW:', {k: round(v['mae_kw'], 3) for k, v in measured.items()}, flush=True)
+          if [r[0] for r in rows_by_input[input_sets[0]]] != [r[0] for r in rows_by_input[input_sets[1]]]:
+              raise ValueError('The two input sets must score the same hours')
+          seeds = {inputs: [v['mae_kw'] for k, v in measured.items() if k.startswith('neural_network') and k.endswith(inputs)]
+                   for inputs in input_sets}
+          report['targets'][target] = {'selection': searches, 'selected_parameters': selected,
+              'training_rows': len(train), 'evaluation_hours': len(evaluation), 'evaluation': measured,
+              'neural_network_seed_mae_kw': {k: {'mean': float(np.mean(v)), 'range': [min(v), max(v)]} for k, v in seeds.items()}}
+          print(target, 'August MAE kW:', {k: round(v['mae_kw'], 3) for k, v in measured.items()}, flush=True)
     report['elapsed_seconds'] = time.monotonic() - began
     (args.output_dir / 'results.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     prediction_path = args.output_dir / 'predictions.csv'
@@ -220,7 +245,7 @@ def main():
         assert all(actual == values[target][t] for t, (actual, _) in group.items())
         mae = math.fsum(abs(a-p) for a, p in group.values()) / len(group)
         assert abs(mae - report['targets'][target]['evaluation'][method]['mae_kw']) < 1e-8
-    (args.output_dir / 'verification.json').write_text(json.dumps({'saved_models_replayed': 14,
+    (args.output_dir / 'verification.json').write_text(json.dumps({'saved_models_replayed': len(list(args.output_dir.glob('*.joblib'))),
         'paired_scores_and_input_timing_verified': True, 'model_comparisons': len(grouped)}, indent=2))
     print('Verified. Results saved to', args.output_dir, flush=True)
 

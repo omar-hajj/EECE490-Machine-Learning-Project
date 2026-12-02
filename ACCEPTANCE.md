@@ -4,7 +4,7 @@
 simulation under provisional capacity/rule assumptions. Its 1% threshold has
 not been operator-approved. The application now labels these outputs simulation
 only; passing a subsection below does not establish operational safety. See
-[REVIEW_START.md](REVIEW_START.md).
+[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md).
 
 November 30, 2026. Script: `scripts/check_acceptance.py --archive <zip>`;
 record: `results/acceptance_azm.json`.

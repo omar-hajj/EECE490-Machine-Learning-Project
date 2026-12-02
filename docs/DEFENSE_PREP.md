@@ -65,6 +65,9 @@ last week's load at the same hour, the hour of the week and holidays.
   follows the timetable, not the temperature, in these months.
 - Every forecast splits exactly into its inputs, so the page can explain
   each peak (`WEEK3_ANALYSIS.md`).
+- A neural network (scikit-learn MLP, five seeds) given the same inputs did
+  not beat Ridge on net load in August: 13.3 to 13.8 kW against 11.8 kW
+  (`MODEL_TUNING.md` section 5; exploratory, August was not a fresh month).
 
 **What would change the conclusion.** At the Souraya building XGBoost was
 slightly better (18.6% against 19.7%, `NEW_SITES.md`), so "simpler is
@@ -72,6 +75,10 @@ enough" is an Azm finding. With a full year of data, or a winter with
 heating load, weather and trees might earn their place.
 
 **Likely questions.**
+- *Didn't a neural network beat Ridge?* Only when Ridge was given a sine and
+  cosine of the hour instead of the hour of the week (26.2 against 19.5 kW on
+  load). With the same hour-of-week inputs Ridge was best: 19.0 kW on load,
+  11.8 on net load, against 19.6 and 13.6 for the network on average.
 - *Did you tune Ridge?* The served model's strength was fixed in advance
   (alpha 1). Tuning later found a better setting (19% lower validation
   error, 8% on clean unseen data), but it was found after the test, so the

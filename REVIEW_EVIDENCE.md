@@ -1,6 +1,6 @@
 # Evidence for the application rubric
 
-Start at [REVIEW_START.md](REVIEW_START.md). This index does not award a grade.
+Start at [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md). This index does not award a grade.
 | Criterion | Evidence | Remaining limit |
 | --- | --- | --- |
 | User/problem | Operator records and representative day in REVIEWER_GUIDE.md | Workflow inferred; operator interview unconfirmed |

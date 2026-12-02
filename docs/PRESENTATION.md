@@ -74,7 +74,9 @@ prefer no graph over an unneeded one.
 On 4.5 months of data XGBoost was 17.2% against Ridge 16.3%, better in
 some months and far worse in June. Trees also cannot predict above the
 largest value they were trained on, and September is above it. Ridge
-extrapolates and every forecast can be explained exactly.
+extrapolates and every forecast can be explained exactly. A small neural
+network given the same inputs was not better on net load in August (13.3 to
+13.8 kW against 11.8 kW; exploratory, `MODEL_TUNING.md` section 5).
 
 **Why September as the test month?**
 It is the last month, so the test is strictly in the future of everything

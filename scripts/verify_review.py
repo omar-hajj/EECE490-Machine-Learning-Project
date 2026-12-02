@@ -30,7 +30,7 @@ def matching_hours(first, second):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reproduce', action='store_true')
-    parser.add_argument('--archive', type=Path, default=Path('Data for EECE 490 Project (1).zip'))
+    parser.add_argument('--archive', type=Path, default=Path('../Data for EECE 490 Project.zip'))
     parser.add_argument('--output-dir', type=Path, default=Path('outputs/review_verification'))
     args=parser.parse_args();args.output_dir.mkdir(parents=True,exist_ok=True)
     start=datetime(2026,5,1);stream=io.StringIO();writer=csv.writer(stream)

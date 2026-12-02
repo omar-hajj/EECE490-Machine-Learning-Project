@@ -20,7 +20,7 @@ is "report final performance only once on the untouched test set", so:
 - the tuning procedure was then given one **clean test** on a month nothing
   had read, Household 3's July 2025 (section 4);
 - **the served model has not been changed.** Adopting the tuned model is a
-  decision for the team (section 5).
+  decision for the team (section 6).
 
 ## 1. Is the current model good, by the chapter's metrics?
 
@@ -280,7 +280,57 @@ untuned (15% lower).
   measure the tuned model at Azm, and a single home is still forecast
   poorly in absolute terms (49% error).
 
-## 5. What to do with this
+## 5. Exploratory: a neural network against Ridge and XGBoost
+
+Houssein's experiment, `scripts/neural_network_experiment.py` (outputs in
+ignored `outputs/neural_network/`). It does not change the application.
+
+**Setup.** Azm only, data before 1 September (September is never read).
+Each family's settings are chosen on two folds (June and July, each trained
+on earlier data), then the chosen setting is refitted on data to 31 July and
+scored on August's 731 hours. Neural network: scikit-learn MLP, one or two
+hidden layers (16, 32, 32+16), weight decay 0.001 or 0.1, early stopping on
+the last 7 days of training, five seeds. Ridge: alpha 1 to 1000. XGBoost:
+depth 2 to 4. Every family gets the same two input sets, on identical hours:
+
+- **cyclical hour:** lags of 24, 48 and 168 hours, weekday, sine and cosine
+  of the hour (the experiment's original inputs);
+- **hour of week:** the same lags plus the 168 hours of the week as
+  categories, which is the kind of input the served model uses.
+
+**Results (August MAE, kW; NN = mean of five seeds, range in brackets):**
+
+| Target | Inputs | Neural network | Ridge | XGBoost | Last week |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Net load (what is served) | hour of week | 13.6 (13.3 to 13.8) | **11.8** | 13.2 | 15.0 |
+| Net load | cyclical hour | 13.2 (12.8 to 13.5) | 13.7 | 14.3 | 15.0 |
+| Load | hour of week | 19.6 (19.1 to 20.0) | **19.0** | 19.6 | 20.8 |
+| Load | cyclical hour | 19.5 (19.2 to 19.7) | 26.2 | 21.3 | 20.8 |
+| PV | hour of week | 12.5 (12.3 to 12.9) | 12.7 | 15.2 | 13.8 |
+| PV | cyclical hour | 12.5 (11.5 to 14.1) | 17.1 | 14.9 | 13.8 |
+
+**Reading it.**
+- The original comparison (cyclical hour) made Ridge look much worse than
+  the network on load (26.2 against 19.5 kW). That was the inputs, not the
+  model: a linear model cannot build a different daily shape for each
+  weekday from a sine, a cosine and a weekday flag, and a network can. Given
+  the hour of the week, Ridge is the best of the three on load and on net
+  load, and every model beats "last week".
+- On net load, the quantity the service forecasts, Ridge with hour of week
+  is 1.5 to 2.0 kW better than every network seed. On PV alone the network
+  is about level with Ridge (12.5 against 12.7 kW), within its seed spread.
+- So the network does not earn its extra cost here: it needs five seeds to
+  show its spread, cannot be explained term by term, and is not better on
+  the served target. This supports keeping Ridge.
+
+**Limits.** One campus and one month. August was already used for model
+choice earlier in the project, so this is exploratory, not a test. The
+Ridge here is not the served model exactly: no holiday inputs, fitted once
+on data to 31 July rather than refitted each day, and its alpha chosen on
+the two folds (1000 on net load). No uncertainty interval was computed for
+these differences.
+
+## 6. What to do with this
 
 - **For the report and presentation:** the evaluation in section 1 and the
   tuning study in section 2 are both valid as they stand. Present
@@ -303,7 +353,11 @@ untuned (15% lower).
 .\.venv\Scripts\python.exe scripts/tune_model.py
 .\.venv\Scripts\python.exe scripts/tune_model.py --rescore-test '..\Data for EECE 490 Project.zip'
 .\.venv\Scripts\python.exe scripts/transfer_test.py --archive '..\Data for EECE 490 Project.zip'
+.\.venv\Scripts\python.exe scripts/neural_network_experiment.py
 ```
 
-The first three take about a minute each. The last is the rehearsal on June
-(about 5 minutes); the July test itself has been run and must not be rerun.
+The first three take about a minute each. `transfer_test.py` is the
+rehearsal on June (about 5 minutes); the July test itself has been run and
+must not be rerun. The neural-network experiment (section 5) takes about an
+hour and needs `outputs/baselines_confirmed_azm/hourly_data.csv` from
+`run_baselines.py`.
