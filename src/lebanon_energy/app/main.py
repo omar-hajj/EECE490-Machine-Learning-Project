@@ -8,10 +8,9 @@ Backtest page and Failure gallery show logged results:
   AZM_BACKTEST_CSV   scripts/build_backtest_table.py
   AZM_FAILURES_JSON  scripts/analyse_errors.py
 
-Design rules followed here (app screen, not a landing page): colour goes on
-data and status only; headline numbers are type in one divided strip, not
-tiles; surfaces are flat white cards with a 1px edge; each view opens with
-its title and the one finding that matters.
+Design rules: deep navy navigation, bright working surfaces, a restrained
+teal accent for forecast information, and amber/red only for warnings and
+risk. The page keeps the operator workflow and forecasting logic unchanged.
 """
 
 import csv
@@ -35,90 +34,111 @@ HISTORY_DAYS_SENT = 60
 MISSING_OPTIONS = {"Nothing missing": 0, "Last 6 hours of meter data": 6,
                    "Last 24 hours of meter data": 24, "All meter history": None}
 
-# Ink, greys and lines. Every grey that carries words is at least 4.5:1 on white.
-INK, SECONDARY, MUTED = "#171717", "#4d4d4d", "#666666"
-GROUND, SURFACE, EDGE, GRID = "#f3f6fb", "#ffffff", "#dfe5ee", "#e9edf3"
-ACCENT, ACCENT_DEEP, ACCENT_PALE, WARM = "#2563eb", "#1d4ed8", "#e6efff", "#c2410c"
-# One data hue: the forecast. Actuals are ink, the baseline is grey.
-FORECAST, BAND, ACTUAL, BASELINE = ACCENT, "rgba(37,99,235,0.20)", INK, "#ea580c"
-# Capacity ramp, mint through blue to deep indigo: a bigger generator set is a darker, cooler cell.
-CAPACITY_STEPS = ["#8fe0c8", "#3fbfd0", "#2a8fe0", "#2f5fd6", "#3d3bb5", "#2a2175"]
-UNAVAILABLE = "#f1f2f4"
-# Status pairs (pale fill, dark text of the same hue) and the negative signal.
-STATUS = {"full": ("#e3f6ea", "#0c4a26", "#bfe6cd", "Inputs complete"),
-          "fallback": ("#fff7e0", "#7a4a05", "#f3dc9a", "Fallback in use"),
-          "unavailable": ("#ffedea", "#831c1e", "#f5c6c0", "No forecast")}
-NEGATIVE, OVER_FILL, OVER_TEXT = "#dc2626", "#fbd35a", "#4a2f00"
+# Visual system: a calm operations dashboard with deep navy navigation, bright
+# working surfaces, and restrained teal/amber/red data signals.
+INK, SECONDARY, MUTED = "#142b3f", "#496174", "#718497"
+GROUND, SURFACE, EDGE, GRID = "#f3f7fa", "#ffffff", "#dbe5ec", "#e8eef3"
+ACCENT, ACCENT_DEEP, ACCENT_PALE, WARM = "#0f8793", "#086875", "#e2f4f5", "#b86a22"
+FORECAST, BAND, ACTUAL, BASELINE = ACCENT, "rgba(15,135,147,0.18)", "#142b3f", "#c18432"
+CAPACITY_STEPS = ["#a9e2d3", "#72cbbf", "#3aaeb2", "#2789a6", "#286b9b", "#294d82"]
+UNAVAILABLE = "#edf1f4"
+STATUS = {"full": ("#e3f5ec", "#155b3d", "#b9e2cb", "Inputs complete"),
+          "fallback": ("#fff4df", "#79500e", "#f0d9a8", "Fallback in use"),
+          "unavailable": ("#ffebe8", "#8b2925", "#f1c4bd", "No forecast")}
+NEGATIVE, OVER_FILL, OVER_TEXT = "#c83e43", "#f7d58a", "#63420d"
 PLAIN = dict(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
-             font=dict(color=INK, family="Segoe UI, Helvetica Neue, Arial, sans-serif", size=13))
+             font=dict(color=INK, family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif", size=13))
 NO_TOOLBAR = {"displayModeBar": False}
 
-LOGO = f"""<svg xmlns="http://www.w3.org/2000/svg" width="210" height="36" viewBox="0 0 210 36">
-<rect x="0" y="22" width="6" height="10" fill="{CAPACITY_STEPS[1]}"/><rect x="8" y="16" width="6" height="16" fill="{CAPACITY_STEPS[2]}"/>
-<rect x="16" y="10" width="6" height="22" fill="{CAPACITY_STEPS[3]}"/><rect x="24" y="4" width="6" height="28" fill="{CAPACITY_STEPS[5]}"/>
-<text x="40" y="24" font-family="Source Sans Pro, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="{INK}">Azm generators</text></svg>"""
+LOGO = f"""<svg xmlns="http://www.w3.org/2000/svg" width="224" height="42" viewBox="0 0 224 42">
+<rect x="1" y="1" width="40" height="40" rx="12" fill="#0f8793"/>
+<path d="M23 7 12 23h8l-2 12 13-18h-9l1-10Z" fill="#ffffff"/>
+<text x="52" y="19" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.3" fill="#ffffff">LEBANON ENERGY</text>
+<text x="52" y="33" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" fill="#c7d8e4">LOAD FORECASTING &amp; PLANNING</text></svg>"""
 
 CSS = f"""<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root {{ color-scheme: light; }}
 html, body, .stApp, .stApp p, .stApp label, .stApp input, .stApp button, .stApp h1, .stApp h3, .stApp td, .stApp div {{
   font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }}
 .stApp [data-testid="stIconMaterial"], .stApp span[class*="material"] {{ font-family: "Material Symbols Rounded" !important; }}
-.block-container {{ max-width: 1240px; padding-top: 2.4rem; padding-bottom: 3rem; }}
-h1 {{ font-size: 24px !important; font-weight: 600 !important; letter-spacing: -0.04em !important; line-height: 32px !important; padding: 0 0 2px 0 !important; }}
-h3 {{ font-size: 15px !important; font-weight: 600 !important; letter-spacing: -0.02em !important; padding: 0 !important; }}
-[class*="st-key-card"] {{ background: {SURFACE}; border: 1px solid {EDGE} !important; border-radius: 8px !important; }}
-[data-testid="stSidebar"] {{ border-right: 1px solid {EDGE}; }}
-.finding {{ font-size: 16px; color: {SECONDARY}; margin: 0 0 14px 0; max-width: 62rem; }}
-.finding b {{ color: {INK}; font-weight: 600; }}
-.stamp {{ font-size: 13px; color: {MUTED}; text-align: right; padding-top: 8px; line-height: 20px; }}
-.pill {{ display: inline-block; font-size: 12px; font-weight: 500; line-height: 20px; padding: 0 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; margin-bottom: 4px; }}
-.navhead {{ font-size: 12px; color: {MUTED}; margin: 6px 0 -6px 10px; }}
-[class*="st-key-nav_"] [data-testid="stRadioGroup"] {{ gap: 2px; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"] {{ width: 100%; margin: 0; padding: 6px 10px; border-radius: 6px; cursor: pointer; }}
+.stApp {{ background: {GROUND}; color: {INK}; }}
+[data-testid="stHeader"] {{ background: rgba(243,247,250,0.88); }}
+[data-testid="stToolbar"] {{ right: 1rem; }}
+.block-container {{ max-width: 1320px; padding-top: 2.2rem; padding-bottom: 3.5rem; }}
+h1 {{ font-size: 28px !important; font-weight: 700 !important; letter-spacing: -0.045em !important; line-height: 1.2 !important; padding: 0 !important; color: {INK}; }}
+h3 {{ font-size: 16px !important; font-weight: 650 !important; letter-spacing: -0.02em !important; padding: 0 !important; color: {INK}; }}
+[data-testid="stSidebar"] {{ border-right: 0; min-width: 265px; }}
+[data-testid="stSidebar"] > div:first-child {{ background: linear-gradient(165deg, #102b40 0%, #163e55 58%, #145064 100%); }}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"], [data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] span {{ color: #e8f1f6; }}
+[data-testid="stSidebar"] hr {{ margin: 16px 0; border-color: rgba(222,239,247,0.18); }}
+[data-testid="stSidebar"] [data-baseweb="input"], [data-testid="stSidebar"] [data-baseweb="select"] > div {{
+  background: rgba(255,255,255,0.09); border-color: rgba(225,241,248,0.25); color: #ffffff; }}
+[data-testid="stSidebar"] input {{ color: #ffffff !important; }}
+.brand {{ padding: 8px 2px 18px 2px; border-bottom: 1px solid rgba(222,239,247,0.18); margin-bottom: 18px; }}
+.brand svg {{ display: block; width: 100%; max-width: 224px; height: auto; }}
+.brand-caption {{ color: #bfd2df; font-size: 11px; line-height: 1.5; margin: 7px 2px 0; }}
+.navhead {{ font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+  color: #9fb8c8 !important; margin: 9px 0 7px 10px; }}
+[class*="st-key-nav_"] [data-testid="stRadioGroup"] {{ gap: 5px; }}
+[class*="st-key-nav_"] [data-testid="stRadioOption"] {{ width: 100%; margin: 0; padding: 9px 12px; border-radius: 9px; cursor: pointer; }}
 [class*="st-key-nav_"] [data-testid="stRadioOption"] > span:first-child {{ display: none !important; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:hover {{ background: rgba(37,99,235,0.07); }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:checked) {{ background: {ACCENT_PALE}; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:checked) p {{ color: {ACCENT_DEEP}; font-weight: 600; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:focus-visible) {{ outline: 2px solid {ACCENT}; outline-offset: 1px; }}
-[data-testid="stSidebar"] hr {{ margin: 10px 0; border-color: {EDGE}; }}
-.legend {{ display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: {SECONDARY}; margin: 0 0 2px 56px; }}
+[class*="st-key-nav_"] [data-testid="stRadioOption"] p {{ color: #e4eff5 !important; font-size: 14px; }}
+[class*="st-key-nav_"] [data-testid="stRadioOption"]:hover {{ background: rgba(255,255,255,0.09); }}
+[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:checked) {{ background: #e3f4f5; box-shadow: inset 3px 0 0 {ACCENT}; }}
+[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:checked) p {{ color: {ACCENT_DEEP} !important; font-weight: 700; }}
+[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:focus-visible) {{ outline: 2px solid #74d5d7; outline-offset: 1px; }}
+.eyebrow {{ color: {ACCENT_DEEP}; font-size: 10px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 7px; }}
+.finding {{ font-size: 15px; line-height: 1.65; color: {SECONDARY}; margin: 10px 0 22px 0; max-width: 68rem; }}
+.finding b {{ color: {INK}; font-weight: 700; }}
+.stamp {{ font-size: 12px; color: {MUTED}; text-align: right; padding-top: 5px; line-height: 20px; }}
+.pill {{ display: inline-block; font-size: 11px; font-weight: 700; line-height: 21px; padding: 0 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; margin-bottom: 5px; }}
+[class*="st-key-card"] {{ background: {SURFACE}; border: 1px solid {EDGE} !important; border-radius: 14px !important;
+  box-shadow: 0 4px 16px rgba(20,43,63,0.045); padding: 3px 2px; }}
+[class*="st-key-card"] h3 {{ border-left: 3px solid {ACCENT}; padding-left: 10px !important; }}
+.legend {{ display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: {SECONDARY}; margin: 4px 0 2px 52px; }}
 .legend span {{ white-space: nowrap; }}
-.legend i {{ display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }}
+.legend i {{ display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }}
 .legend .dim {{ color: {MUTED}; }}
-.plan {{ width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }}
-.plan th {{ font-size: 12px; font-weight: 400; color: {MUTED}; text-align: left; padding: 0 0 6px 0; }}
-.plan td {{ padding: 7px 0; border-top: 1px solid {EDGE}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+.plan {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 9px; }}
+.plan th {{ font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: {MUTED}; text-align: left; padding: 0 0 9px 0; }}
+.plan td {{ padding: 9px 0; border-top: 1px solid {EDGE}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
 .plan th.num, .plan td.num {{ text-align: right; }}
-.plan td.run {{ font-weight: 600; }}
-.plan td i {{ display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }}
+.plan td.run {{ font-weight: 700; color: {INK}; }}
+.plan td i {{ display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; }}
 .plan .dim {{ color: {MUTED}; }}
-.notice {{ display: flex; gap: 10px; align-items: baseline; border: 1px solid; border-radius: 8px; padding: 9px 14px; font-size: 14px; margin-bottom: 14px; }}
-.notice .tag {{ font-weight: 600; white-space: nowrap; }}
-.kpis {{ display: grid; background: {SURFACE}; border: 1px solid {EDGE}; border-radius: 8px; margin-bottom: 16px; }}
-.kpis > div {{ padding: 14px 18px 15px 18px; border-left: 1px solid {EDGE}; min-width: 0; }}
+.notice {{ display: flex; gap: 10px; align-items: baseline; border: 1px solid; border-radius: 10px; padding: 11px 14px; font-size: 13px; line-height: 1.5; margin-bottom: 16px; }}
+.notice .tag {{ font-weight: 750; white-space: nowrap; }}
+.kpis {{ display: grid; background: {SURFACE}; border: 1px solid {EDGE}; border-radius: 14px; margin-bottom: 18px;
+  box-shadow: 0 4px 16px rgba(20,43,63,0.045); overflow: hidden; border-top: 3px solid {ACCENT}; }}
+.kpis > div {{ padding: 16px 18px 17px; border-left: 1px solid {EDGE}; min-width: 0; }}
 .kpis > div:first-child {{ border-left: 0; }}
-.kpis {{ border-top: 3px solid {ACCENT}; overflow: hidden; }}
-.kpis .lead {{ background: {ACCENT_PALE}; }}
+.kpis .lead {{ background: linear-gradient(135deg, #e6f6f5, #f5fbfb); }}
 .kpis .lead .value {{ color: {ACCENT_DEEP}; }}
-.why td.pos {{ color: {ACCENT_DEEP}; }}
-.why td.neg {{ color: {WARM}; }}
-[data-testid="stSidebarNavLink"][aria-current="page"] {{ background: {ACCENT_PALE} !important; }}
-[data-testid="stSidebarNavLink"][aria-current="page"] span {{ color: {ACCENT_DEEP} !important; font-weight: 600; }}
-[class*="st-key-card"] h3 {{ border-left: 3px solid {ACCENT}; padding-left: 9px !important; }}
-.finding b {{ color: {ACCENT_DEEP} !important; }}
-.kpis .label {{ font-size: 13px; color: {MUTED}; }}
-.kpis .value {{ font-size: 26px; line-height: 1.25; color: {INK}; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.03em; }}
-.kpis .lead .value {{ font-size: 32px; font-weight: 600; }}
-.kpis .unit {{ font-size: 14px; color: {MUTED}; margin-left: 4px; letter-spacing: 0; font-weight: 400; }}
-.kpis .note {{ font-size: 13px; color: {MUTED}; }}
+.kpis .label {{ font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: {MUTED}; margin-bottom: 7px; }}
+.kpis .value {{ font-size: 25px; line-height: 1.25; color: {INK}; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.035em; }}
+.kpis .lead .value {{ font-size: 30px; font-weight: 750; }}
+.kpis .unit {{ font-size: 13px; color: {MUTED}; margin-left: 4px; letter-spacing: 0; font-weight: 500; }}
+.kpis .note {{ font-size: 11px; color: {MUTED}; line-height: 1.4; margin-top: 4px; }}
 .kpis .bad .value {{ color: {NEGATIVE}; }}
-.cardnote {{ font-size: 13px; color: {MUTED}; margin: 2px 0 0 0; }}
-.why {{ font-size: 15px; color: {INK}; margin: 0; }}
-.why td {{ padding: 5px 0; vertical-align: baseline; }}
-.why td.kw {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 18px; font-weight: 600; }}
-.why tr.total td {{ border-top: 1px solid {EDGE}; padding-top: 8px; }}
-.why .dim {{ color: {MUTED}; }}
-@media (max-width: 640px) {{ .block-container {{ padding-top: 4.6rem; }} .kpis {{ grid-template-columns: 1fr 1fr !important; }} .kpis > div:nth-child(odd) {{ border-left: 0; }}
+.cardnote {{ font-size: 12px; line-height: 1.55; color: {MUTED}; margin: 2px 0 5px 0; }}
+.why {{ font-size: 14px; color: {INK}; margin: 0; }}
+.why td {{ padding: 7px 0; vertical-align: baseline; }}
+.why td.pos {{ color: {ACCENT_DEEP}; }} .why td.neg {{ color: {WARM}; }}
+.why td.kw {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 18px; font-weight: 700; }}
+.why tr.total td {{ border-top: 1px solid {EDGE}; padding-top: 9px; }} .why .dim {{ color: {MUTED}; }}
+.stButton > button {{ border-radius: 9px; border: 1px solid {EDGE}; font-weight: 650; min-height: 42px; }}
+.stButton > button[kind="primary"] {{ background: {ACCENT}; border-color: {ACCENT}; color: white; }}
+.stButton > button[kind="primary"]:hover {{ background: {ACCENT_DEEP}; border-color: {ACCENT_DEEP}; }}
+[data-testid="stFileUploader"] section {{ border: 1px dashed #9bb5c4; border-radius: 12px; background: #f7fbfc; }}
+[data-testid="stExpander"] {{ border: 1px solid {EDGE}; border-radius: 10px; background: rgba(255,255,255,0.7); }}
+[data-testid="stDataFrame"] {{ border: 1px solid {EDGE}; border-radius: 10px; overflow: hidden; }}
+.stAlert {{ border-radius: 10px; }}
+[data-testid="stSidebarNavLink"][aria-current="page"] {{ background: {ACCENT_PALE} !important; }}
+[data-testid="stSidebarNavLink"][aria-current="page"] span {{ color: {ACCENT_DEEP} !important; font-weight: 700; }}
+@media (max-width: 850px) {{ .block-container {{ padding-top: 1.4rem; }} h1 {{ font-size: 24px !important; }}
+  .kpis {{ grid-template-columns: 1fr 1fr !important; }} .kpis > div:nth-child(odd) {{ border-left: 0; }}
   .kpis > div:nth-child(n+3) {{ border-top: 1px solid {EDGE}; }} .stamp {{ text-align: left; padding-top: 0; }} }}
 </style>"""
 
@@ -204,6 +224,7 @@ def day_scores(rows):
 def header(title, finding, stamp="", status=None):
     """Title, the one finding under it, and on the right the input status and a freshness note."""
     left, right = st.columns([3, 1], vertical_alignment="top")
+    left.html('<div class="eyebrow">Energy intelligence / operator workspace</div>')
     left.title(title)
     pill = ""
     if status is not None:
@@ -752,7 +773,7 @@ VIEWS = {"Tomorrow": tomorrow_page, "Backtest": backtest_page, "Failure gallery"
 
 
 def main():
-    st.set_page_config(page_title="Generator planner", layout="wide")
+    st.set_page_config(page_title="Lebanon Energy | Forecasting", page_icon="⚡", layout="wide")
     st.html(CSS)
     state = st.session_state
     sites = state.setdefault("sites", {})
@@ -762,7 +783,8 @@ def main():
     if state.get("nav_site") not in options:
         state["nav_site"] = AZM
     with st.sidebar:
-        st.html('<div class="navhead">Sites</div>')
+        st.html(f'<div class="brand">{LOGO}<div class="brand-caption">Decision support for building electricity demand and generator planning.</div></div>')
+        st.html('<div class="navhead">Workspace · Sites</div>')
         site = st.radio("Sites", options, key="nav_site", label_visibility="collapsed")
         view = None
         if site == AZM:
