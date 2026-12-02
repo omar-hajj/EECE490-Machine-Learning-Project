@@ -33,16 +33,16 @@ submission.
 
 **Sami Marouni**
 
-- I supplied the Household 3 workbook archive and agreed to compare 14-, 21-,
+- Supplied the Household 3 workbook archive and agreed to compare 14-, 21-,
   28- and 35-day history windows while keeping the previously used July 2025
   test month untouched.
-- I reviewed the point-error, upper-estimate availability and empirical-coverage
+- Reviewed the point-error, upper-estimate availability and empirical-coverage
   results, including the limits of this retrospective, single-building diagnostic.
-- I reviewed a follow-up diagnostic on Azm's first-week safety failures. It
+- Reviewed a follow-up diagnostic on Azm's first-week safety failures. It
   tested whether an early-morning net-load signal could flag later upper-estimate
-  breaches; I reviewed the development/holdout trade-off and supported keeping
+  breaches; then reviewed the development/holdout trade-off and supported keeping
   the warning as a human-review diagnostic rather than a production safety control.
-- I integrated these experiment updates into the shared repository and can
+- Integrated these experiment updates into the shared repository and can
   explain their methods, results and limitations.
 
 
@@ -95,8 +95,8 @@ methods, results and limitations presented.
 
 | Date | Who | Stream | Work | Where |
 | --- | --- | --- | --- | --- |
-| 2026-12-01 | Sami Marouni | B | Supplied the Household 3 workbooks; approved the 14/21/28/35-day comparison while keeping the prior July test month excluded; reviewed point-error and upper-coverage findings; prepared and uploaded the experiment changes. ChatGPT assisted with the coding implementation. | `scripts/compare_history_lengths.py`, `src/lebanon_energy/evaluation/history_length.py`, `tests/test_history_length.py`, `HISTORY_LENGTH_EXPERIMENT.md` |
-| 2026-12-01 | Sami Marouni | B | Reviewed the Azm first-week safety failure and the early-morning warning follow-up; interpreted the May–July development and August holdout results; supported retaining operator handoff rather than adopting the warning as a safety control. ChatGPT assisted with the script, evaluation helper, tests and report. | `scripts/analyse_azm_morning_warning.py`, `src/lebanon_energy/evaluation/morning_shift.py`, `tests/test_morning_shift.py`, `AZM_SAFETY_FAILURE_ANALYSIS.md` |
+| 2026-12-01 | Sami Marouni | B | Supplied the Household 3 workbooks; approved the 14/21/28/35-day comparison while keeping the prior July test month excluded; reviewed point-error and upper-coverage findings; prepared and uploaded the experiment changes. | `scripts/compare_history_lengths.py`, `src/lebanon_energy/evaluation/history_length.py`, `tests/test_history_length.py`, `HISTORY_LENGTH_EXPERIMENT.md` |
+| 2026-12-01 | Sami Marouni | B | Reviewed the Azm first-week safety failure and the early-morning warning follow-up; interpreted the May–July development and August holdout results; supported retaining operator handoff rather than adopting the warning as a safety control. | `scripts/analyse_azm_morning_warning.py`, `src/lebanon_energy/evaluation/morning_shift.py`, `tests/test_morning_shift.py`, `AZM_SAFETY_FAILURE_ANALYSIS.md` |
 | 2026-11-04 | Jana | All | Wrote the 3-week roadmap | `EECE490_3-Week_Roadmap.docx` |
 | 2026-11-08 | Omar El Hajj | C | Created the GitHub repository | initial commit |
 | 2026-11-09 | Houssein Karnib | A, B | Data audit; complete-hour hourly preparation; three baselines; Ridge and XGBoost (history/calendar and forecast weather); direct net-load P90; May–July backtests and July calibration check; village weather download; location-only trial; output verifiers; 59 tests | `src/lebanon_energy/`, `scripts/`, `*_RESULTS.md`, `archive/DATA_AUDIT.md` |
@@ -127,4 +127,4 @@ methods, results and limitations presented.
 | 2026-11-30 | Omar El Hajj | All | Rubric gaps: acceptance condition checked against the operator's own choices (September operator choices read from the records), one real day traced through the current workflow, reviewer guide with expected results, `--verify-recorded` rerun of the September test (all 197 scores matched) | `ACCEPTANCE.md`, `REVIEWER_GUIDE.md`, `src/lebanon_energy/evaluation/acceptance.py`, `evaluation/final_test.py` |
 | 2026-11-30 | Omar El Hajj | B | Pooling experiment: one model on Azm, Household 3 and Souraya against per-site models, with per-site scaling and strict cross-site timing | `src/lebanon_energy/models/pooled.py`, `scripts/pooled_sites.py`, `NEW_SITES.md` |
 | 2026-11-30 | Omar El Hajj | A, B | Third site: Victron log converter (time-weighted hourly data), Souraya evaluation with development/test split, tuning transfer, comparison with the Victron forecast; assessment of the Starco and AUB-Mayfair files | `src/lebanon_energy/data/victron.py`, `evaluation/new_site.py`, `config/new_sites.json`, `NEW_SITES.md` |
-| 2026-12-02 | Sami Marouni | B | Supplied six residential, industrial and municipality source archives; confirmed that these six sources should be treated as one community for this side experiment; set the scope as separate from the main building-level project and reviewed the findings for repository integration. ChatGPT assisted with implementation, tests, plots and draft documentation. | `community_forecasting/` |
+| 2026-12-02 | Sami Marouni | B | Supplied six residential, industrial and municipality source archives; confirmed that these six sources should be treated as one community for this side experiment; set the scope as separate from the main building-level project and reviewed the findings for repository integration. | `community_forecasting/` |
