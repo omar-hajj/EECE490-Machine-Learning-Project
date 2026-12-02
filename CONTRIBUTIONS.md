@@ -19,7 +19,7 @@ records the rest.
 
 | Member | Main contributions outside the code |
 | --- | --- |
-| Omar El Hajj | _to be filled in by Omar_ |
+| Omar El Hajj | Obtained the data: contacted Azm, the Souraya building and the owners of the Starco and AUB-Mayfair files; wrote the 3-week roadmap; reframed the project from one school to Lebanese buildings in general, so the method is not fitted to a single site; asked for the pooled-model, fair-baseline and tuning checks, and decided to keep the tested model in the API; asked for the page's location input and new-site upload |
 | Houssein Karnib | _to be filled in by Houssein_ |
 | Sami Marouni | Supplied the Household 3 workbooks; agreed the 14/21/28/35-day history comparison with the July 2025 test month kept untouched; reviewed the Azm first-week safety failure and the morning-warning follow-up, and supported keeping it as a human-review diagnostic rather than a safety control; integrated both experiments into the repository |
 
@@ -65,6 +65,7 @@ settings and the official September scores were not changed by any of this.
 | 2026-12-01 | Houssein Karnib | B, C | Reliability and review changes, made with Codex: strict CSV import, refusal and repair of a missing or corrupt model, simulation-only labelling, Streamlit interface checks, `verify_review.py` | `src/lebanon_energy/data/upload.py`, `api/service.py`, `app/main.py`, `scripts/verify_review.py`, `tests/` |
 | 2026-12-02 | Houssein Karnib | B | Neural-network experiment: MLP, Ridge and XGBoost tuned on June/July folds and compared on August, five seeds | `scripts/neural_network_experiment.py`, `MODEL_TUNING.md` section 5 |
 | 2026-12-02 | Omar El Hajj | B, C | Neural-network comparison rerun with equal inputs for every model and on net load; one reviewer guide; data file name corrected in commands | `scripts/neural_network_experiment.py`, `MODEL_TUNING.md`, `REVIEWER_GUIDE.md` |
+| 2026-11-04 | Omar El Hajj | All | Wrote the 3-week roadmap | `EECE490_3-Week_Roadmap.docx` |
 | 2026-11-08 | Omar El Hajj | C | Created the GitHub repository | initial commit |
 | 2026-11-09 | Houssein Karnib | A, B | Data audit; complete-hour hourly preparation; three baselines; Ridge and XGBoost (history/calendar and forecast weather); direct net-load P90; May–July backtests and July calibration check; village weather download; location-only trial; output verifiers; 59 tests | `src/lebanon_energy/`, `scripts/`, `*_RESULTS.md`, `archive/DATA_AUDIT.md` |
 | 2026-11-09 | Houssein Karnib | C | FastAPI `/forecast` demo serving Ridge demand and weekday-profile PV with explicit fallbacks | `src/lebanon_energy/api/service.py` |
