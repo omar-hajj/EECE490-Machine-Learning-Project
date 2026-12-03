@@ -114,8 +114,8 @@ not establish a conclusive statistical advantage. Days may remain dependent.
 
 **What remains unconfirmed:** usable generator ratings, allowed parallel
 combinations, reserve and switching rules, operator agreement with the
-post-test 1% threshold, and evidence of the professor-approved constraint.
-The team must also finish its individual contribution statements. We cannot
+post-test 1% threshold. The missing-meter-data constraint (every hour still
+gets a plan) was chosen by the team and was not formally approved by the professor. We cannot
 replace these facts with software assumptions. No fuel or monetary saving
 has been measured; capacity slack and oversizing are proxies.
 
@@ -134,7 +134,7 @@ has been measured; capacity slack and oversizing are proxies.
 | [NEW_SITES.md](NEW_SITES.md) | The Souraya building, why two more data sources could not be used, and one model for all buildings |
 | [HISTORY_LENGTH_EXPERIMENT.md](HISTORY_LENGTH_EXPERIMENT.md) | Household 3 experiment comparing 14, 21, 28 and 35 days of meter history |
 | [community_forecasting/README.md](community_forecasting/README.md), [community_forecasting/COMMUNITY_FORECASTING_EXPERIMENT.md](community_forecasting/COMMUNITY_FORECASTING_EXPERIMENT.md) | Separate mixed-consumer community-level forecasting side experiment, with code, audit, results and limitations |
-| [outside_data/README.md](outside_data/README.md) | Exploratory trials with outside data (German OPSD homes and industry, NASA POWER weather) for Azm; code only, results not recorded in this repository |
+| [outside_data/README.md](outside_data/README.md) | Exploratory trials with outside data for Azm (German OPSD homes and industry, NASA POWER weather): German homes do not help net load, week-old weather hurts, German solar helps Azm's solar forecast by about 6% |
 | [GENERATORS.md](GENERATORS.md) | Generator capacities, the selection rule, the wrong-generator metric |
 | [DATA_PROVENANCE.md](DATA_PROVENANCE.md), [BASELINE_PROTOCOL.md](BASELINE_PROTOCOL.md) | Where the data comes from, every change made to it, the hourly rules |
 | [docs/POSTER.md](docs/POSTER.md), [docs/PRESENTATION.md](docs/PRESENTATION.md) | Poster text; presentation outline |

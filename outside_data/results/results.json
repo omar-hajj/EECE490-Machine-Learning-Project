@@ -1,0 +1,2560 @@
+{
+  "status": "exploratory_previously_examined_july",
+  "results": [
+    {
+      "target": "net",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 10.151367574168413,
+      "rmse_kw": 16.404785508357534,
+      "normalized_mae": 0.12187390581831482,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "local_only",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 8.975718981537524,
+      "rmse_kw": 12.982504996775328,
+      "normalized_mae": 0.10775946411310756,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 11.146218415800965,
+      "rmse_kw": 13.83557431261944,
+      "normalized_mae": 0.13381775051613912,
+      "hours": 734,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "residential4",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 8.590272006407758,
+      "rmse_kw": 12.017165409672263,
+      "normalized_mae": 0.10313191733168116,
+      "hours": 734,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 11.116563548220698,
+      "rmse_kw": 21.187929374807133,
+      "normalized_mae": 0.13346172414706856,
+      "hours": 734,
+      "foreign_sites": [
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "homes",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 10.60229290973127,
+      "rmse_kw": 22.638581498020372,
+      "normalized_mae": 0.12728756377877753,
+      "hours": 734,
+      "foreign_sites": [
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 9.96906915084012,
+      "rmse_kw": 18.25752870632922,
+      "normalized_mae": 0.2739861165921464,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "local_only",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 10.567041922994179,
+      "rmse_kw": 18.682174399490684,
+      "normalized_mae": 0.29042057353003653,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.705171615742875,
+      "rmse_kw": 18.54592183260073,
+      "normalized_mae": 0.266733256798969,
+      "hours": 734,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "residential4",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 10.85078363777529,
+      "rmse_kw": 20.158272424603485,
+      "normalized_mae": 0.29821882323337234,
+      "hours": 734,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.579080446511904,
+      "rmse_kw": 18.375830509726537,
+      "normalized_mae": 0.2632678149135302,
+      "hours": 734,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 10.572632785626183,
+      "rmse_kw": 19.541165693363624,
+      "normalized_mae": 0.2905742306787397,
+      "hours": 734,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "industry",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.429024957809867,
+      "rmse_kw": 18.273176630240773,
+      "normalized_mae": 0.2591437467582458,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "industry",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 10.29552099835995,
+      "rmse_kw": 19.465601730165027,
+      "normalized_mae": 0.2829581953893681,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes_and_industry",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.490882605219259,
+      "rmse_kw": 18.29411524667386,
+      "normalized_mae": 0.2608438188852204,
+      "hours": 734,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6",
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes_and_industry",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 10.387249330100717,
+      "rmse_kw": 19.49958247972325,
+      "normalized_mae": 0.285479222078506,
+      "hours": 734,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6",
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.573630461125001,
+      "rmse_kw": 18.06959812249454,
+      "normalized_mae": 0.2631180295816153,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.25",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 9.250083854630017,
+      "rmse_kw": 17.536944606286593,
+      "normalized_mae": 0.25422579732714673,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.113594965080463,
+      "rmse_kw": 17.507935595477925,
+      "normalized_mae": 0.25047458843895226,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.384789977044303,
+      "rmse_kw": 18.19359684242567,
+      "normalized_mae": 0.25792800931936327,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.648391999740305,
+      "rmse_kw": 18.16615779113998,
+      "normalized_mae": 0.2651727473617537,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.25",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.36932246109708,
+      "rmse_kw": 17.801534827163774,
+      "normalized_mae": 0.257502905975853,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.283604721045856,
+      "rmse_kw": 17.990010641435955,
+      "normalized_mae": 0.25514707210968807,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.563629829341618,
+      "rmse_kw": 19.006781325442653,
+      "normalized_mae": 0.26284317600959783,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.563724674375786,
+      "rmse_kw": 18.0905719049631,
+      "normalized_mae": 0.2628457826945547,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.226829696579536,
+      "rmse_kw": 17.59936342604655,
+      "normalized_mae": 0.25358668886451413,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.127899534352254,
+      "rmse_kw": 17.5893217391753,
+      "normalized_mae": 0.2508677297969868,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.445873033883986,
+      "rmse_kw": 18.34474081499696,
+      "normalized_mae": 0.25960679289281974,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.593700958201016,
+      "rmse_kw": 18.100622674083578,
+      "normalized_mae": 0.2636696395131672,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 9.28234738430631,
+      "rmse_kw": 17.59385138485683,
+      "normalized_mae": 0.2551125159434799,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.159320471718456,
+      "rmse_kw": 17.585854262622895,
+      "normalized_mae": 0.25173129092575325,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 9.429024957809867,
+      "rmse_kw": 18.273176630240773,
+      "normalized_mae": 0.2591437467582458,
+      "hours": 734,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 15.542929027302453,
+      "rmse_kw": 25.574490656589226,
+      "normalized_mae": 0.12987145985981005,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_control",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 15.740197180730934,
+      "rmse_kw": 25.32858344535425,
+      "normalized_mae": 0.13151976585314007,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 21.674124824874923,
+      "rmse_kw": 30.607466911852736,
+      "normalized_mae": 0.1811016589759714,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_week_old",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 33.10393081274326,
+      "rmse_kw": 44.354246038201715,
+      "normalized_mae": 0.2766052533725859,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 9.96906915084012,
+      "rmse_kw": 18.25752870632922,
+      "normalized_mae": 0.2739861165921464,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_control",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 10.567041922994179,
+      "rmse_kw": 18.682174399490684,
+      "normalized_mae": 0.29042057353003653,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 14.194315534490858,
+      "rmse_kw": 20.573410080018252,
+      "normalized_mae": 0.39011118612322865,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_week_old",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 28.506348670287075,
+      "rmse_kw": 35.11808985884183,
+      "normalized_mae": 0.7834576781660155,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 10.151367574168413,
+      "rmse_kw": 16.404785508357534,
+      "normalized_mae": 0.12187390581831482,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_control",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 8.975718981537524,
+      "rmse_kw": 12.982504996775328,
+      "normalized_mae": 0.10775946411310756,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 14.012942469468605,
+      "rmse_kw": 19.666035626105735,
+      "normalized_mae": 0.16823467560245275,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_week_old",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 13.75499423785262,
+      "rmse_kw": 18.326992756866417,
+      "normalized_mae": 0.16513783586570993,
+      "hours": 734,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    }
+  ],
+  "june_selection_search": [
+    {
+      "target": "net",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 29.90638776223944,
+      "rmse_kw": 51.33614596489903,
+      "normalized_mae": 0.2776422073444036,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 29.626726448363634,
+      "rmse_kw": 50.806797696926765,
+      "normalized_mae": 0.27504591303060644,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 28.233120414689285,
+      "rmse_kw": 48.43050978576266,
+      "normalized_mae": 0.2621080798682088,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 28.47519917908825,
+      "rmse_kw": 51.00761437695869,
+      "normalized_mae": 0.26435546872149573,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "local_only",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 31.635773429837005,
+      "rmse_kw": 55.692188462762594,
+      "normalized_mae": 0.2936973209849688,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 24.74217002821935,
+      "rmse_kw": 44.00610419540552,
+      "normalized_mae": 0.22969911163256337,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 24.791507604734928,
+      "rmse_kw": 44.05707873738855,
+      "normalized_mae": 0.23015714734579332,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 25.409574582520946,
+      "rmse_kw": 44.68953123002302,
+      "normalized_mae": 0.23589510143651982,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 29.212069396472675,
+      "rmse_kw": 51.051725611564486,
+      "normalized_mae": 0.2711963575412173,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "residential4",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 31.52000761851593,
+      "rmse_kw": 55.041565786957655,
+      "normalized_mae": 0.29262258485683024,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 25.30833402074475,
+      "rmse_kw": 46.09267631306338,
+      "normalized_mae": 0.23495521350128004,
+      "hours": 685,
+      "foreign_sites": [
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 25.35961900198522,
+      "rmse_kw": 46.13156382128669,
+      "normalized_mae": 0.23543132835367955,
+      "hours": 685,
+      "foreign_sites": [
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 25.910124238775683,
+      "rmse_kw": 46.61459927113696,
+      "normalized_mae": 0.24054205888764735,
+      "hours": 685,
+      "foreign_sites": [
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 29.477629540173993,
+      "rmse_kw": 51.96352376369229,
+      "normalized_mae": 0.27366174069167004,
+      "hours": 685,
+      "foreign_sites": [
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "net",
+      "mode": "homes",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 32.17809843548166,
+      "rmse_kw": 57.92497997817397,
+      "normalized_mae": 0.29873210863175254,
+      "hours": 685,
+      "foreign_sites": [
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 23.287123462091223,
+      "rmse_kw": 48.73005530277071,
+      "normalized_mae": 0.5103335525307475,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 23.0868700493015,
+      "rmse_kw": 48.17933812770414,
+      "normalized_mae": 0.5059450313069154,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 23.01270283866469,
+      "rmse_kw": 46.57692396149006,
+      "normalized_mae": 0.5043196688551213,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "local_only",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 30.30348347793279,
+      "rmse_kw": 53.59339185652376,
+      "normalized_mae": 0.6640959499581526,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "local_only",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 26.204754366248732,
+      "rmse_kw": 52.85555725563372,
+      "normalized_mae": 0.5742729629399406,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.81592807074445,
+      "rmse_kw": 47.44244438655121,
+      "normalized_mae": 0.5000073815722105,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.82331039321253,
+      "rmse_kw": 47.43366122988862,
+      "normalized_mae": 0.5001691639777186,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.89602085345381,
+      "rmse_kw": 47.44962227378961,
+      "normalized_mae": 0.5017626019796892,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "residential4",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.63892883562167,
+      "rmse_kw": 50.38323896907405,
+      "normalized_mae": 0.5837878263679608,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "residential4",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 25.32668474757041,
+      "rmse_kw": 52.107167564099335,
+      "normalized_mae": 0.555030208951931,
+      "hours": 685,
+      "foreign_sites": [
+        "residential4"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.66298706300317,
+      "rmse_kw": 47.24782521635326,
+      "normalized_mae": 0.4966557040696069,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.67189226889434,
+      "rmse_kw": 47.23874664303037,
+      "normalized_mae": 0.496850860219565,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.766483429283124,
+      "rmse_kw": 47.25463426536285,
+      "normalized_mae": 0.4989238102340997,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.549314422459457,
+      "rmse_kw": 50.24438993214085,
+      "normalized_mae": 0.581823940965735,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 25.258976390513425,
+      "rmse_kw": 51.51512727182125,
+      "normalized_mae": 0.5535463912339907,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "industry",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.51220064934032,
+      "rmse_kw": 47.035456156240485,
+      "normalized_mae": 0.4933512441485179,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "industry",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.522800281115675,
+      "rmse_kw": 47.024493623193464,
+      "normalized_mae": 0.49358353336827665,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "industry",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.6469372646782,
+      "rmse_kw": 47.031120461051046,
+      "normalized_mae": 0.4963039753294765,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "industry",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.45413783739675,
+      "rmse_kw": 50.13370941191284,
+      "normalized_mae": 0.5797381614639487,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "industry",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 25.25849176589442,
+      "rmse_kw": 51.2502176626277,
+      "normalized_mae": 0.5535357707636753,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes_and_industry",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.590962032809976,
+      "rmse_kw": 47.14032654682701,
+      "normalized_mae": 0.49507728715652355,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6",
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes_and_industry",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.59977375718204,
+      "rmse_kw": 47.13081799431118,
+      "normalized_mae": 0.49527039467407663,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6",
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes_and_industry",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.71104928199091,
+      "rmse_kw": 47.145006104781444,
+      "normalized_mae": 0.4977089798423082,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6",
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes_and_industry",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.48618513631056,
+      "rmse_kw": 50.17476894975661,
+      "normalized_mae": 0.5804404728477623,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6",
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "homes_and_industry",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 25.571749232754232,
+      "rmse_kw": 52.13778054062691,
+      "normalized_mae": 0.5604007575955439,
+      "hours": 685,
+      "foreign_sites": [
+        "residential1",
+        "residential3",
+        "residential4",
+        "residential6",
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.212912450138603,
+      "rmse_kw": 46.851908313312656,
+      "normalized_mae": 0.4867923915629772,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.1",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.223602590837036,
+      "rmse_kw": 46.713636566147144,
+      "normalized_mae": 0.48702666427117863,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.1",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.707694767692132,
+      "rmse_kw": 46.341967520210524,
+      "normalized_mae": 0.4976354662028114,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.1",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 29.46485532042955,
+      "rmse_kw": 52.75079806645387,
+      "normalized_mae": 0.6457175492266218,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.25",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.03371960595732,
+      "rmse_kw": 46.45236747322884,
+      "normalized_mae": 0.4828654093013857,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.25",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.02908906904156,
+      "rmse_kw": 46.406103849409,
+      "normalized_mae": 0.48276393183216587,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.25",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.57322468769444,
+      "rmse_kw": 46.369637131090506,
+      "normalized_mae": 0.49468857610081884,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.25",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 28.676767696577464,
+      "rmse_kw": 52.03026997972811,
+      "normalized_mae": 0.6284467361336837,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.230966252422423,
+      "rmse_kw": 46.69183788913287,
+      "normalized_mae": 0.48718803772645414,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.5",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.240985911368913,
+      "rmse_kw": 46.66969551028091,
+      "normalized_mae": 0.48740761693526596,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.5",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.543403902583265,
+      "rmse_kw": 46.68275342399202,
+      "normalized_mae": 0.4940350584076689,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@0.5",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 27.70526636745013,
+      "rmse_kw": 51.198075335870016,
+      "normalized_mae": 0.6071564412894542,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.678833293358064,
+      "rmse_kw": 47.37726274180548,
+      "normalized_mae": 0.4970029716505256,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@1.0",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.689351289040136,
+      "rmse_kw": 47.3621308176664,
+      "normalized_mae": 0.4972334718284747,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@1.0",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.79893715633621,
+      "rmse_kw": 47.333680422167234,
+      "normalized_mae": 0.499635028424995,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1@1.0",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.532765662980633,
+      "rmse_kw": 50.2843152997201,
+      "normalized_mae": 0.5814612775724416,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.10093639081817,
+      "rmse_kw": 46.6422048180687,
+      "normalized_mae": 0.4843384542939789,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.1",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.109380993249022,
+      "rmse_kw": 46.51382549718965,
+      "normalized_mae": 0.48452351639343755,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.1",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.613179065419637,
+      "rmse_kw": 46.19575768571689,
+      "normalized_mae": 0.4955641698407175,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.1",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 29.413775703877494,
+      "rmse_kw": 52.66961009843238,
+      "normalized_mae": 0.6445981476732546,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.25",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 21.847477392585155,
+      "rmse_kw": 46.086638842321875,
+      "normalized_mae": 0.478783941251623,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.25",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 21.851447484516267,
+      "rmse_kw": 46.05129335110831,
+      "normalized_mae": 0.4788709451755888,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.25",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.36024807402306,
+      "rmse_kw": 46.08797368704113,
+      "normalized_mae": 0.4900212279829709,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.25",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 28.58329461950287,
+      "rmse_kw": 51.88814957436219,
+      "normalized_mae": 0.6263982887345401,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.012711421913714,
+      "rmse_kw": 46.186988296448554,
+      "normalized_mae": 0.4824050183384295,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.5",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.024827394768607,
+      "rmse_kw": 46.1757902106844,
+      "normalized_mae": 0.482670537928235,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.5",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.23785810523353,
+      "rmse_kw": 46.26977035082135,
+      "normalized_mae": 0.48733907156858314,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@0.5",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 27.54729588812322,
+      "rmse_kw": 50.97912465741785,
+      "normalized_mae": 0.6036945437287219,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.501835668951827,
+      "rmse_kw": 46.729999500556744,
+      "normalized_mae": 0.49312409727603357,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@1.0",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.51532569804129,
+      "rmse_kw": 46.725544028261886,
+      "normalized_mae": 0.49341972908647064,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@1.0",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.627512296860168,
+      "rmse_kw": 46.781296114148944,
+      "normalized_mae": 0.49587828029459985,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial2@1.0",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.30716956093043,
+      "rmse_kw": 49.96662851376776,
+      "normalized_mae": 0.5765173754033399,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial2"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.181050066096144,
+      "rmse_kw": 46.76891391043147,
+      "normalized_mae": 0.48609413255872724,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.195108636131856,
+      "rmse_kw": 46.629784416353615,
+      "normalized_mae": 0.48640222385224857,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.729203027458254,
+      "rmse_kw": 46.28643620714443,
+      "normalized_mae": 0.49810681624452297,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 29.771982657609353,
+      "rmse_kw": 53.05756099284393,
+      "normalized_mae": 0.6524481952558503,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 21.96056768839708,
+      "rmse_kw": 46.33361917668505,
+      "normalized_mae": 0.48126229683351374,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 21.961383033212208,
+      "rmse_kw": 46.28684471556156,
+      "normalized_mae": 0.48128016498355464,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.555000339730686,
+      "rmse_kw": 46.270898873300766,
+      "normalized_mae": 0.4942891924562893,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 28.925942039453254,
+      "rmse_kw": 52.2377501963501,
+      "normalized_mae": 0.6339073516453557,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.13772897916267,
+      "rmse_kw": 46.55886641779191,
+      "normalized_mae": 0.48514475792985806,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.150727375640685,
+      "rmse_kw": 46.535960073379535,
+      "normalized_mae": 0.4854296156909562,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.481694534757217,
+      "rmse_kw": 46.55646081051609,
+      "normalized_mae": 0.4926827075705911,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 27.87341860912349,
+      "rmse_kw": 51.29108103570118,
+      "normalized_mae": 0.6108414705288479,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.57263139138644,
+      "rmse_kw": 47.25541211145715,
+      "normalized_mae": 0.49467557410797686,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.58072489612497,
+      "rmse_kw": 47.238996353307215,
+      "normalized_mae": 0.4948529419581693,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.69342343781042,
+      "rmse_kw": 47.20450525660172,
+      "normalized_mae": 0.49732271231160075,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.60326071963153,
+      "rmse_kw": 50.2536457122012,
+      "normalized_mae": 0.5830061653622569,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.16262638344768,
+      "rmse_kw": 46.75051471194792,
+      "normalized_mae": 0.48569038052675145,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.175088161617563,
+      "rmse_kw": 46.61559608461704,
+      "normalized_mae": 0.4859634783842279,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.682278267458134,
+      "rmse_kw": 46.27272194664254,
+      "normalized_mae": 0.49707846770196906,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.1",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 29.547858032558437,
+      "rmse_kw": 52.82366908798898,
+      "normalized_mae": 0.647536540267717,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.1
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 21.9444315745963,
+      "rmse_kw": 46.27534683711096,
+      "normalized_mae": 0.48090867650366076,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 21.944103473198904,
+      "rmse_kw": 46.233073759153804,
+      "normalized_mae": 0.4809014862144867,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.493740157290013,
+      "rmse_kw": 46.23119242066296,
+      "normalized_mae": 0.49294668544444115,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.25",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 28.72445860140399,
+      "rmse_kw": 52.04725146764206,
+      "normalized_mae": 0.6294918746164658,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.25
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.10804531934017,
+      "rmse_kw": 46.43964245951021,
+      "normalized_mae": 0.48449424531527985,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.11893268806161,
+      "rmse_kw": 46.42163413157025,
+      "normalized_mae": 0.4847328402437762,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.401390106073606,
+      "rmse_kw": 46.470019861725916,
+      "normalized_mae": 0.4909228489757426,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@0.5",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 27.700724661070804,
+      "rmse_kw": 51.1432177591474,
+      "normalized_mae": 0.6070569105271046,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 0.5
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 22.51220064934032,
+      "rmse_kw": 47.035456156240485,
+      "normalized_mae": 0.4933512441485179,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 22.522800281115675,
+      "rmse_kw": 47.024493623193464,
+      "normalized_mae": 0.49358353336827665,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 22.6469372646782,
+      "rmse_kw": 47.031120461051046,
+      "normalized_mae": 0.4963039753294765,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "pv",
+      "mode": "refined_industrial1_industrial2_industrial3@1.0",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 26.45413783739675,
+      "rmse_kw": 50.13370941191284,
+      "normalized_mae": 0.5797381614639487,
+      "hours": 685,
+      "foreign_sites": [
+        "industrial1",
+        "industrial2",
+        "industrial3"
+      ],
+      "foreign_weight": 1.0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 43.91052134460632,
+      "rmse_kw": 83.3747540947,
+      "normalized_mae": 0.2863479109846403,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 42.70154307595059,
+      "rmse_kw": 80.90037330507108,
+      "normalized_mae": 0.27846395991654577,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 40.76130876400807,
+      "rmse_kw": 76.77139455544399,
+      "normalized_mae": 0.2658113649340062,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 46.51420019048238,
+      "rmse_kw": 89.76452677636479,
+      "normalized_mae": 0.30332693959922735,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_control",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 52.76971294857394,
+      "rmse_kw": 98.78407793397608,
+      "normalized_mae": 0.34412019268678856,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 46.04388744666426,
+      "rmse_kw": 83.52413311290954,
+      "normalized_mae": 0.300259950923669,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 45.51966238563592,
+      "rmse_kw": 81.42696658410969,
+      "normalized_mae": 0.296841390940443,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 46.20809804434426,
+      "rmse_kw": 79.37395694659882,
+      "normalized_mae": 0.3013307959095025,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 49.262001743581294,
+      "rmse_kw": 92.06808208798446,
+      "normalized_mae": 0.32124581668008156,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "load",
+      "mode": "nasa_week_old",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 52.84659237903519,
+      "rmse_kw": 96.18602930572347,
+      "normalized_mae": 0.34462153641116616,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 23.287123462091223,
+      "rmse_kw": 48.73005530277071,
+      "normalized_mae": 0.5103335525307475,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 23.0868700493015,
+      "rmse_kw": 48.17933812770414,
+      "normalized_mae": 0.5059450313069154,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 23.01270283866469,
+      "rmse_kw": 46.57692396149006,
+      "normalized_mae": 0.5043196688551213,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 30.30348347793279,
+      "rmse_kw": 53.59339185652376,
+      "normalized_mae": 0.6640959499581526,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_control",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 26.204754366248732,
+      "rmse_kw": 52.85555725563372,
+      "normalized_mae": 0.5742729629399406,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 27.608387819428675,
+      "rmse_kw": 49.91238631126103,
+      "normalized_mae": 0.6050333635440946,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 27.425938262187653,
+      "rmse_kw": 49.42576030607779,
+      "normalized_mae": 0.6010350109413763,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 27.635170254343407,
+      "rmse_kw": 48.739991511015276,
+      "normalized_mae": 0.6056202962830268,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 28.945829148122172,
+      "rmse_kw": 54.64069772895856,
+      "normalized_mae": 0.634343174422398,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "pv",
+      "mode": "nasa_week_old",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 27.93372879033363,
+      "rmse_kw": 54.610693534914795,
+      "normalized_mae": 0.6121631584170428,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 29.90638776223944,
+      "rmse_kw": 51.33614596489903,
+      "normalized_mae": 0.2776422073444036,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 29.626726448363634,
+      "rmse_kw": 50.806797696926765,
+      "normalized_mae": 0.27504591303060644,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 28.233120414689285,
+      "rmse_kw": 48.43050978576266,
+      "normalized_mae": 0.2621080798682088,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_control",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 28.47519917908825,
+      "rmse_kw": 51.00761437695869,
+      "normalized_mae": 0.26435546872149573,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_control",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 31.635773429837005,
+      "rmse_kw": 55.692188462762594,
+      "normalized_mae": 0.2936973209849688,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 1.0,
+      "mae_kw": 29.960136557356307,
+      "rmse_kw": 50.38364606922375,
+      "normalized_mae": 0.27814119552836575,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 10.0,
+      "mae_kw": 29.891690960406866,
+      "rmse_kw": 50.2670564789351,
+      "normalized_mae": 0.27750576650995246,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 100.0,
+      "mae_kw": 29.077431721377902,
+      "rmse_kw": 48.730803400081626,
+      "normalized_mae": 0.26994642051765505,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_week_old",
+      "model": "ridge",
+      "alpha": 1000.0,
+      "mae_kw": 29.79204569029711,
+      "rmse_kw": 51.79068381508806,
+      "normalized_mae": 0.2765806887986404,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    },
+    {
+      "target": "net",
+      "mode": "nasa_week_old",
+      "model": "xgboost",
+      "alpha": null,
+      "mae_kw": 32.53049571404771,
+      "rmse_kw": 55.93285878760509,
+      "normalized_mae": 0.3020036624904494,
+      "hours": 685,
+      "foreign_sites": [],
+      "foreign_weight": 0
+    }
+  ],
+  "sources": {
+    "opsd_sha256": "381be19aceba7ee5821316255b617dd96feb1257b795dbe0b18d4d8e375575db",
+    "nasa_sha256": "b4dce6387bc7df0c72c43af7ee4a0599ac714b3b1330ebf46ec9abe66ed794b6",
+    "prepared_data_sha256": "e7abd2ea3dbc7b84af7f696dcc56b91968994fd5c2686f7ad2b9a1584a3a3980"
+  },
+  "limitations": [
+    "Corrected OPSD last-counter hourly differencing indexed at current hour; minute-boundary approximation remains.",
+    "Germany uses UTC calendar; Lebanon uses recorded local calendar.",
+    "Interpolation flags excluded at both endpoints; absent flags do not guarantee raw readings.",
+    "Net exchange differs across systems; industrial net omitted without export.",
+    "NASA uses seven-day-old historical weather, not target-day forecasts; publication timing unverified.",
+    "June selects settings; July already examined. No new final-test claim.",
+    "EIA and ENTSO-E were never downloaded or trained."
+  ],
+  "refinement_selected_on_june": {
+    "target": "pv",
+    "mode": "refined_industrial2@0.25",
+    "model": "ridge",
+    "alpha": 1.0,
+    "mae_kw": 21.847477392585155,
+    "rmse_kw": 46.086638842321875,
+    "normalized_mae": 0.478783941251623,
+    "hours": 685,
+    "foreign_sites": [
+      "industrial2"
+    ],
+    "foreign_weight": 0.25
+  },
+  "refinement_selected_july_result": {
+    "target": "pv",
+    "mode": "refined_industrial2@0.25",
+    "model": "ridge",
+    "alpha": 1.0,
+    "mae_kw": 9.36932246109708,
+    "rmse_kw": 17.801534827163774,
+    "normalized_mae": 0.257502905975853,
+    "hours": 734,
+    "foreign_sites": [
+      "industrial2"
+    ],
+    "foreign_weight": 0.25
+  }
+}

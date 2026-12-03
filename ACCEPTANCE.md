@@ -22,7 +22,7 @@ The advice is worth using in a period if all three hold:
 | --- | --- | --- |
 | **A. Safety** | The advised unit is below the actual hourly load in **at most 1% of hours** | Today the operator never undersizes (0 hours in the records). Any tool adds overload risk, so it must stay rare: 1% is about 7 hours a month, few enough for an operator to supervise. "Undersized" is measured against the highest output each unit ever reached, a lower bound on its rating, so the real risk is no higher than this. |
 | **B. Value** | Oversized hours are **fewer than the operator's** on the same hours | The point of the tool is less unused capacity, so it must beat current practice, not a baseline. Hours where the operator switched units mid-hour, or no unit ran, are left out of both sides. |
-| **C. Continuity** | With the meter feed missing, **every hour still gets a plan** | The approved constraint: a plan with gaps is not usable. |
+| **C. Continuity** | With the meter feed missing, **every hour still gets a plan** | The team's constraint (chosen by the team; not formally approved by the professor): a plan with gaps is not usable. |
 
 The advice scored is exactly what the system serves: the upper estimate,
 the 10% reserve and the 3-hour minimum run.

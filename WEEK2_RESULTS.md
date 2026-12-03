@@ -208,7 +208,7 @@ fallbacks (740 observed hours):
   error (16.1% to 19.7%).
 - **A missing weather forecast changes nothing**, because weather is not an
   input. That is a consequence of the finding above, not an untested claim.
-  If the approved constraint requires a weather-dependent model, that model
+  If the constraint were to require a weather-dependent model, that model
   exists as a candidate (`ridge_holiday_weather`) and scored no better.
 - The fallback margin window (84 days) was chosen after seeing August
   results with a 28-day window (coverage 67% to 71%). August is the

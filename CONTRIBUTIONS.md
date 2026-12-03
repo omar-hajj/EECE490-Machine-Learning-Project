@@ -20,7 +20,7 @@ records the rest.
 | Member | Main contributions outside the code |
 | --- | --- |
 | Omar El Hajj | Obtained the data: contacted Azm, the Souraya building and the owners of the Starco and AUB-Mayfair files; wrote the 3-week roadmap; reframed the project from one school to Lebanese buildings in general, so the method is not fitted to a single site; asked for the pooled-model, fair-baseline and tuning checks, and decided to keep the tested model in the API; asked for the page's location input and new-site upload |
-| Houssein Karnib | _to be filled in by Houssein_ |
+| Houssein Karnib | Audited the raw Azm data and set the hourly preparation rules; worked on the poster and the presentation slides; reviewed the model results and the December 1 reliability changes |
 | Sami Marouni | Supplied the Household 3 workbooks; agreed the 14/21/28/35-day history comparison with the July 2025 test month kept untouched; reviewed the Azm first-week safety failure and the morning-warning follow-up, and supported keeping it as a human-review diagnostic rather than a safety control; integrated both experiments into the repository |
 
 ## Use of an AI assistant
@@ -102,4 +102,4 @@ settings and the official September scores were not changed by any of this.
 | 2026-11-30 | Omar El Hajj | B | Pooling experiment: one model on Azm, Household 3 and Souraya against per-site models, with per-site scaling and strict cross-site timing | `src/lebanon_energy/models/pooled.py`, `scripts/pooled_sites.py`, `NEW_SITES.md` |
 | 2026-11-30 | Omar El Hajj | A, B | Third site: Victron log converter (time-weighted hourly data), Souraya evaluation with development/test split, tuning transfer, comparison with the Victron forecast; assessment of the Starco and AUB-Mayfair files | `src/lebanon_energy/data/victron.py`, `evaluation/new_site.py`, `config/new_sites.json`, `NEW_SITES.md` |
 | 2026-12-02 | Sami Marouni | B | Supplied six residential, industrial and municipality source archives; confirmed that these six sources should be treated as one community for this side experiment; set the scope as separate from the main building-level project and reviewed the findings for repository integration. | `community_forecasting/` |
-| 2026-12-02 | Houssein Karnib | B | Outside-data trials: German OPSD homes and industry and NASA POWER weather against Azm-only training (code only) | `outside_data/` |
+| 2026-12-02 | Houssein Karnib | B | Outside-data trials: German OPSD homes and industry and NASA POWER weather against Azm-only training; run and written up on 3 December | `outside_data/` |

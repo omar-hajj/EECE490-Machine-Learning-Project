@@ -10,7 +10,7 @@ The existence of a configuration file is not evidence of approval.
 | Reserve/minimum run | Prototype 10% reserve, 3 hours | Operator-confirmed rules and switching restrictions |
 | 1% acceptance limit | Proposed after September was opened | Operator agreement; it is not preregistered |
 | Current workflow | Inferred from status records | Operator explanation of a representative day |
-| Course constraint | Missing-input experiments exist | Team must supply the professor's actual approval |
+| Course constraint | Missing-input experiments exist; the team chose the constraint that every hour still gets a plan when meter data is missing | Not formally approved by the professor; stated as the team's own choice |
 | Data publication | Private source ZIP kept out of Git | Authorized sharing route; no publication permission inferred |
 | Contributions | Commit history and partial record | Each student supplies their actual contribution and defense |
 
