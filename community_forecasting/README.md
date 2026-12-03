@@ -16,6 +16,12 @@ For the May 2025 test month, the six-source aggregate produced:
 
 The three point-forecast approaches were very similar and improved on the same-hour-last-week baseline. However, an additive safety margin calibrated to 90% coverage on April achieved only **52.4% coverage** in May. The safety estimate did not transfer reliably across the month change.
 
+**With the main project's forecaster.** Applied unchanged to the same six-source
+total and the same 744 May hours, the project's building-level forecaster gave
+the same accuracy (36.79% WAPE) and **84.3% coverage**, because its margin is
+recomputed every day from the last 28 days. The price is a wider band: 996 W on
+average against 322 W for the fixed margin. See section 5.4 of the report.
+
 The experiment also identified data-quality concerns, especially the very low typical readings and high correlations in Industrial 2 and Industrial 3, an unexplained increase in Municipality load, and a known Household 1 identity concern in February/March. These caveats are described in the full report.
 
 ### Results graphs
@@ -77,12 +83,11 @@ python -m unittest discover -s community_forecasting/tests -v
 - `CONTRIBUTIONS.md` — contribution record and AI-assistance disclosure for this side experiment.
 - `scripts/run_community_forecasting.py` — data processing and forecasting experiment.
 - `scripts/plot_community_results.py` — graph generation from summary outputs.
+- `scripts/run_project_forecaster.py` — the main project's forecaster applied unchanged to the same aggregates (about 10 minutes).
 - `tests/test_community_forecasting.py` — unit tests for key processing and metric functions.
 - `results/` — summary JSON, aggregate audit tables, tuning results, forecast scores, and verification receipt; no raw meter readings.
 - `plots/` — report graphs (category patterns, forecast error, and upper-estimate coverage).
 - `requirements-community.txt` — Python dependencies.
-- `UPLOAD_INSTRUCTIONS.md` — how to add the experiment and append the root-documentation updates without replacing existing project history.
-- `repository_updates/README_SECTION.md` and `repository_updates/CONTRIBUTIONS_ENTRY.md` — ready-to-append sections for the main repository README and contribution log.
 
 ## Interpretation boundary
 

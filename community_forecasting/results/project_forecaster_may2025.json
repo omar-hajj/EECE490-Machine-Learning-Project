@@ -1,0 +1,65 @@
+{
+  "method": "lebanon_energy.models.site_forecast.forecast_site, default settings (quantile 0.9, 28-day window)",
+  "target": "hourly gross load (W), same as run_community_forecasting.py",
+  "scored_period": [
+    "2025-05-01",
+    "2025-06-01"
+  ],
+  "input_sha256": {
+    "Household1": {
+      "filename": "Household1 Data.zip",
+      "sha256": "847e341b2f8410901eb28650a99523afbeabd107bcc6e501776920d80aa5e8dc"
+    },
+    "Household3": {
+      "filename": "Household3 Data.zip",
+      "sha256": "e7f7286e09f518c7eee44aba6a3ffc0af872afb35f038a6e98f8c3a6a2504b37"
+    },
+    "Industrial 1": {
+      "filename": "Industrial 1 Data.zip",
+      "sha256": "959c17994d44683404d244484224ea19e018fd262c5f205f53f5790cdd6ce503"
+    },
+    "Industrial 2": {
+      "filename": "Industrial 2 Data.zip",
+      "sha256": "05ab81bde59be01abd3960096793107ee3f783aa75313b70f2af70377bc2bb4d"
+    },
+    "Industrial 3": {
+      "filename": "Industrial 3 Data.zip",
+      "sha256": "bf75fc971e3ade79503b807f4828ebf64e32152f62512b274f872dfe29bf16a1"
+    },
+    "Municipality": {
+      "filename": "Municipality Data.zip",
+      "sha256": "6f9d647e2d64fc6c55262473278163b92a38053906fa2908002e452b1a8508a2"
+    }
+  },
+  "groups": {
+    "all_six_sources": {
+      "sources": [
+        "Household1",
+        "Household3",
+        "Industrial 1",
+        "Industrial 2",
+        "Industrial 3",
+        "Municipality"
+      ],
+      "hours": 744,
+      "ridge_wape_pct": 36.792593678968274,
+      "baseline_wape_pct": 44.60629315718106,
+      "upper_coverage_pct": 84.2741935483871,
+      "mean_margin_w": 996.1181965941283,
+      "mean_load_w": 1656.1388713709678
+    },
+    "three_source_without_municipality": {
+      "sources": [
+        "Household1",
+        "Household3",
+        "Industrial 1"
+      ],
+      "hours": 744,
+      "ridge_wape_pct": 19.28339359538385,
+      "baseline_wape_pct": 23.92036881670812,
+      "upper_coverage_pct": 87.76881720430107,
+      "mean_margin_w": 281.66965934843796,
+      "mean_load_w": 906.9618615591398
+    }
+  }
+}

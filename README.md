@@ -369,6 +369,12 @@ However, an upper-estimate margin calibrated to 90.0% coverage in April covered
 only **52.4%** of May hours. The point forecast improved against the baseline,
 but the safety estimate did not transfer reliably.
 
+The building-level forecaster from this project, applied **unchanged** to the
+same six-source total and the same May hours, gave the same accuracy (36.79%
+WAPE) and **84.3%** coverage, because its margin is recomputed daily from the
+last 28 days; the cost is a band about three times wider (996 W against 322 W
+on average). It still misses the 90% target, as Azm did in September.
+
 The report also flags unresolved source-quality issues: suspiciously low and
 highly correlated Industrial 2/3 traces, an unexplained Municipality level
 shift, and timing/identity concerns described in the experiment audit. The

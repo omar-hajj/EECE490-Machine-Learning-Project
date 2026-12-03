@@ -143,12 +143,47 @@ The screened four-source sensitivity also experienced a major shift: its mean in
 
 The result is clear: an April-calibrated safety margin did not transfer robustly into May. The combined forecast is **not suitable for operational safety decisions** in its current form.
 
+### 5.4 The main project's forecaster on the same community
+
+The models above are a reimplementation for this experiment, with a safety
+margin fixed from April. The main project's building-level forecaster
+(`lebanon_energy.models.site_forecast.forecast_site`, the method behind the
+app's **Add a site** view) was then applied **unchanged** to the same hourly
+aggregates and scored on the same 744 May hours. It differs in two ways:
+Lebanese public holidays are handled, and the upper estimate is recomputed
+every day from the forecast's own errors at each clock hour over the last 28
+days, instead of being fixed once from April.
+
+| Aggregate | Method | Ridge WAPE | Weekly baseline WAPE | Upper coverage (target 90%) | Mean margin above the forecast |
+|---|---|---:|---:|---:|---:|
+| Six sources | This experiment (margin fixed from April) | 37.10% | 44.61% | 52.4% | 322 W |
+| Six sources | **Main project's forecaster** | **36.79%** | 44.61% | **84.3%** | 996 W |
+| Three sources, no Municipality | This experiment | 19.31% | 23.92% | 82.0% | 119 W |
+| Three sources, no Municipality | **Main project's forecaster** | **19.28%** | 23.92% | **87.8%** | 282 W |
+
+The identical baseline scores confirm that both methods score the same hours.
+
+- **Accuracy is the same.** The point forecasts differ by less than 0.4 points
+  of WAPE; the forecasting model is not what separates the two.
+- **The rolling margin recovers most of the lost coverage** (52.4% to 84.3%),
+  because it widens as the May errors arrive, where a margin fixed from April
+  cannot react to the 47% rise in load.
+- **It is not free.** The six-source margin averages 996 W, three times the
+  fixed 322 W and about 60% of May's mean load (1,656 W). Most of the extra
+  coverage is bought with a much wider band.
+- **It still misses 90%,** as at Azm in September (88.7%): a sudden level shift
+  hurts the first days before the margin catches up.
+
+Script: `scripts/run_project_forecaster.py`; record:
+`results/project_forecaster_may2025.json` (summary scores only). May had already
+been examined in this experiment, so this is a retrospective comparison.
+
 ## 6. Conclusions
 
 1. **The multi-consumer aggregation is technically feasible.** With aligned units and a common hourly grid, the six source series can be combined and forecast one day ahead.
 2. **Aggregation strategy made little difference in May.** Direct aggregate, bottom-up, and category-level forecasts had nearly identical WAPE for the six-source group.
 3. **Source quality and composition matter.** The Municipality level shift dominates the mixed aggregate error. Industrial 2 and 3 have scale / overlap concerns that need source-provider clarification.
-4. **Point accuracy did not imply safety.** The six-source Ridge model beat the weekly baseline on WAPE, but its April-calibrated upper estimate covered only 52.4% of May hours.
+4. **Point accuracy did not imply safety, and the margin method matters more than the model.** The six-source Ridge model beat the weekly baseline on WAPE, but its April-calibrated upper estimate covered only 52.4% of May hours. The main project's forecaster, applied unchanged, gave the same accuracy and 84.3% coverage, because its margin is updated daily; the price is a band about three times wider (section 5.4).
 5. **This is a user-defined synthetic community aggregate, not a verified feeder forecast.** The analysis follows the user's grouping assumption, but physical locations and shared supply topology are not independently verified in the workbooks.
 6. **The original project remains unchanged.** This experiment does not alter the existing building-level model, official test results, application, or generator recommendations.
 
@@ -158,4 +193,4 @@ Keep this as a documented research extension, not an operational feature. Before
 
 ## 8. Reproduction
 
-See [`README.md`](README.md) for the command and expected local ZIP filenames. The analysis script is [`scripts/run_community_forecasting.py`](scripts/run_community_forecasting.py). It writes summary-only outputs under `results/`; it does not export raw readings or timestamp-level forecasts.
+See [`README.md`](README.md) for the command and expected local ZIP filenames. The analysis script is [`scripts/run_community_forecasting.py`](scripts/run_community_forecasting.py); the comparison with the main project's forecaster (section 5.4) is [`scripts/run_project_forecaster.py`](scripts/run_project_forecaster.py). It writes summary-only outputs under `results/`; it does not export raw readings or timestamp-level forecasts.
