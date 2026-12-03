@@ -8,6 +8,7 @@ This file records contributions to the **separate community-level forecasting si
 - Confirmed that the six consumer datasets should be treated as one community for the purpose of that study.
 - Set the scope as independent side experiments and explicitly asked that the existing building-level model, official results, application, and generator recommendations remain unchanged.
 - For the synthetic-data follow-up, requested a separate assessment of whether data-derived synthetic examples could improve the community forecast, reviewed the results and limitations, and requested that the negative result be recorded rather than presented as an improvement.
+- Requested a second, separate synthetic-data method focused on hypothetical demand-scenario stress testing; reviewed the distinction from training-data augmentation and the resulting limitations for repository integration.
 - Is responsible for reviewing and understanding the experiments before presenting them and for repository upload/integration.
 
 ## AI assistance disclosure

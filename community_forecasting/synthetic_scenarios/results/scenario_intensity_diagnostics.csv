@@ -1,0 +1,11 @@
+scenario,scenario_label,strength,days,hours_per_day_affected,mean_daily_multiplier,min_daily_multiplier,max_daily_multiplier,mean_pre_cutoff_history_days,min_pre_cutoff_history_days,max_pre_cutoff_history_days
+morning_surge,Morning surge (06:00-10:00),moderate,31,5,1.1497520063376185,1.1444439019847108,1.1597641440269832,132.0,117,147
+morning_surge,Morning surge (06:00-10:00),upper_tail,31,5,1.2995040126752364,1.2888878039694216,1.3195282880539667,132.0,117,147
+midday_surge,Midday surge (11:00-15:00),moderate,31,5,1.1358751929344284,1.1310078820229272,1.1402471574889659,132.0,117,147
+midday_surge,Midday surge (11:00-15:00),upper_tail,31,5,1.271750385868857,1.2620157640458545,1.280494314977932,132.0,117,147
+evening_surge,Evening surge (17:00-22:00),moderate,31,6,1.0884738061906443,1.0804763594387432,1.096045372980952,132.0,117,147
+evening_surge,Evening surge (17:00-22:00),upper_tail,31,6,1.1769476123812888,1.1609527188774864,1.192090745961904,132.0,117,147
+extended_high_activity,Extended high activity (06:00-22:00),moderate,31,17,1.0254892450906923,1.0239462217980586,1.0263870818912673,132.0,117,147
+extended_high_activity,Extended high activity (06:00-22:00),upper_tail,31,17,1.0509784901813843,1.0478924435961174,1.0527741637825347,132.0,117,147
+full_day_high_demand,Full-day elevated demand (all hours),moderate,31,24,1.1294810326270672,1.1174052561139551,1.1499627495411906,132.0,117,147
+full_day_high_demand,Full-day elevated demand (all hours),upper_tail,31,24,1.2589620652541347,1.23481051222791,1.2999254990823812,132.0,117,147

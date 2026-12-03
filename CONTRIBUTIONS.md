@@ -44,7 +44,13 @@ augmentation follow-up under `community_forecasting/synthetic_augmentation/`
 was also AI-assisted: ChatGPT implemented the data-derived generation method,
 rolling evaluation, tests, plots, and report. Sami requested that it remain a
 separate experiment, reviewed its findings and limitations, and did not adopt
-it in the operational model. For the requested operator-interface visual
+it in the operational model. The second follow-up under
+`community_forecasting/synthetic_scenarios/` was also AI-assisted: ChatGPT
+implemented historically calibrated rule-based counterfactual demand scenarios,
+stress-test evaluation, tests, plots, and the report. Sami requested the second
+method as a separate experiment and reviewed its purpose and limitations; the
+synthetic scenarios were not used to train or modify the operational model.
+For the requested operator-interface visual
 refresh, ChatGPT assisted with branding, visual styling, and Streamlit page
 changes in `src/lebanon_energy/app/main.py`; the refresh is presentation-only
 and does not change model training, forecasts, API behavior, safety margins,
@@ -78,6 +84,7 @@ by any of this.
 | --- | --- | --- | --- | --- |
 | 2026-12-03 | Sami Marouni | C | Requested and reviewed the presentation-layer refresh of the Streamlit operator interface; the work changes branding and visual styling only, not forecasting or generator logic. | `src/lebanon_energy/app/main.py` |
 | 2026-12-03 | Sami Marouni | B | Requested a separate synthetic-data augmentation follow-up for the six-source community forecast; reviewed the method, negative result, and limitations, and kept it separate from operational forecasting. | `community_forecasting/synthetic_augmentation/` |
+| 2026-12-03 | Sami Marouni | B | Requested a second, separate synthetic-data method for rule-based demand-scenario stress testing; reviewed its distinction from training augmentation and its research-only limitations. | `community_forecasting/synthetic_scenarios/` |
 | 2026-12-01 | Sami Marouni | B | Supplied the Household 3 workbooks; approved the 14/21/28/35-day comparison while keeping the prior July test month excluded; reviewed point-error and upper-coverage findings; prepared and uploaded the experiment changes. | `scripts/compare_history_lengths.py`, `src/lebanon_energy/evaluation/history_length.py`, `tests/test_history_length.py`, `HISTORY_LENGTH_EXPERIMENT.md` |
 | 2026-12-01 | Sami Marouni | B | Reviewed the Azm first-week safety failure and the early-morning warning follow-up; interpreted the May–July development and August holdout results; supported retaining operator handoff rather than adopting the warning as a safety control. | `scripts/analyse_azm_morning_warning.py`, `src/lebanon_energy/evaluation/morning_shift.py`, `tests/test_morning_shift.py`, `AZM_SAFETY_FAILURE_ANALYSIS.md` |
 | 2026-12-01 | Houssein Karnib | B, C | Reliability and review changes, made with Codex: strict CSV import, refusal and repair of a missing or corrupt model, simulation-only labelling, Streamlit interface checks, `verify_review.py` | `src/lebanon_energy/data/upload.py`, `api/service.py`, `app/main.py`, `scripts/verify_review.py`, `tests/` |

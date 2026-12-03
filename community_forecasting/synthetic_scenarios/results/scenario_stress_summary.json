@@ -1,0 +1,371 @@
+{
+  "community_definition": "Same user-defined six-source aggregate; shared physical feeder is not independently verified.",
+  "evaluation": {
+    "holdout_caveat": "May was examined in earlier community analyses; this is not a fresh blind test.",
+    "scenario_period": "May 2025, 31 complete days / 744 hours.",
+    "upper_margin": "April actual-minus-Ridge residual q90, clipped at zero and held fixed for all May scenarios.",
+    "validation": "April 2025, 25 complete days / 600 hours; used to calibrate a fixed 90th-percentile residual margin."
+  },
+  "experiment": "Rule-based synthetic demand scenarios for community forecast stress testing",
+  "generation_method": {
+    "interpretation": "Tests sensitivity to hypothetical increases, not scenario probability or the ability to predict an unannounced shock. The May target profile is transformed only to construct a counterfactual; it is not an input to the forecast.",
+    "scenarios": {
+      "evening_surge": {
+        "calibration": "window_share",
+        "hours": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        "label": "Evening surge (17:00-22:00)"
+      },
+      "extended_high_activity": {
+        "calibration": "window_share",
+        "hours": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        "label": "Extended high activity (06:00-22:00)"
+      },
+      "full_day_high_demand": {
+        "calibration": "daily_level",
+        "hours": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "label": "Full-day elevated demand (all hours)"
+      },
+      "midday_surge": {
+        "calibration": "window_share",
+        "hours": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "label": "Midday surge (11:00-15:00)"
+      },
+      "morning_surge": {
+        "calibration": "window_share",
+        "hours": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "label": "Morning surge (06:00-10:00)"
+      }
+    },
+    "steps": [
+      "For each May forecast date, select only complete 24-hour community profiles strictly before that date.",
+      "For each time-window scenario, calculate the selected-window mean divided by the same day's full-day mean. For full-day elevated demand, use complete-day mean load.",
+      "Calculate q90 divided by median of the historical statistic. This is the pre-cutoff upper-tail multiplier, recalculated each forecast day.",
+      "Moderate scenarios apply half the uplift above 1; upper-tail scenarios apply all of it. Scale only selected hours in a copy of that real May target-day profile.",
+      "Keep the real-only Ridge and weekly-baseline predictions unchanged. Compare the fixed predictions with counterfactual targets; never fit on simulated values."
+    ],
+    "strengths": {
+      "moderate": 0.5,
+      "upper_tail": 1.0
+    },
+    "type": "Rule-based historically calibrated profile perturbation"
+  },
+  "input_archive_sha256": {
+    "Household1": {
+      "filename": "Household1 Data (1).zip",
+      "sha256": "847e341b2f8410901eb28650a99523afbeabd107bcc6e501776920d80aa5e8dc"
+    },
+    "Household3": {
+      "filename": "Household3 Data (1).zip",
+      "sha256": "e7f7286e09f518c7eee44aba6a3ffc0af872afb35f038a6e98f8c3a6a2504b37"
+    },
+    "Industrial 1": {
+      "filename": "Industrial 1 Data (1).zip",
+      "sha256": "959c17994d44683404d244484224ea19e018fd262c5f205f53f5790cdd6ce503"
+    },
+    "Industrial 2": {
+      "filename": "Industrial 2 Data (1).zip",
+      "sha256": "05ab81bde59be01abd3960096793107ee3f783aa75313b70f2af70377bc2bb4d"
+    },
+    "Industrial 3": {
+      "filename": "Industrial 3 Data (1).zip",
+      "sha256": "bf75fc971e3ade79503b807f4828ebf64e32152f62512b274f872dfe29bf16a1"
+    },
+    "Municipality": {
+      "filename": "Municipality Data (1).zip",
+      "sha256": "6f9d647e2d64fc6c55262473278163b92a38053906fa2908002e452b1a8508a2"
+    }
+  },
+  "method_number": 2,
+  "model": {
+    "alpha": 300.0,
+    "baseline": "Same hour previous week",
+    "estimator": "StandardScaler + Ridge",
+    "features": "168 hour-of-week indicators + 24-hour and 168-hour lags",
+    "forecast_protocol": "Rolling next-day fit using only observations before each forecast day."
+  },
+  "preprocessing": "Reused existing source parsing, DST-transition exclusion, Household 3 frozen-interval mask, complete-hour pairing, and common timestamp intersection.",
+  "privacy": "Only aggregate metrics, calibration-factor diagnostics, and plots are exported; no raw or timestamp-level profiles/forecasts are exported.",
+  "raw_rows_loaded": 74292,
+  "raw_workbooks_loaded": 51,
+  "results": {
+    "real_may_reference": {
+      "baseline_wape_pct": 44.60629315718106,
+      "bias_w": -264.30201358178084,
+      "calibrated_margin_w": 322.1212954530092,
+      "hours": 744,
+      "mae_w": 614.5038303957205,
+      "rmse_w": 773.6703630458514,
+      "underforecast_pct": 59.67741935483871,
+      "upper_breach_hours": 354,
+      "upper_coverage_pct": 52.41935483870967,
+      "wape_pct": 37.1046076520762
+    },
+    "scenarios": {
+      "evening_surge_moderate": {
+        "baseline_wape_pct": 45.0045354796999,
+        "bias_w": -300.7571187451184,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 2.2012106468559445,
+        "mae_w": 636.2038031036695,
+        "mean_multiplier": 1.0884738061906443,
+        "rmse_w": 802.9883007340932,
+        "scenario": "evening_surge",
+        "scenario_label": "Evening surge (17:00-22:00)",
+        "strength": "moderate",
+        "underforecast_pct": 60.61827956989247,
+        "upper_breach_hours": 359,
+        "upper_coverage_pct": 51.747311827956985,
+        "wape_pct": 37.587502491668886
+      },
+      "evening_surge_upper_tail": {
+        "baseline_wape_pct": 45.506212035967415,
+        "bias_w": -337.21222390845605,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 4.402421293711889,
+        "mae_w": 659.3583682481561,
+        "mean_multiplier": 1.1769476123812888,
+        "rmse_w": 838.7411910623271,
+        "scenario": "evening_surge",
+        "scenario_label": "Evening surge (17:00-22:00)",
+        "strength": "upper_tail",
+        "underforecast_pct": 61.29032258064516,
+        "upper_breach_hours": 368,
+        "upper_coverage_pct": 50.53763440860215,
+        "wape_pct": 38.13416144328154
+      },
+      "extended_high_activity_moderate": {
+        "baseline_wape_pct": 44.62820886194579,
+        "bias_w": -296.8072369142652,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 1.9627112130745417,
+        "mae_w": 632.204712768311,
+        "mean_multiplier": 1.0254892450906923,
+        "rmse_w": 798.6837689416008,
+        "scenario": "extended_high_activity",
+        "scenario_label": "Extended high activity (06:00-22:00)",
+        "strength": "moderate",
+        "underforecast_pct": 60.483870967741936,
+        "upper_breach_hours": 371,
+        "upper_coverage_pct": 50.134408602150536,
+        "wape_pct": 37.43860028002729
+      },
+      "extended_high_activity_upper_tail": {
+        "baseline_wape_pct": 44.69697925717825,
+        "bias_w": -329.3124602467497,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 3.9254224261491277,
+        "mae_w": 650.4973274340705,
+        "mean_multiplier": 1.0509784901813843,
+        "rmse_w": 825.0860958959925,
+        "scenario": "extended_high_activity",
+        "scenario_label": "Extended high activity (06:00-22:00)",
+        "strength": "upper_tail",
+        "underforecast_pct": 61.424731182795696,
+        "upper_breach_hours": 377,
+        "upper_coverage_pct": 49.32795698924731,
+        "wape_pct": 37.79435756197932
+      },
+      "full_day_high_demand_moderate": {
+        "baseline_wape_pct": 45.320430928691806,
+        "bias_w": -480.61524328996785,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 13.06129778411158,
+        "mae_w": 738.5723831999597,
+        "mean_multiplier": 1.1294810326270672,
+        "rmse_w": 950.9549481849837,
+        "scenario": "full_day_high_demand",
+        "scenario_label": "Full-day elevated demand (all hours)",
+        "strength": "moderate",
+        "underforecast_pct": 64.24731182795699,
+        "upper_breach_hours": 418,
+        "upper_coverage_pct": 43.81720430107527,
+        "wape_pct": 39.44412691648008
+      },
+      "full_day_high_demand_upper_tail": {
+        "baseline_wape_pct": 47.09647390816707,
+        "bias_w": -696.9284729981548,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 26.122595568223204,
+        "mae_w": 880.9544053738949,
+        "mean_multiplier": 1.2589620652541347,
+        "rmse_w": 1151.356303296877,
+        "scenario": "full_day_high_demand",
+        "scenario_label": "Full-day elevated demand (all hours)",
+        "strength": "upper_tail",
+        "underforecast_pct": 69.6236559139785,
+        "upper_breach_hours": 453,
+        "upper_coverage_pct": 39.11290322580645,
+        "wape_pct": 42.175843901134975
+      },
+      "midday_surge_moderate": {
+        "baseline_wape_pct": 44.46235600970424,
+        "bias_w": -321.66621733877196,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 3.4637314991287083,
+        "mae_w": 647.846152894847,
+        "mean_multiplier": 1.1358751929344284,
+        "rmse_w": 827.1590411135543,
+        "scenario": "midday_surge",
+        "scenario_label": "Midday surge (11:00-15:00)",
+        "strength": "moderate",
+        "underforecast_pct": 61.693548387096776,
+        "upper_breach_hours": 374,
+        "upper_coverage_pct": 49.73118279569893,
+        "wape_pct": 37.80828656210424
+      },
+      "midday_surge_upper_tail": {
+        "baseline_wape_pct": 44.72733664770875,
+        "bias_w": -379.0304210957631,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 6.927462998257439,
+        "mae_w": 689.979258944684,
+        "mean_multiplier": 1.271750385868857,
+        "rmse_w": 897.7262135207001,
+        "scenario": "midday_surge",
+        "scenario_label": "Midday surge (11:00-15:00)",
+        "strength": "upper_tail",
+        "underforecast_pct": 63.03763440860215,
+        "upper_breach_hours": 385,
+        "upper_coverage_pct": 48.252688172043015,
+        "wape_pct": 38.9627877352355
+      },
+      "morning_surge_moderate": {
+        "baseline_wape_pct": 44.61779786608254,
+        "bias_w": -317.73451183417325,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 3.226329577552911,
+        "mae_w": 643.5674732114293,
+        "mean_multiplier": 1.1497520063376185,
+        "rmse_w": 821.6051064503919,
+        "scenario": "morning_surge",
+        "scenario_label": "Morning surge (06:00-10:00)",
+        "strength": "moderate",
+        "underforecast_pct": 61.29032258064516,
+        "upper_breach_hours": 361,
+        "upper_coverage_pct": 51.47849462365591,
+        "wape_pct": 37.64496087421113
+      },
+      "morning_surge_upper_tail": {
+        "baseline_wape_pct": 45.0736479192059,
+        "bias_w": -371.16701008656554,
+        "calibrated_margin_w": 322.1212954530092,
+        "days": 31,
+        "hours": 744,
+        "load_uplift_pct": 6.452659155105822,
+        "mae_w": 678.7394228122638,
+        "mean_multiplier": 1.2995040126752364,
+        "rmse_w": 886.0261982503469,
+        "scenario": "morning_surge",
+        "scenario_label": "Morning surge (06:00-10:00)",
+        "strength": "upper_tail",
+        "underforecast_pct": 62.096774193548384,
+        "upper_breach_hours": 375,
+        "upper_coverage_pct": 49.596774193548384,
+        "wape_pct": 38.49903197490306
+      },
+      "real_may_reference": {
+        "baseline_wape_pct": 44.60629315718106,
+        "bias_w": -264.30201358178084,
+        "calibrated_margin_w": 322.1212954530092,
+        "hours": 744,
+        "mae_w": 614.5038303957205,
+        "rmse_w": 773.6703630458514,
+        "underforecast_pct": 59.67741935483871,
+        "upper_breach_hours": 354,
+        "upper_coverage_pct": 52.41935483870967,
+        "wape_pct": 37.1046076520762
+      }
+    }
+  },
+  "scope": "Separate stress test. Synthetic profiles are counterfactual target scenarios only; they are not training rows and do not change the earlier model or augmentation experiment.",
+  "sources": [
+    "Household1",
+    "Household3",
+    "Industrial 1",
+    "Industrial 2",
+    "Industrial 3",
+    "Municipality"
+  ],
+  "status": "completed",
+  "target": "Hourly mean gross load power in W; not kWh or net load."
+}

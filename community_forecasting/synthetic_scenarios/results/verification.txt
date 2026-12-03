@@ -1,0 +1,9 @@
+Synthetic scenario stress test completed.
+Source workbooks: 51
+Source rows: 74292
+April forecast days: 25
+May forecast days: 31
+April-calibrated margin (W): 322.121295
+Real-only May WAPE (%): 37.104608
+Scenario configurations: 10
+No synthetic values were used for fitting. Only aggregate outputs were exported.
