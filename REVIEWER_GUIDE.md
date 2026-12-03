@@ -180,11 +180,10 @@ claim a new independent test.
 | What actually happened | Peak **148 kW at 08:00**; no hour above the planned unit |
 | Forecast error over the day | **10.7 kW** per hour, against **17.2 kW** for "same hour last week" |
 | Against the operator | G2 for 2 hours then G3, instead of G1 for 8 hours |
-| Forecast explanation | "The served algorithm is not linear, so it has no exact input-by-input explanation." |
+| Forecast explanation | "Why this peak": an average hour, the three largest input effects and the safety margin, adding up to the plan (TreeSHAP for the served XGBoost) |
 
 Rechecked on 3 December with the combined XGBoost. (With the per-building
-Ridge served before: G2 07:00 to 11:00, upper 163 kW, error 7.2 kW, and an
-exact split in the explanation panel.) The page uses the served model
+Ridge served before: G2 07:00 to 11:00, upper 163 kW, error 7.2 kW.) The page uses the served model
 (Azm rows from 1 August held back from its training, its margin updated
 from the readings sent), so its plan can differ slightly from the
 rolling-origin plan in section 2.

@@ -208,7 +208,8 @@ def _recent_errors(bundle, net, issue, holidays):
 
 
 def _peak_drivers(bundle, net, hourly, holidays):
-    """Why the highest hour of the plan is what it is (exact contributions when Ridge is served)."""
+    """Why the highest hour of the plan is what it is: input contributions that add up to the forecast
+    (exact for Ridge, TreeSHAP for XGBoost; none for the neural network)."""
     planned = [row for row in hourly if row['net_upper_kw'] is not None]
     if not planned:
         return {'available': False, 'reason': 'No forecast was produced.'}
@@ -221,9 +222,10 @@ def _peak_drivers(bundle, net, hourly, holidays):
     explained = bundle['models']['net'].contributions(features)
     if explained is None:
         return {'available': False, 'timestamp_local': peak['timestamp_local'],
-                'reason': 'The served algorithm is not linear, so it has no exact input-by-input explanation.'}
+                'reason': 'The served neural network has no input-by-input explanation.'}
     level, parts = explained
-    return {'available': True, 'timestamp_local': peak['timestamp_local'], 'forecast_kw': peak['net_kw'],
+    return {'available': True, 'method': 'linear' if bundle['models']['net'].algorithm == 'ridge' else 'treeshap',
+            'timestamp_local': peak['timestamp_local'], 'forecast_kw': peak['net_kw'],
             'upper_kw': peak['net_upper_kw'], 'margin_kw': peak['margin_kw'], 'average_level_kw': level,
             'is_public_holiday': stamp.date() in holidays,
             'drivers': describe(features, parts, stamp, limit=3, holiday=stamp.date() in holidays)}

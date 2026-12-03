@@ -64,8 +64,10 @@ chapter 7 network evaluation: `COMBINED_MODEL.md`.
   follows a rising level through yesterday's value.
 - Forecast weather made it slightly worse: 16.7% against 16.3%. The load
   follows the timetable, not the temperature, in these months.
-- Every forecast splits exactly into its inputs, so the page can explain
-  each peak (`WEEK3_ANALYSIS.md`).
+- Every Ridge forecast splits exactly into its inputs, so the page can
+  explain each peak (`WEEK3_ANALYSIS.md`). The served XGBoost is explained
+  with TreeSHAP, which also adds up to the forecast, but each effect then
+  depends on the other inputs.
 - A neural network (scikit-learn MLP, five seeds) given the same inputs did
   not beat Ridge on net load in August: 13.3 to 13.8 kW against 11.8 kW
   (`MODEL_TUNING.md` section 5; exploratory, August was not a fresh month).

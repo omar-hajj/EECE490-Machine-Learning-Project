@@ -275,7 +275,10 @@ def why_card(drivers):
                 f'<td class="kw pos">+{drivers["margin_kw"]:.0f} kW</td></tr>')
     rows.append(f'<tr class="total"><td><b>Plan for</b></td><td class="kw">{drivers["upper_kw"]:.0f} kW</td></tr>')
     st.html(f'<table class="why">{"".join(rows)}</table>')
-    st.html('<p class="cardnote">Three largest model effects shown.</p>')
+    note = ("Three largest model effects shown. The model combines its inputs, so each effect also depends "
+            "on the others (TreeSHAP); together with the average they add up to the forecast."
+            if drivers.get("method") == "treeshap" else "Three largest model effects shown.")
+    st.html(f'<p class="cardnote">{note}</p>')
 
 
 # ---------- views ----------

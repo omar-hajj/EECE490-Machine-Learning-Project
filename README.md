@@ -177,6 +177,10 @@ expected values. With Docker: `docker compose up --build`.
 
 ### With the data
 
+**The trained model.** The page and the API load the served model from
+`outputs/serving/azm_bundle.joblib`. The second command below rebuilds it
+from the data; the team can also supply the file directly.
+
 Put `Data for EECE 490 Project.zip` (supplied by the team) in the folder
 above this repository. Its SHA-256 is in [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 5. Then run:
 

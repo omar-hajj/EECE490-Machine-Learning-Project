@@ -31,9 +31,13 @@ class GlobalModelTests(unittest.TestCase):
             self.assertEqual(set(model.sources), {"office", "office large", "home"})
             forecast = model.for_site(site_scale(values)).predict([features])[0]
             self.assertTrue(0 < forecast < 10)
-        self.assertIsNone(tiny_global_model("xgboost").for_site(1.0).contributions(features))
-        level, parts = tiny_global_model("ridge").for_site(site_scale(values)).contributions(features)
-        self.assertIn("lag_24h", parts)
+        self.assertIsNone(tiny_global_model("neural_network").for_site(1.0).contributions(features))
+        for algorithm in ("ridge", "xgboost"):
+            site = tiny_global_model(algorithm).for_site(site_scale(values))
+            level, parts = site.contributions(features)
+            self.assertIn("lag_24h", parts)
+            # The parts and the average level add up to the forecast.
+            self.assertAlmostEqual(level + sum(parts.values()), site.predict([features])[0], places=3)
 
 
 if __name__ == "__main__":

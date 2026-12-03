@@ -73,7 +73,19 @@ Ridge is linear, so every forecast splits **exactly** into the average
 level plus one effect per input (`src/lebanon_energy/models/explain.py`).
 No approximation such as SHAP is needed: average + effects = forecast.
 
-For the served model (trained before August 1):
+**Since 3 December the served model is XGBoost** ([COMBINED_MODEL.md](COMBINED_MODEL.md)).
+The page now explains it with XGBoost's built-in TreeSHAP
+(`tree_contributions` in the same file): the average level plus one effect
+per input still adds up to the forecast (within 0.001 kW on 200 checked
+rows). The difference from Ridge: a tree effect also depends on the other
+inputs, so there is no fixed "kW per kW" coefficient like the ones below.
+Example, Azm plan for 1 September 2026, peak at 07:00: average hour 28 kW,
+same hour yesterday +67 kW, same hour last week +36 kW, time of week −3 kW,
+forecast 129 kW, safety margin +80 kW, plan for 208 kW.
+
+The coefficients below describe the per-building Ridge served until 3 December.
+
+For the per-building Ridge (trained before August 1):
 
 - Each extra kW at the same hour **yesterday** adds 0.51 kW to the forecast.
 - Each extra kW at the same hour **last week** adds 0.25 kW.

@@ -8,6 +8,9 @@ level plus one contribution per input:
 No approximation (such as SHAP sampling) is needed; the contributions add
 up to the forecast to rounding error. The 168 hour-of-week columns are
 reported together as one "time of week" driver.
+
+The served XGBoost is explained with tree_contributions (XGBoost's
+TreeSHAP), which also adds up to the forecast.
 """
 
 import argparse
@@ -30,6 +33,26 @@ def contributions(pipeline, features):
         group = name.split("=")[0]
         parts[group] = parts.get(group, 0.0) + float(coefficient * (value - mean) / scale)
     return float(ridge.intercept_), parts
+
+
+def tree_contributions(pipeline, features):
+    """Return (average level, {group: contribution}) for one row of an XGBoost pipeline.
+
+    Uses XGBoost's built-in TreeSHAP (pred_contribs): for each tree it is
+    computed exactly, not sampled, and the parts plus the average level add
+    up to the forecast, as for Ridge. Unlike Ridge, a part depends on the
+    other inputs too, because trees combine them.
+    """
+    import xgboost
+
+    vectorizer, scaler, model = (pipeline.named_steps[name] for name in ("vectorizer", "scaler", "model"))
+    values = scaler.transform(vectorizer.transform([features]))
+    contribs = model.get_booster().predict(xgboost.DMatrix(values), pred_contribs=True)[0]
+    parts = {}
+    for name, value in zip(vectorizer.get_feature_names_out(), contribs[:-1]):
+        group = name.split("=")[0]
+        parts[group] = parts.get(group, 0.0) + float(value)
+    return float(contribs[-1]), parts
 
 
 def describe(features, parts, stamp, limit=3, holiday=False):

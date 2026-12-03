@@ -110,11 +110,13 @@ class SiteModel:
         return [value * self.scale for value in self.model.predict_scaled([scale_row(r, self.scale) for r in rows])]
 
     def contributions(self, features):
-        """Exact (level, {input: kW}) split of a Ridge forecast; None for the non-linear algorithms."""
-        if self.algorithm != "ridge":
+        """(level, {input: kW}) split that adds up to the forecast: exact for Ridge, TreeSHAP for
+        XGBoost; None for the neural network."""
+        from .explain import contributions, tree_contributions
+        explain = {"ridge": contributions, "xgboost": tree_contributions}.get(self.algorithm)
+        if explain is None:
             return None
-        from .explain import contributions
-        level, parts = contributions(self.model.pipeline, scale_row(features, self.scale))
+        level, parts = explain(self.model.pipeline, scale_row(features, self.scale))
         return level * self.scale, {name: value * self.scale for name, value in parts.items()}
 
 

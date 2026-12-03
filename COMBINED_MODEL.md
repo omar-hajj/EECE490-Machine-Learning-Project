@@ -238,9 +238,11 @@ the months):
   instead of `ridge`.
 - Demand is now net-load forecast plus the solar profile (the combined model
   forecasts net load only).
-- The Why panel shows an exact breakdown only when Ridge is served;
-  XGBoost is not linear, so the page says no exact explanation is
-  available.
+- The Why panel splits the peak forecast into input contributions that add
+  up to it: exactly for Ridge, and with XGBoost's built-in TreeSHAP for the
+  served XGBoost (checked on 200 rows: parts add up within 0.001 kW). Unlike
+  Ridge, an XGBoost part also depends on the other inputs. The neural
+  network has no breakdown.
 - To serve a different algorithm:
   `python scripts/train_combined_model.py --served ridge` (or
   `neural_network`).
