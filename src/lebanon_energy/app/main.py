@@ -8,8 +8,8 @@ Backtest page and Failure gallery show logged results:
   AZM_BACKTEST_CSV   scripts/build_backtest_table.py
   AZM_FAILURES_JSON  scripts/analyse_errors.py
 
-Design rules: deep navy navigation, bright working surfaces, a restrained
-teal accent for forecast information, and amber/red only for warnings and
+Design rules: white navigation, neutral working surfaces, a restrained
+green accent for forecast information, and amber/red only for warnings and
 risk. The page keeps the operator workflow and forecasting logic unchanged.
 """
 
@@ -28,122 +28,20 @@ import streamlit as st
 
 API_URL = os.environ.get("API_URL", "http://localhost:8000").rstrip("/")
 HISTORY_CSV = Path(os.environ.get("AZM_HISTORY_CSV", "outputs/baselines_confirmed_azm/hourly_data.csv"))
-BACKTEST_CSV = Path(os.environ.get("AZM_BACKTEST_CSV", "outputs/walk_forward/backtest.csv"))
-FAILURES_JSON = Path(os.environ.get("AZM_FAILURES_JSON", "outputs/error_analysis/results.json"))
+BACKTEST_CSV = Path(os.environ.get("AZM_BACKTEST_CSV", "outputs/dashboard/backtest.csv"))
+FAILURES_JSON = Path(os.environ.get("AZM_FAILURES_JSON", "outputs/dashboard/error_analysis/results.json"))
 HISTORY_DAYS_SENT = 60
 MISSING_OPTIONS = {"Nothing missing": 0, "Last 6 hours of meter data": 6,
                    "Last 24 hours of meter data": 24, "All meter history": None}
 
-# Visual system: a calm operations dashboard with deep navy navigation, bright
-# working surfaces, and restrained teal/amber/red data signals.
-INK, SECONDARY, MUTED = "#142b3f", "#496174", "#718497"
-GROUND, SURFACE, EDGE, GRID = "#f3f7fa", "#ffffff", "#dbe5ec", "#e8eef3"
-ACCENT, ACCENT_DEEP, ACCENT_PALE, WARM = "#0f8793", "#086875", "#e2f4f5", "#b86a22"
-FORECAST, BAND, ACTUAL, BASELINE = ACCENT, "rgba(15,135,147,0.18)", "#142b3f", "#c18432"
-CAPACITY_STEPS = ["#a9e2d3", "#72cbbf", "#3aaeb2", "#2789a6", "#286b9b", "#294d82"]
-UNAVAILABLE = "#edf1f4"
-STATUS = {"full": ("#e3f5ec", "#155b3d", "#b9e2cb", "Inputs complete"),
-          "fallback": ("#fff4df", "#79500e", "#f0d9a8", "Fallback in use"),
-          "unavailable": ("#ffebe8", "#8b2925", "#f1c4bd", "No forecast")}
-NEGATIVE, OVER_FILL, OVER_TEXT = "#c83e43", "#f7d58a", "#63420d"
-PLAIN = dict(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
-             font=dict(color=INK, family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif", size=13))
-NO_TOOLBAR = {"displayModeBar": False}
-
-LOGO = f"""<svg xmlns="http://www.w3.org/2000/svg" width="224" height="42" viewBox="0 0 224 42">
-<rect x="1" y="1" width="40" height="40" rx="12" fill="#0f8793"/>
-<path d="M23 7 12 23h8l-2 12 13-18h-9l1-10Z" fill="#ffffff"/>
-<text x="52" y="19" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.3" fill="#ffffff">LEBANON ENERGY</text>
-<text x="52" y="33" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" fill="#c7d8e4">LOAD FORECASTING &amp; PLANNING</text></svg>"""
-
-CSS = f"""<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-:root {{ color-scheme: light; }}
-html, body, .stApp, .stApp p, .stApp label, .stApp input, .stApp button, .stApp h1, .stApp h3, .stApp td, .stApp div {{
-  font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }}
-.stApp [data-testid="stIconMaterial"], .stApp span[class*="material"] {{ font-family: "Material Symbols Rounded" !important; }}
-.stApp {{ background: {GROUND}; color: {INK}; }}
-[data-testid="stHeader"] {{ background: rgba(243,247,250,0.88); }}
-[data-testid="stToolbar"] {{ right: 1rem; }}
-.block-container {{ max-width: 1320px; padding-top: 2.2rem; padding-bottom: 3.5rem; }}
-h1 {{ font-size: 28px !important; font-weight: 700 !important; letter-spacing: -0.045em !important; line-height: 1.2 !important; padding: 0 !important; color: {INK}; }}
-h3 {{ font-size: 16px !important; font-weight: 650 !important; letter-spacing: -0.02em !important; padding: 0 !important; color: {INK}; }}
-[data-testid="stSidebar"] {{ border-right: 0; min-width: 265px; }}
-[data-testid="stSidebar"] > div:first-child {{ background: linear-gradient(165deg, #102b40 0%, #163e55 58%, #145064 100%); }}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"], [data-testid="stSidebar"] label,
-[data-testid="stSidebar"] p, [data-testid="stSidebar"] span {{ color: #e8f1f6; }}
-[data-testid="stSidebar"] hr {{ margin: 16px 0; border-color: rgba(222,239,247,0.18); }}
-[data-testid="stSidebar"] [data-baseweb="input"], [data-testid="stSidebar"] [data-baseweb="select"] > div {{
-  background: rgba(255,255,255,0.09); border-color: rgba(225,241,248,0.25); color: #ffffff; }}
-[data-testid="stSidebar"] input {{ color: #ffffff !important; }}
-.brand {{ padding: 8px 2px 18px 2px; border-bottom: 1px solid rgba(222,239,247,0.18); margin-bottom: 18px; }}
-.brand svg {{ display: block; width: 100%; max-width: 224px; height: auto; }}
-.brand-caption {{ color: #bfd2df; font-size: 11px; line-height: 1.5; margin: 7px 2px 0; }}
-.navhead {{ font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
-  color: #9fb8c8 !important; margin: 9px 0 7px 10px; }}
-[class*="st-key-nav_"] [data-testid="stRadioGroup"] {{ gap: 5px; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"] {{ width: 100%; margin: 0; padding: 9px 12px; border-radius: 9px; cursor: pointer; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"] > span:first-child {{ display: none !important; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"] p {{ color: #e4eff5 !important; font-size: 14px; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:hover {{ background: rgba(255,255,255,0.09); }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:checked) {{ background: #e3f4f5; box-shadow: inset 3px 0 0 {ACCENT}; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:checked) p {{ color: {ACCENT_DEEP} !important; font-weight: 700; }}
-[class*="st-key-nav_"] [data-testid="stRadioOption"]:has(input:focus-visible) {{ outline: 2px solid #74d5d7; outline-offset: 1px; }}
-.eyebrow {{ color: {ACCENT_DEEP}; font-size: 10px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 7px; }}
-.finding {{ font-size: 15px; line-height: 1.65; color: {SECONDARY}; margin: 10px 0 22px 0; max-width: 68rem; }}
-.finding b {{ color: {INK}; font-weight: 700; }}
-.stamp {{ font-size: 12px; color: {MUTED}; text-align: right; padding-top: 5px; line-height: 20px; }}
-.pill {{ display: inline-block; font-size: 11px; font-weight: 700; line-height: 21px; padding: 0 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; margin-bottom: 5px; }}
-[class*="st-key-card"] {{ background: {SURFACE}; border: 1px solid {EDGE} !important; border-radius: 14px !important;
-  box-shadow: 0 4px 16px rgba(20,43,63,0.045); padding: 3px 2px; }}
-[class*="st-key-card"] h3 {{ border-left: 3px solid {ACCENT}; padding-left: 10px !important; }}
-.legend {{ display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: {SECONDARY}; margin: 4px 0 2px 52px; }}
-.legend span {{ white-space: nowrap; }}
-.legend i {{ display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }}
-.legend .dim {{ color: {MUTED}; }}
-.plan {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 9px; }}
-.plan th {{ font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: {MUTED}; text-align: left; padding: 0 0 9px 0; }}
-.plan td {{ padding: 9px 0; border-top: 1px solid {EDGE}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
-.plan th.num, .plan td.num {{ text-align: right; }}
-.plan td.run {{ font-weight: 700; color: {INK}; }}
-.plan td i {{ display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; }}
-.plan .dim {{ color: {MUTED}; }}
-.notice {{ display: flex; gap: 10px; align-items: baseline; border: 1px solid; border-radius: 10px; padding: 11px 14px; font-size: 13px; line-height: 1.5; margin-bottom: 16px; }}
-.notice .tag {{ font-weight: 750; white-space: nowrap; }}
-.kpis {{ display: grid; background: {SURFACE}; border: 1px solid {EDGE}; border-radius: 14px; margin-bottom: 18px;
-  box-shadow: 0 4px 16px rgba(20,43,63,0.045); overflow: hidden; border-top: 3px solid {ACCENT}; }}
-.kpis > div {{ padding: 16px 18px 17px; border-left: 1px solid {EDGE}; min-width: 0; }}
-.kpis > div:first-child {{ border-left: 0; }}
-.kpis .lead {{ background: linear-gradient(135deg, #e6f6f5, #f5fbfb); }}
-.kpis .lead .value {{ color: {ACCENT_DEEP}; }}
-.kpis .label {{ font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: {MUTED}; margin-bottom: 7px; }}
-.kpis .value {{ font-size: 25px; line-height: 1.25; color: {INK}; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.035em; }}
-.kpis .lead .value {{ font-size: 30px; font-weight: 750; }}
-.kpis .unit {{ font-size: 13px; color: {MUTED}; margin-left: 4px; letter-spacing: 0; font-weight: 500; }}
-.kpis .note {{ font-size: 11px; color: {MUTED}; line-height: 1.4; margin-top: 4px; }}
-.kpis .bad .value {{ color: {NEGATIVE}; }}
-.cardnote {{ font-size: 12px; line-height: 1.55; color: {MUTED}; margin: 2px 0 5px 0; }}
-.why {{ font-size: 14px; color: {INK}; margin: 0; }}
-.why td {{ padding: 7px 0; vertical-align: baseline; }}
-.why td.pos {{ color: {ACCENT_DEEP}; }} .why td.neg {{ color: {WARM}; }}
-.why td.kw {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 18px; font-weight: 700; }}
-.why tr.total td {{ border-top: 1px solid {EDGE}; padding-top: 9px; }} .why .dim {{ color: {MUTED}; }}
-.stButton > button {{ border-radius: 9px; border: 1px solid {EDGE}; font-weight: 650; min-height: 42px; }}
-.stButton > button[kind="primary"] {{ background: {ACCENT}; border-color: {ACCENT}; color: white; }}
-.stButton > button[kind="primary"]:hover {{ background: {ACCENT_DEEP}; border-color: {ACCENT_DEEP}; }}
-[data-testid="stFileUploader"] section {{ border: 1px dashed #9bb5c4; border-radius: 12px; background: #f7fbfc; }}
-[data-testid="stExpander"] {{ border: 1px solid {EDGE}; border-radius: 10px; background: rgba(255,255,255,0.7); }}
-[data-testid="stDataFrame"] {{ border: 1px solid {EDGE}; border-radius: 10px; overflow: hidden; }}
-.stAlert {{ border-radius: 10px; }}
-[data-testid="stSidebarNavLink"][aria-current="page"] {{ background: {ACCENT_PALE} !important; }}
-[data-testid="stSidebarNavLink"][aria-current="page"] span {{ color: {ACCENT_DEEP} !important; font-weight: 700; }}
-@media (max-width: 850px) {{ .block-container {{ padding-top: 1.4rem; }} h1 {{ font-size: 24px !important; }}
-  .kpis {{ grid-template-columns: 1fr 1fr !important; }} .kpis > div:nth-child(odd) {{ border-left: 0; }}
-  .kpis > div:nth-child(n+3) {{ border-top: 1px solid {EDGE}; }} .stamp {{ text-align: left; padding-top: 0; }} }}
-</style>"""
+from lebanon_energy.app.theme import (
+    INK, SECONDARY, MUTED, GROUND, SURFACE, EDGE, GRID,
+    ACCENT, ACCENT_DEEP, ACCENT_PALE, WARM, FORECAST, BAND, ACTUAL, BASELINE,
+    CAPACITY_STEPS, UNAVAILABLE, STATUS, NEGATIVE, OVER_FILL, OVER_TEXT,
+    PLAIN, NO_TOOLBAR, LOGO, LOGO_URI, HERO_URI, CSS,
+)
 
 
-# ---------- data ----------
 
 @st.cache_data(show_spinner=False)
 def load_history(path, modified):
@@ -219,20 +117,57 @@ def day_scores(rows):
             "right": sum(row["verdict"] == "right-sized" for row in rows)}
 
 
+SITE_LIBRARY = Path("outputs/dashboard/saved_sites.json")
+
+
+def read_saved_sites():
+    try:
+        payload = json.loads(SITE_LIBRARY.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid site library")
+        return {name: item for name, item in payload.items()
+                if isinstance(item, dict) and isinstance(item.get("result"), dict)
+                and isinstance(item["result"].get("hourly"), list) and item["result"]["hourly"]}
+    except FileNotFoundError:
+        return {}
+    except (ValueError, OSError):
+        st.warning("Saved sites could not be loaded. Your file has been left unchanged.")
+        return {}
+
+
+def save_sites(sites):
+    SITE_LIBRARY.parent.mkdir(parents=True, exist_ok=True)
+    if SITE_LIBRARY.is_file():
+        import shutil
+        shutil.copy2(SITE_LIBRARY, SITE_LIBRARY.with_suffix(".backup.json"))
+    temporary = SITE_LIBRARY.with_suffix(".tmp")
+    temporary.write_text(json.dumps({n: v for n,v in sites.items() if v.get("saved")}, allow_nan=False), encoding="utf-8")
+    temporary.replace(SITE_LIBRARY)
+
+
+def forecast_csv(rows):
+    import io
+    output = io.StringIO()
+    columns = ["timestamp_local", "load_kw", "pv_kw", "net_kw", "net_upper_kw"]
+    writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(rows)
+    return output.getvalue()
+
+
 # ---------- building blocks ----------
 
 def header(title, finding, stamp="", status=None):
     """Title, the one finding under it, and on the right the input status and a freshness note."""
-    left, right = st.columns([3, 1], vertical_alignment="top")
-    left.html('<div class="eyebrow">Energy intelligence / operator workspace</div>')
-    left.title(title)
+    st.title(title)
     pill = ""
     if status is not None:
         fill, text, edge, tag = STATUS[status["level"]]
         pill = f'<span class="pill" style="background:{fill};color:{text};border-color:{edge}">{tag}</span><br>'
     if stamp or pill:
-        right.html(f'<div class="stamp">{pill}{escape(stamp)}</div>')
-    st.html(f'<p class="finding">{finding}</p>')
+        st.html(f'<div class="stamp" style="text-align:left">{pill}{escape(stamp)}</div>')
+    if finding:
+        st.html(f'<p class="finding">{finding}</p>')
 
 
 def capacity_legend(policy, colours):
@@ -340,7 +275,7 @@ def why_card(drivers):
                 f'<td class="kw pos">+{drivers["margin_kw"]:.0f} kW</td></tr>')
     rows.append(f'<tr class="total"><td><b>Plan for</b></td><td class="kw">{drivers["upper_kw"]:.0f} kW</td></tr>')
     st.html(f'<table class="why">{"".join(rows)}</table>')
-    st.html('<p class="cardnote">The three largest effects are shown; the model is linear, so effects add up exactly.</p>')
+    st.html('<p class="cardnote">Three largest model effects shown.</p>')
 
 
 # ---------- views ----------
@@ -351,21 +286,29 @@ def tomorrow_page():
         notice("unavailable", f"Meter history not found at {HISTORY_CSV}. Run scripts/run_baselines.py first.")
         return
     history = load_history(str(HISTORY_CSV), HISTORY_CSV.stat().st_mtime)
-    latest_issue = (max(history["load"]) + timedelta(hours=1)).replace(hour=0, minute=0)
+    last_reading = max(history["load"])
+    latest_issue = (last_reading + timedelta(hours=1)).replace(hour=0, minute=0)
     with st.sidebar:
         earliest = date.fromisoformat(os.environ.get("AZM_FIRST_ISSUE_DATE", "2026-08-01"))
+        mode = st.radio("Forecast mode", ["Next day", "Replay an earlier date"],
+                        help="Next day forecasts the day after the available meter history. Replay recreates an earlier forecast.")
         day = st.date_input("Plan for", value=latest_issue.date(), min_value=earliest, max_value=latest_issue.date(),
-                            help="The forecast is made at midnight at the start of this day.")
-        missing_label = st.radio("Missing at midnight", list(MISSING_OPTIONS), index=0,
-                                 help="Try a missing-data case to see how the plan changes when the meter feed is late or down.")
+                            disabled=mode == "Next day",
+                            help="The forecast is made at midnight. New meter data is needed to advance the next-day forecast.")
+        if mode == "Next day":
+            day = latest_issue.date()
+        with st.expander("Test missing inputs", expanded=False):
+            missing_label = st.radio("Missing at midnight", list(MISSING_OPTIONS), index=0,
+                                     help="Compare the fallback with the normal forecast.")
         show_actual = st.toggle("Show what actually happened", value=False,
                                 help="Only for past days. Never shown to the model.")
         known_change = st.checkbox("Known closure, event or term change", value=False,
                                    help="Flags a required handoff to the operator; it does not claim to predict the event.")
     issue = datetime.combine(day, datetime.min.time())
-    title = f"Azm: plan for {day:%A %d %B %Y}"
+    title = "Azm · Next-day forecast" if mode == "Next day" else f"Azm · Replay {day:%d %B %Y}"
     try:
-        data = request_forecast(issue, history, MISSING_OPTIONS[missing_label], known_change)
+        with st.spinner("Preparing your forecast…"):
+            data = request_forecast(issue, history, MISSING_OPTIONS[missing_label], known_change)
     except urllib.error.HTTPError as error:
         st.title(title)
         notice("unavailable", f"The forecast service refused this request: {error.read().decode('utf-8', 'replace')[:300]}")
@@ -373,12 +316,14 @@ def tomorrow_page():
     except (urllib.error.URLError, TimeoutError, ConnectionError):
         st.title(title)
         notice("unavailable", f"Cannot reach the forecast service at {API_URL}. Start it, then reload this page.")
+        if st.button("Try again"):
+            st.rerun()
         return
 
     status, rows, policy = data["input_status"], data["hourly"], data["generator_policy"]
-    st.warning(data.get("operational_status", {}).get("message", "Simulation only: equipment and operating assumptions are unconfirmed."))
+    st.warning("Simulation only. Equipment ratings are unconfirmed; September did not meet the proposed safety limit.")
     available = [row for row in rows if row["net_upper_kw"] is not None]
-    stamp = f"Forecast made at 00:00 · model trained to {data['model_training_end_exclusive'][:10]}"
+    stamp = f"Forecast for {day:%d %b %Y} · readings available through {last_reading:%d %b %Y, %H:%M}"
     if not available:
         header(title, "No plan could be produced for this day.", stamp)
         notice(status["level"], status["message"])
@@ -395,68 +340,95 @@ def tomorrow_page():
     others = sorted({block[2] for block in blocks if block[2] != largest_label})
     finding = (f"Simulated selection: <b>{escape(largest_label)}</b> {spans}" + (f", and {escape(' or '.join(others))} the rest of the day" if others else " all day")
                + f". The plan covers up to <b>{peak['net_upper_kw']:.0f} kW</b> at {peak['timestamp_local'][11:16]}.")
-    header(title, finding, stamp, status)
+    header(title, "", stamp, status)
+    st.caption("Recorded demo. Upload recent readings to forecast your own building.")
     if status["level"] != "full":
         notice(status["level"], status["message"])
 
     forecast_peak = max(available, key=lambda row: row["net_kw"])
     kpi_strip([
-        ("Highest load to plan for", f"{peak['net_upper_kw']:.0f}", "kW", f"at {peak['timestamp_local'][11:16]}", "lead"),
-        ("Forecast peak", f"{forecast_peak['net_kw']:.0f}", "kW", f"at {forecast_peak['timestamp_local'][11:16]}, before the safety margin", ""),
-        ("Largest unit needed", largest_label, f"{largest['generator']['capacity_kw']:.0f} kW" if largest["generator"]["capacity_kw"] else "",
+        ("Upper estimate", f"{peak['net_upper_kw']:.0f}", "kW", f"at {peak['timestamp_local'][11:16]}", "lead"),
+        ("Forecast peak", f"{forecast_peak['net_kw']:.0f}", "kW", f"at {forecast_peak['timestamp_local'][11:16]}", ""),
+        ("Simulated unit", largest_label, f"{largest['generator']['capacity_kw']:.0f} kW" if largest["generator"]["capacity_kw"] else "",
          f"{sum(label == largest_label for label in labels)} of 24 hours", ""),
-        ("Generator changes", max(len(blocks) - 1, 0), "", "during the day", ""),
+        ("Scheduled changes", max(len(blocks) - 1, 0), "", "", ""),
     ])
-
-    colours = capacity_colours({sum(policy["capacities_kw"][unit] for unit in option)
-                                for option in policy["allowed_configurations"]})
-    hover = [f"{row['timestamp_local'][11:16]}  Run {label}"
-             + (f" ({row['generator']['capacity_kw']:.0f} kW) to cover {row['generator']['required_capacity_kw']:.0f} kW"
-                if row["generator"]["capacity_kw"] else "") for row, label in zip(rows, labels)]
-    strip, plan = st.columns([5, 3], gap="medium")
-    with strip, card("strip"):
-        card_title("Generator to run each hour", f"A dip shorter than {policy['minimum_run_hours']} hours "
-                   "stays on the larger unit. Darker means larger.")
-        st.plotly_chart(strip_figure(hours, [capacity_lane("Run", [row["generator"]["capacity_kw"] for row in rows],
-                                                           labels, hover, colours)]),
-                        use_container_width=True, config=NO_TOOLBAR)
-        st.html(capacity_legend(policy, colours))
-    with plan, card("plan"):
-        card_title("Plan")
-        capacity_of = {configuration_label(row): row["generator"]["capacity_kw"] for row in rows}
-        body = "".join(
-            f'<tr><td>{start:%H:%M} <span class="dim">to</span> {"24:00" if end.date() != start.date() else f"{end:%H:%M}"}</td>'
-            f'<td class="run"><i style="background:{colours.get(capacity_of.get(label), UNAVAILABLE)}"></i>{escape(label)}</td>'
-            f'<td class="num">{"" if not capacity_of.get(label) else f"{capacity_of[label]:.0f} kW"}</td>'
-            f'<td class="num dim">{int((end - start).total_seconds() // 3600)} h</td></tr>'
-            for start, end, label in blocks)
-        st.html('<table class="plan"><tr><th>When</th><th>Run</th><th class="num">Capacity</th>'
-                f'<th class="num">For</th></tr>{body}</table>')
 
     actual_net = [history["load"][stamp_] - history["pv"][stamp_]
                   if stamp_ in history["load"] and stamp_ in history["pv"] else None for stamp_ in hours]
-    chart, why = st.columns([5, 3], gap="medium")
-    with chart, card("load"):
-        card_title("Net load on the generators", "Campus load minus solar, hourly average. "
-                   "The upper estimate targets 90% hourly coverage; actual coverage varies. It is not a guarantee.")
-        st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows],
-                                    actual_net if show_actual else None, height=336), use_container_width=True, config=NO_TOOLBAR)
-    with why, card("why"):
-        why_card(data["peak_drivers"])
+    outlook, generators_tab, details = st.tabs(["Forecast", "Generator simulation", "Details"])
+    with outlook:
+        with card("load"):
+            card_title("Net load", "Load minus solar · hourly average. Upper estimate targets 90% coverage; not guaranteed.")
+            st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows],
+                                        actual_net if show_actual else None, height=380), use_container_width=True, config=NO_TOOLBAR)
+        with st.expander("Demand and solar"):
+            fig = go.Figure()
+            for key, label, colour in [("load_kw", "Electricity demand", FORECAST), ("pv_kw", "Solar production", WARM)]:
+                fig.add_trace(go.Scatter(x=hours, y=[row.get(key) for row in rows], name=label,
+                                         mode="lines", line=dict(color=colour, width=2.5), connectgaps=False))
+            fig.update_layout(**PLAIN, height=320, margin=dict(l=45, r=15, t=30, b=35),
+                              yaxis_title="kW", legend=dict(orientation="h", y=1.15))
+            st.plotly_chart(fig, use_container_width=True, config=NO_TOOLBAR)
+            st.caption("These component forecasts may differ from the independently fitted net-load forecast.")
+        with st.expander("What does the upper estimate mean?"):
+            st.write("An allowance based on recent prediction errors. It targets 90% hourly coverage, but cannot guarantee it.")
+        if show_actual:
+            paired = [(row["net_kw"], actual) for row, actual in zip(rows, actual_net)
+                      if row["net_kw"] is not None and actual is not None]
+            if paired:
+                st.caption(f"Average absolute error: {sum(abs(f-a) for f,a in paired)/len(paired):.1f} kW across {len(paired)} available hours.")
+            else:
+                st.info("Actual readings are not available for this date. Choose an earlier date to compare.")
+        st.download_button("Download forecast CSV", forecast_csv(rows), "azm_forecast.csv", "text/csv")
+        with st.expander("Forecast explanation"):
+            why_card(data["peak_drivers"])
 
-    with st.expander("Hour-by-hour numbers"):
-        st.dataframe([{"Hour": row["timestamp_local"][11:16],
-                       "Net forecast (kW)": None if row["net_kw"] is None else round(row["net_kw"]),
-                       "Upper estimate (kW)": None if row["net_upper_kw"] is None else round(row["net_upper_kw"]),
-                       "Run": label, "Capacity (kW)": row["generator"]["capacity_kw"],
-                       "Forecast method": row["net_method"],
-                       **({"Actual net (kW)": None if actual is None else round(actual)} if show_actual else {})}
-                      for row, label, actual in zip(rows, labels, actual_net)],
-                     hide_index=True, use_container_width=True)
-    with st.expander("Limits of this plan"):
-        for line in data["limitations"]:
-            st.markdown(f"- {line}")
-        st.markdown(f"- Reserve margin {policy['reserve_margin_fraction']:.0%}. {policy['rule']}")
+    with generators_tab:
+        st.caption("Provisional equipment capacities. Review the assumptions before interpreting this schedule.")
+        colours = capacity_colours({sum(policy["capacities_kw"][unit] for unit in option)
+                                    for option in policy["allowed_configurations"]})
+        hover = [f"{row['timestamp_local'][11:16]}  Run {label}"
+                 + (f" ({row['generator']['capacity_kw']:.0f} kW) to cover {row['generator']['required_capacity_kw']:.0f} kW"
+                    if row["generator"]["capacity_kw"] else "") for row, label in zip(rows, labels)]
+        strip, plan = st.columns([5, 3], gap="medium")
+        with strip, card("strip"):
+            card_title("Generator schedule", f"A dip shorter than {policy['minimum_run_hours']} hours "
+                       "stays on the larger unit. Darker means larger.")
+            st.plotly_chart(strip_figure(hours, [capacity_lane("Run", [row["generator"]["capacity_kw"] for row in rows],
+                                                               labels, hover, colours)]),
+                            use_container_width=True, config=NO_TOOLBAR)
+            st.html(capacity_legend(policy, colours))
+        with plan, card("plan"):
+            card_title("Plan")
+            capacity_of = {configuration_label(row): row["generator"]["capacity_kw"] for row in rows}
+            body = "".join(
+                f'<tr><td>{start:%H:%M} <span class="dim">to</span> {"24:00" if end.date() != start.date() else f"{end:%H:%M}"}</td>'
+                f'<td class="run"><i style="background:{colours.get(capacity_of.get(label), UNAVAILABLE)}"></i>{escape(label)}</td>'
+                f'<td class="num">{"" if not capacity_of.get(label) else f"{capacity_of[label]:.0f} kW"}</td>'
+                f'<td class="num dim">{int((end - start).total_seconds() // 3600)} h</td></tr>'
+                for start, end, label in blocks)
+            st.html('<table class="plan"><tr><th>When</th><th>Run</th><th class="num">Capacity</th>'
+                    f'<th class="num">For</th></tr>{body}</table>')
+
+    with details:
+        with st.expander("Data coverage and operating limits", expanded=True):
+            st.write("Azm source: 16 April–30 September 2026. The demo uses history through 31 August; September is the recorded evaluation period.")
+            st.write(data.get("operational_status", {}).get("message", "Equipment and operating assumptions remain unconfirmed."))
+            st.caption("Other buildings have different date ranges. A full year for one building cannot extend another building's readings.")
+        with st.expander("Hourly data"):
+            st.dataframe([{"Hour": row["timestamp_local"][11:16],
+                           "Net forecast (kW)": None if row["net_kw"] is None else round(row["net_kw"]),
+                           "Upper estimate (kW)": None if row["net_upper_kw"] is None else round(row["net_upper_kw"]),
+                           "Run": label, "Capacity (kW)": row["generator"]["capacity_kw"],
+                           "Forecast method": row["net_method"],
+                           **({"Actual net (kW)": None if actual is None else round(actual)} if show_actual else {})}
+                          for row, label, actual in zip(rows, labels, actual_net)],
+                         hide_index=True, use_container_width=True)
+        with st.expander("Limitations"):
+            for line in data["limitations"]:
+                st.markdown(f"- {line}")
+            st.markdown(f"- Reserve margin {policy['reserve_margin_fraction']:.0%}. {policy['rule']}")
 
 
 def all_capacity_colours(days):
@@ -501,18 +473,33 @@ def day_strip(scores, lead_label="Model error"):
 
 def backtest_page():
     if not BACKTEST_CSV.is_file():
-        st.title("Backtest")
+        st.title("Past performance")
         notice("unavailable", f"Backtest table not found at {BACKTEST_CSV}. Run scripts/walk_forward.py, then "
                "scripts/build_backtest_table.py.")
         return
     days = load_backtest(str(BACKTEST_CSV), BACKTEST_CSV.stat().st_mtime)
     usable = sorted(day for day, rows in days.items() if day_scores(rows))
+    if not usable:
+        st.info("No complete comparison hours are available yet.")
+        return
+    st.warning("Historical evaluation. Generator choices use provisional capacities and remain simulations.")
+    with st.expander("September overview", expanded=True):
+        summary = [{"Date": d, "Model error (kW)": day_scores(days[d])["model"],
+                    "Weekly baseline error (kW)": day_scores(days[d])["baseline"]} for d in usable]
+        trend = go.Figure()
+        for key, colour in [("Model error (kW)", FORECAST), ("Weekly baseline error (kW)", BASELINE)]:
+            trend.add_trace(go.Scatter(x=[r["Date"] for r in summary], y=[r[key] for r in summary],
+                                      name=key, mode="lines", line=dict(color=colour, width=2)))
+        trend.update_layout(**PLAIN, height=250, margin=dict(l=45,r=15,t=30,b=35), yaxis_title="MAE (kW)",
+                            legend=dict(orientation="h",y=1.2))
+        st.plotly_chart(trend, use_container_width=True, config=NO_TOOLBAR)
+        st.caption("September 2026 recorded evaluation. Gaps reflect missing comparison inputs; this is not a new test.")
     with st.sidebar:
         day = st.date_input("Past day", value=usable[-1], min_value=usable[0], max_value=usable[-1],
                             help="Each day was forecast at midnight by a model fitted on earlier data only.")
     stamp = f"Logged forecasts, {usable[0]:%d %b} to {usable[-1]:%d %b %Y}"
     if day not in days or not day_scores(days[day]):
-        header(f"Azm backtest: {day:%A %d %B %Y}", "No logged forecast for this day: the meter data is incomplete.", stamp)
+        header(f"Past performance · {day:%d %B %Y}", "No logged forecast for this day: the meter data is incomplete.", stamp)
         return
     scores = day_scores(days[day])
     better = scores["model"] < scores["baseline"]
@@ -520,7 +507,7 @@ def backtest_page():
                f"{'better' if better else 'worse'} than the baseline's {scores['baseline']:.0f} kW. "
                + (f"The rule picked too small a unit in <b>{scores['undersized']} hour{'s' if scores['undersized'] != 1 else ''}</b>."
                   if scores["undersized"] else "The rule never picked too small a unit."))
-    header(f"Azm backtest: {day:%A %d %B %Y}", finding, stamp)
+    header(f"Past performance · {day:%d %B %Y}", finding, stamp)
     day_strip(scores)
     with card("backtest"):
         card_title("Forecast against what happened", "Picked: what the rule would have run. Needed: the smallest "
@@ -533,12 +520,13 @@ def failure_page():
         st.title("Where the forecast failed")
         notice("unavailable", "Run scripts/analyse_errors.py and scripts/build_backtest_table.py to build this view.")
         return
+    st.warning("Recorded errors, not confirmed causes. Generator outcomes are simulations.")
     analysis = json.loads(FAILURES_JSON.read_text(encoding="utf-8"))["analysis"]
     days = load_backtest(str(BACKTEST_CSV), BACKTEST_CSV.stat().st_mtime)
     colours = all_capacity_colours(days)
     worst = analysis["worst_days"]
     under = sum("Under-forecast" in failure["explanation"] for failure in worst)
-    header("Azm: where the forecast failed",
+    header("Largest errors",
            f"The three worst days of {analysis['hours']:,} logged hours: <b>{under} under-forecast"
            f"{'s' if under != 1 else ''}</b> (the unsafe direction) and {len(worst) - under} over-forecast"
            f"{'s' if len(worst) - under != 1 else ''}. Explanations state what the data shows, not confirmed causes.",
@@ -586,26 +574,30 @@ def site_result(data):
     peak = max(available, key=lambda row: row["net_upper_kw"])
     forecast_peak = max(available, key=lambda row: row["net_kw"])
     labels = [configuration_label(row) if policy else "" for row in rows]
-    items = [("Highest load to plan for", f"{peak['net_upper_kw']:.0f}", "kW", f"at {peak['timestamp_local'][11:16]}", "lead"),
-             ("Forecast peak", f"{forecast_peak['net_kw']:.0f}", "kW", f"at {forecast_peak['timestamp_local'][11:16]}, before the safety margin", "")]
+    items = [("Upper estimate", f"{peak['net_upper_kw']:.0f}", "kW", f"at {peak['timestamp_local'][11:16]}", "lead"),
+             ("Forecast peak", f"{forecast_peak['net_kw']:.0f}", "kW", f"at {forecast_peak['timestamp_local'][11:16]}", "")]
     if policy:
         largest = max(available, key=lambda row: row["generator"]["capacity_kw"] or 0)
         blocks = switch_blocks(labels, hours)
         short = any(row["generator"]["status"] == "insufficient_available_capacity" for row in rows)
-        items += [("Largest unit needed", configuration_label(largest),
+        items += [("Simulated unit", configuration_label(largest),
                    f"{largest['generator']['capacity_kw']:.0f} kW" if largest["generator"]["capacity_kw"] else "",
                    "the generators entered cannot cover some hours" if short else "", "bad" if short else ""),
-                  ("Generator changes", max(len(blocks) - 1, 0), "", "during the day", "")]
+                  ("Scheduled changes", max(len(blocks) - 1, 0), "", "", "")]
     items.append(("History used", data["history_days"], "days", f"{data['history_hours']:,} hours", ""))
     notice(status["level"], status["message"])
     kpi_strip(items)
+    with card("site-load"):
+        card_title("Net load forecast", "Hourly average. The upper estimate targets 90% coverage; actual coverage varies.")
+        st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows]),
+                        use_container_width=True, config=NO_TOOLBAR)
     if policy:
         colours = capacity_colours({sum(policy["capacities_kw"][unit] for unit in option)
                                     for option in policy["allowed_configurations"]})
         hover = [f"{row['timestamp_local'][11:16]}  Run {label}" for row, label in zip(rows, labels)]
         strip, plan = st.columns([5, 3], gap="medium")
         with strip, card("site-strip"):
-            card_title("Generator to run each hour", f"A dip shorter than {policy['minimum_run_hours']} hours stays on "
+            card_title("Generator schedule", f"A dip shorter than {policy['minimum_run_hours']} hours stays on "
                        f"the larger unit. Reserve margin {policy['reserve_margin_fraction']:.0%}.")
             st.plotly_chart(strip_figure(hours, [capacity_lane("Run", [row["generator"]["capacity_kw"] for row in rows],
                                                                labels, hover, colours)]),
@@ -622,10 +614,6 @@ def site_result(data):
                 for start, end, label in blocks)
             st.html('<table class="plan"><tr><th>When</th><th>Run</th><th class="num">Capacity</th>'
                     f'<th class="num">For</th></tr>{body}</table>')
-    with card("site-load"):
-        card_title("Net load forecast", "Hourly average. The upper estimate targets 90% coverage; actual coverage varies.")
-        st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows]),
-                        use_container_width=True, config=NO_TOOLBAR)
     check = data["history_check"]
     if check:
         with card("site-check"):
@@ -641,14 +629,14 @@ def site_result(data):
                 ("Hours below the upper estimate", "–" if coverage is None else f"{coverage:.0%}", "", "target 90%",
                  "bad" if coverage is not None and coverage < 0.8 else ""),
             ])
-    with st.expander("Hour-by-hour numbers"):
+    with st.expander("Hourly data"):
         st.dataframe([{"Hour": row["timestamp_local"][11:16],
                        "Forecast (kW)": None if row["net_kw"] is None else round(row["net_kw"], 1),
                        "Upper estimate (kW)": None if row["net_upper_kw"] is None else round(row["net_upper_kw"], 1),
                        **({"Run": label, "Capacity (kW)": row["generator"]["capacity_kw"]} if policy else {}),
                        "Method": row["net_method"]} for row, label in zip(rows, labels)],
                      hide_index=True, use_container_width=True)
-    with st.expander("Limits of this plan"):
+    with st.expander("Limitations"):
         for line in data["limitations"]:
             st.markdown(f"- {line}")
 
@@ -656,20 +644,18 @@ def site_result(data):
 def unique_site_name(name, existing):
     name = (name or "").strip() or f"Site {len(existing) + 1}"
     candidate, count = name, 2
-    while candidate in existing or candidate in (AZM, ADD_SITE):
+    while candidate in existing or candidate in (HOME, AZM, ADD_SITE):
         candidate, count = f"{name} ({count})", count + 1
     return candidate
 
 
 def new_site_page():
-    header("Add a site", "Upload the site's hourly history, say where it is and which generators it has. "
-           "It then appears in the list of sites on the left. <b>It is kept for this browser session only.</b>",
-           "At least 14 days of history; 5 weeks or more is better")
+    header("Forecast a building", "Upload readings, review your data, then add equipment if needed.",
+           "Minimum 14 days; 5+ weeks recommended")
     state = st.session_state
-    left, right = st.columns([1, 1], gap="medium")
+    left, review, right = st.tabs(["1. Upload readings", "2. Check data", "3. Equipment (optional)"])
     with left, card("site-history"):
-        card_title("1. Site and history", "A CSV with local timestamps and load; PV is optional. Select W or kW below. "
-                   "Only complete hours are kept; invalid readings are reported.")
+        card_title("Site details", "CSV: local timestamp, load, optional solar. Complete hours only; invalid readings are reported.")
         name = st.text_input("Site name", value=state.get("site_name", ""), placeholder="For example: North campus")
         location = st.text_input("Location", value=state.get("site_location", ""), placeholder="Town, or latitude and longitude",
                                  help="Shown with the plan. The forecast itself is learned from the site's own readings; "
@@ -681,6 +667,10 @@ def new_site_page():
         first, second = st.columns(2)
         first.download_button("Download a template", TEMPLATE, file_name="site_history_template.csv", mime="text/csv",
                               use_container_width=True)
+        sample = Path(__file__).resolve().parents[3] / "samples" / "sample_building_readings_kw.csv"
+        if sample.is_file():
+            st.download_button("Download test CSV", sample.read_bytes(), "sample_building_readings_kw.csv", "text/csv",
+                               help="Synthetic building readings, 29 October–2 December 2026, in kW. For testing the interface only.")
         example = second.button("Fill in an example", use_container_width=True,
                                 help="Loads Azm's prepared history and its four generators as a second site, to see how this works.")
     if example and HISTORY_CSV.is_file():
@@ -703,11 +693,10 @@ def new_site_page():
             with left:
                 notice("unavailable", str(error))
     if state.get("site_net") and state.get("site_note"):
-        with left:
+        with review:
             st.html(f'<p class="cardnote">Read: {escape(state["site_note"])}</p>')
     with right, card("site-generators"):
-        card_title("2. Generators (optional)", "One row per unit. Leave empty for a load forecast without a "
-                   "generator plan.")
+        card_title("Equipment", "One row per generator. Optional for load-only forecasts.")
         units = st.data_editor(state.get("site_units", [{"Name": "", "Capacity (kW)": None}]), num_rows="dynamic",
                                use_container_width=True, key="site_units_editor",
                                column_config={"Name": st.column_config.TextColumn(width="medium"),
@@ -720,6 +709,22 @@ def new_site_page():
                                           help="Keeps the larger configuration across short lower-load dips; this is not a full unit minimum-run constraint.")
     generators = [{"generator_id": str(row["Name"]).strip(), "usable_capacity_kw": float(row["Capacity (kW)"])}
                   for row in units if row.get("Name") and str(row["Name"]).strip() and row.get("Capacity (kW)")]
+    if state.get("site_net"):
+        with review:
+            preview = sorted(state["site_net"].items())
+            st.caption(f"{len(preview):,} complete hours · {preview[0][0]:%d %b %Y} to {preview[-1][0]:%d %b %Y}")
+            st.caption("Preview: first 24 complete hours")
+            st.dataframe([{"Local time": t, "Net load (kW)": v} for t,v in preview[:24]], hide_index=True, height=180)
+    if not state.get("site_net"):
+        with review:
+            st.info("Upload a CSV in step 1 to review its dates and readings here.")
+    else:
+        with review:
+            next_date = (max(state["site_net"]) + timedelta(days=1)).date()
+            st.success(f"Forecast date: {next_date:%d %B %Y}. The model uses your uploaded readings only.")
+    st.subheader("Generate your forecast")
+    remember = st.checkbox("Save this site on this computer", value=False,
+                           help="Stores the forecast result locally. Raw uploaded readings are not saved. Unchecked sites last for this session.")
     ready = bool(state.get("site_net"))
     if st.button("Add the site", type="primary", disabled=not ready):
         sites = state.setdefault("sites", {})
@@ -728,7 +733,13 @@ def new_site_page():
             with st.spinner("Fitting the model on this site's history"):
                 result = request_site_forecast(site_name, state["site_net"], generators, parallel, reserve,
                                                int(minimum_run), location.strip(), holidays == "Lebanon")
-            sites[site_name] = {"result": result}
+            sites[site_name] = {"result": result, "saved": remember}
+            if remember:
+                try:
+                    save_sites(sites)
+                except OSError:
+                    sites[site_name]["saved"] = False
+                    state["save_notice"] = "The forecast is available for this session, but could not be saved on this computer."
             for key in ("site_net", "site_note", "site_file", "site_name", "site_location", "site_units", "site_error"):
                 state.pop(key, None)
             state["pending_site"] = site_name
@@ -762,36 +773,96 @@ def added_site_page(name):
     header(name, finding, f"{place} · holidays: {data.get('holiday_calendar', 'Lebanon')} · {data['history_days']} days of history")
     with st.sidebar:
         if st.button("Remove this site", use_container_width=True):
+            was_saved = st.session_state["sites"][name].get("saved", False)
             del st.session_state["sites"][name]
+            if was_saved:
+                try:
+                    save_sites(st.session_state["sites"])
+                except OSError:
+                    state = st.session_state
+                    state["save_notice"] = "Removed from this session. The saved copy could not be updated and may return after restarting."
             st.session_state["pending_site"] = AZM
             st.rerun()
+    if st.session_state["sites"][name].get("saved"):
+        st.caption("Saved forecast result. Add updated readings to generate a newer forecast.")
+    st.download_button("Download forecast CSV", forecast_csv(data["hourly"]), "site_forecast.csv", "text/csv")
     site_result(data)
 
 
-AZM, ADD_SITE = "Azm", "+ Add a site"
+def home_page():
+    st.html(f'<section class="home-hero"><div class="hero-copy">'
+            '<span class="hero-kicker">ENERGY PLANNING FOR LEBANESE BUILDINGS</span>'
+            '<h1>Plan your building’s<br>next day.</h1>'
+            '<p>Hourly electricity forecasts from your own meter readings. Understand demand, solar and the load left to supply.</p>'
+            '<div class="hero-foot">24-hour outlook <span> / </span> Your building’s data</div></div>'
+            f'<div class="hero-image"><img src="{HERO_URI}" alt="Illustration of rooftop solar and a generator in a Lebanese-style neighbourhood">'
+            '<span>Concept illustration</span></div></section>')
+    demo, upload = st.columns(2, gap="medium")
+    with demo, st.container(border=True, key="home-demo"):
+        st.html('<span class="entry-number">01 / EXPLORE</span>')
+        st.subheader("See the forecast in action")
+        st.write("Explore the Azm campus example, including its past performance.")
+        st.caption("Recorded data. Forecast dates follow the available readings.")
+        if st.button("Try the demo", use_container_width=True):
+            st.session_state["pending_site"] = AZM
+            st.rerun()
+    with upload, st.container(border=True, key="home-upload"):
+        st.html('<span class="entry-number">02 / YOUR BUILDING</span>')
+        st.subheader("Create your own forecast")
+        st.write("Upload a CSV, check the readings and review the next day’s outlook.")
+        st.caption("14 days minimum. Five weeks or more recommended.")
+        if st.button("Upload my data", type="primary", use_container_width=True):
+            st.session_state["pending_site"] = ADD_SITE
+            st.rerun()
+    st.html('<div class="home-process"><div><strong>Bring your readings</strong><span>Load and optional solar, in W or kW.</span></div>'
+            '<div><strong>Review the forecast</strong><span>Hourly demand with an upper estimate.</span></div>'
+            '<div><strong>Make the decision</strong><span>Generator simulations stay under human review.</span></div></div>')
+
+
+
+HOME, AZM, ADD_SITE = "Home", "Azm", "+ Add a site"
 VIEWS = {"Tomorrow": tomorrow_page, "Backtest": backtest_page, "Failure gallery": failure_page}
 
 
+def choose_workspace():
+    if st.session_state.get("nav_choice") is not None:
+        st.session_state["nav_site"] = st.session_state["nav_choice"]
+
+
 def main():
-    st.set_page_config(page_title="Lebanon Energy | Forecasting", page_icon="⚡", layout="wide")
+    st.set_page_config(page_title="Lebanon Energy | Forecasting", page_icon=":material/electric_meter:", layout="wide")
     st.html(CSS)
+    st.html(f'<header class="app-masthead"><div><img src="{LOGO_URI}" alt="Lebanon Energy" width="32" height="32">'
+            '<span>Lebanon Energy</span></div><span class="masthead-note">Forecasting workspace</span></header>')
     state = st.session_state
-    sites = state.setdefault("sites", {})
-    options = [AZM, *sites, ADD_SITE]
+    if "sites" not in state:
+        state["sites"] = read_saved_sites()
+    sites = state["sites"]
+    if state.get("save_notice"):
+        st.warning(state.pop("save_notice"))
+    options = [HOME, AZM, *sites, ADD_SITE]
     if state.get("pending_site") in options:
         state["nav_site"] = state.pop("pending_site")
     if state.get("nav_site") not in options:
-        state["nav_site"] = AZM
+        state["nav_site"] = HOME
     with st.sidebar:
-        st.html(f'<div class="brand">{LOGO}<div class="brand-caption">Decision support for building electricity demand and generator planning.</div></div>')
-        st.html('<div class="navhead">Workspace · Sites</div>')
-        site = st.radio("Sites", options, key="nav_site", label_visibility="collapsed")
+        st.html(f'<div class="brand">{LOGO}</div>')
+        st.html('<div class="navhead">Workspace</div>')
+        navigation = [HOME, *sites, ADD_SITE]
+        state["nav_choice"] = state["nav_site"] if state["nav_site"] in navigation else None
+        st.radio("Sites", navigation, key="nav_choice", index=None, label_visibility="collapsed",
+                 on_change=choose_workspace,
+                 format_func=lambda v: {HOME: "Overview", ADD_SITE: "+ New forecast"}.get(v, v))
+        site = state["nav_site"]
         view = None
         if site == AZM:
             st.html('<div class="navhead">View</div>')
-            view = st.radio("View", list(VIEWS), key="nav_view", label_visibility="collapsed")
+            view = st.radio("View", list(VIEWS), key="nav_view", label_visibility="collapsed",
+                            format_func=lambda v: {"Tomorrow": "Forecast", "Backtest": "Past performance", "Failure gallery": "Largest errors"}[v])
         st.divider()
-    if site == AZM:
+    if site == HOME:
+        home_page()
+    elif site == AZM:
         VIEWS[view]()
     elif site == ADD_SITE:
         new_site_page()
