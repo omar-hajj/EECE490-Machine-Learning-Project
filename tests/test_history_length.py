@@ -11,8 +11,8 @@ from lebanon_energy.evaluation.history_length import common_hours, score_history
 class HistoryLengthMetricsTests(unittest.TestCase):
     def test_missing_upper_estimates_are_reported_as_unavailable(self):
         rows = {
-            1: {"actual": 10.0, "point": 9.0, "upper": 11.0, "baseline": 8.0, "method": "ridge"},
-            2: {"actual": 12.0, "point": 10.0, "upper": None, "baseline": 11.0, "method": "ridge"},
+            1: {"actual": 10.0, "point": 9.0, "upper": 11.0, "baseline": 8.0, "method": "model"},
+            2: {"actual": 12.0, "point": 10.0, "upper": None, "baseline": 11.0, "method": "model"},
         }
         result = score_history_window(rows)
         self.assertEqual(result["point_hours"], 2)
@@ -23,7 +23,7 @@ class HistoryLengthMetricsTests(unittest.TestCase):
 
     def test_mae_and_baseline_improvement_use_same_available_points(self):
         rows = {
-            1: {"actual": 10.0, "point": 9.0, "upper": 11.0, "baseline": 8.0, "method": "ridge"},
+            1: {"actual": 10.0, "point": 9.0, "upper": 11.0, "baseline": 8.0, "method": "model"},
             2: {"actual": 20.0, "point": 18.0, "upper": 22.0, "baseline": 16.0, "method": "fallback"},
         }
         result = score_history_window(rows)
@@ -39,10 +39,10 @@ class HistoryLengthMetricsTests(unittest.TestCase):
 
     def test_model_and_baseline_comparison_uses_identical_available_hours(self):
         rows = {
-            1: {"actual": 10.0, "point": 9.0, "upper": 12.0, "baseline": 8.0, "method": "ridge"},
+            1: {"actual": 10.0, "point": 9.0, "upper": 12.0, "baseline": 8.0, "method": "model"},
             2: {"actual": 20.0, "point": None, "upper": None, "baseline": 19.0, "method": "unavailable"},
-            3: {"actual": 30.0, "point": 15.0, "upper": 32.0, "baseline": None, "method": "ridge"},
-            4: {"actual": 40.0, "point": 35.0, "upper": 42.0, "baseline": 30.0, "method": "ridge"},
+            3: {"actual": 30.0, "point": 15.0, "upper": 32.0, "baseline": None, "method": "model"},
+            4: {"actual": 40.0, "point": 35.0, "upper": 42.0, "baseline": 30.0, "method": "model"},
         }
         result = score_history_window(rows)
         self.assertEqual(result["point_hours"], 3)

@@ -1,12 +1,13 @@
 """Day-ahead forecast for a site the service has never seen, from its uploaded history.
 
-Same method as the Azm service (holiday-aware Ridge on net load, plus a
-margin from the forecast's own recent errors), fitted on the fly:
+No model is fitted for the site. The one combined model (trained on every
+supplied dataset, models/global_model.py) forecasts it, in the site's own
+units through its scale (the mean absolute net load of the upload):
 
-  1. the last days of the history are forecast one by one, each by a model
-     fitted on earlier hours only, to measure how the method does at this
-     site and to collect the errors the safety margin is built from;
-  2. the requested day is forecast by a model fitted on all the history.
+  1. the last days of the history are forecast with that model, to measure
+     how it does at this site and to collect the errors the safety margin
+     is built from (the site was not in its training data);
+  2. the requested day is forecast the same way, plus that margin.
 
 Nothing here has been tested on held-out data for the new site: the score
 returned with the forecast is the only evidence, and it comes from the
@@ -16,9 +17,10 @@ site's own history. A site needs at least MINIMUM_DAYS days of hourly data.
 from datetime import timedelta
 import math
 
+from ..features.holidays import holiday_aware_features
 from ..generators.policy import Generator, hold_short_dips, recommend
 from .baselines import fit_weekday_profile, predict
-from .tuning import build_matrix, linear_model, rolling_predictions
+from .global_model import load_served_model, site_scale
 from .walk_forward import recent_error_margin, upper_rank_value
 
 MINIMUM_DAYS, FULL_CONFIDENCE_DAYS = 14, 35
@@ -49,8 +51,11 @@ def all_combinations(names):
 
 
 def forecast_site(series, issue, holidays, generators=(), *, allow_parallel=False, reserve_margin_fraction=0.1,
-                  minimum_run_hours=3, quantile=0.9, window_days=28, alpha=1.0):
-    """series: {naive hourly timestamp: net load in kW}, all before `issue` (a midnight)."""
+                  minimum_run_hours=3, quantile=0.9, window_days=28, model=None):
+    """series: {naive hourly timestamp: net load in kW}, all before `issue` (a midnight).
+
+    model: the combined GlobalModel; default is the served one from the bundle on disk.
+    """
     history = {stamp: value for stamp, value in series.items() if stamp < issue}
     if not history:
         raise ValueError("No readings before the day to forecast")
@@ -60,9 +65,17 @@ def forecast_site(series, issue, holidays, generators=(), *, allow_parallel=Fals
                          f"({len(history)} hours) were supplied")
     end = issue + timedelta(days=1)
     start = min(history).replace(hour=0) + timedelta(days=8)
-    stamps, matrix, targets = build_matrix(history, holidays, (), start, end)
     first_rolled = max(issue - timedelta(days=window_days), start + timedelta(days=5))
-    predictions = rolling_predictions(stamps, matrix, targets, first_rolled, end, linear_model("ridge", alpha))
+    site_model = (model or load_served_model()).for_site(site_scale(history))
+    stamps, rows = [], []
+    stamp = first_rolled
+    while stamp < end:
+        features, _ = holiday_aware_features(history, stamp, holidays)
+        if features is not None:
+            stamps.append(stamp)
+            rows.append(features)
+        stamp += timedelta(hours=1)
+    predictions = dict(zip(stamps, site_model.predict(rows)))
     residuals = {stamp: history[stamp] - value for stamp, value in predictions.items() if stamp in history}
     profile = fit_weekday_profile(history, issue)
 
@@ -90,7 +103,7 @@ def forecast_site(series, issue, holidays, generators=(), *, allow_parallel=Fals
     for hour in range(24):
         stamp = issue + timedelta(hours=hour)
         if stamp in predictions:
-            value, method = predictions[stamp], "ridge"
+            value, method = predictions[stamp], "model"
             margin = recent_error_margin(residuals, issue, hour, quantile=quantile, window_days=window_days, minimum_days=7)
             basis = "recent_errors"
             if margin is None:
@@ -136,7 +149,7 @@ def forecast_site(series, issue, holidays, generators=(), *, allow_parallel=Fals
                  "upper_coverage": (sum(history[s] <= predictions[s] + m for s, m in covered) / len(covered)) if covered else None,
                  "coverage_hours": len(covered)}
 
-    unavailable, fallbacks = methods.count("unavailable"), 24 - methods.count("ridge") - methods.count("unavailable")
+    unavailable, fallbacks = methods.count("unavailable"), 24 - methods.count("model") - methods.count("unavailable")
     notes = []
     if unavailable:
         level_name = "unavailable"
@@ -159,11 +172,11 @@ def forecast_site(series, issue, holidays, generators=(), *, allow_parallel=Fals
                   "rule": "Run the smallest allowed configuration whose capacity covers the upper estimate times (1 + reserve margin).",
                   "capacities_kw": {unit.generator_id: unit.usable_capacity_kw for unit in units},
                   "allowed_configurations": allowed}
-    return {"issue_time_local": issue.isoformat(), "units": "kW", "history_days": days, "history_hours": len(history),
+    return {"issue_time_local": issue.isoformat(), "units": "kW", "algorithm": site_model.algorithm, "history_days": days, "history_hours": len(history),
             "history_first": min(history).isoformat(), "history_last": max(history).isoformat(),
             "input_status": {"level": level_name, "message": " ".join(notes)}, "history_check": check,
             "generator_policy": policy, "hourly": hourly,
-            "limitations": ["Fitted on the uploaded history only; not tested on held-out data for this site.",
+            "limitations": ["Forecast by the one combined model, which never saw this site; not tested on held-out data for it.",
                             "The upper estimate is empirical (about 9 hours in 10), not a guarantee.",
                             "Hourly averages: peaks inside an hour and switching limits are not modelled.",
                             "The operator keeps the final decision."]}

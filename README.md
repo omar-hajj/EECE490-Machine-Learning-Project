@@ -32,6 +32,21 @@ equipment ratings and operating rules. September fails the proposed safety
 limit. A green input banner means complete inputs, not operational approval.
 The operator keeps the final decision; the application switches no equipment.
 
+## Served model (changed December 3, 2026)
+
+The service now uses **one combined model for every building**, not a model
+per building. Ridge regression, XGBoost and a neural network were each
+trained on all supplied datasets together (Azm, Household 3, Souraya, the
+five community sources, Sami's synthetic community data and the German OPSD
+homes and industry: 174,427 rows from 18 sources), and **XGBoost**, the
+lowest on the validation months, is served. Details and results:
+[COMBINED_MODEL.md](COMBINED_MODEL.md).
+
+At Azm the combined model is less accurate than the per-building Ridge it
+replaced (September, same footing: 31.7% against 22.1% error; 3.4% against
+2.9% undersized hours). The results below and the official September test
+describe the **per-building Ridge** that was served when they were run.
+
 ## Start here
 
 Reviewers: follow **[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)**. It is the one
@@ -123,6 +138,7 @@ has been measured; capacity slack and oversizing are proxies.
 
 | Document | What it answers |
 | --- | --- |
+| [COMBINED_MODEL.md](COMBINED_MODEL.md) | The served model since December 3: Ridge, XGBoost and a neural network trained on every dataset combined; results against the per-building Ridge |
 | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) | **Start here as a reviewer:** what to assess, how to run it, expected results, difficult cases |
 | [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md), [REVIEW_CONFIRMATIONS.md](REVIEW_CONFIRMATIONS.md) | Optional rubric evidence index and outstanding confirmations |
 | [AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md) | Azm first-week safety failure and pre-September early-warning diagnostic (not adopted) |
@@ -174,7 +190,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-Build the hourly data and the served model:
+Build the hourly data and the served combined model (it also reads the
+community ZIPs in `..\Data for EECE 490 Project`, the Souraya CSV and the
+German data in `outside_data/data`; `scripts/train_combined_model.py` also
+re-runs the evaluation):
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/run_baselines.py --archive '..\Data for EECE 490 Project.zip' --config config/baseline.json --sites config/sites.json --output-dir outputs/baselines_confirmed_azm

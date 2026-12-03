@@ -129,9 +129,13 @@ class LeakageAndServingTests(unittest.TestCase):
                   "generators": [{"generator_id": "small", "usable_capacity_kw": 200.0},
                                  {"generator_id": "large", "usable_capacity_kw": 400.0}],
                   "allowed_configurations": [["small"], ["large"]]}
-        bundle = build({"load": load, "pv": pv}, set(), end, configuration, policy, "test")
-        self.assertEqual(set(bundle["stored_margins_kw"]), {"ridge", "last_week", "weekday_average"})
-        self.assertTrue(all(stamp < end for stamp in bundle["stored_ridge_errors_kw"]))
+        from model_fixtures import tiny_global_model
+        net_history = {stamp: load[stamp] - pv[stamp] for stamp in load}
+        models = {"ridge": tiny_global_model(extra={"campus": {s: v for s, v in net_history.items() if s < end}})}
+        bundle = build({"load": load, "pv": pv}, set(), end, configuration, policy, "test", models, "ridge",
+                       {"rows": 1, "sources": {}, "selection_basis": "test"})
+        self.assertEqual(set(bundle["stored_margins_kw"]), {"model", "last_week", "weekday_average"})
+        self.assertTrue(all(stamp < end for stamp in bundle["stored_model_errors_kw"]))
         issue = end + timedelta(days=3)
         full = forecast(bundle, build_request(load, pv, issue, 0))
         self.assertEqual(full["input_status"]["level"], "full")
@@ -142,13 +146,12 @@ class LeakageAndServingTests(unittest.TestCase):
         self.assertTrue(why["available"])
         self.assertLessEqual(len(why["drivers"]), 3)
         from lebanon_energy.features.holidays import holiday_aware_features as build_features
-        from lebanon_energy.models.explain import contributions
         net = {stamp: load[stamp] - pv[stamp] for stamp in load}
         stamp = issue + timedelta(hours=12)
-        level, parts = contributions(bundle["models"]["net"], build_features(net, stamp, set())[0])
+        level, parts = bundle["models"]["net"].contributions(build_features(net, stamp, set())[0])
         self.assertAlmostEqual(level + math.fsum(parts.values()), full["hourly"][12]["net_kw"], places=6)
         late = forecast(bundle, build_request(load, pv, issue, 6))
-        self.assertEqual(late["input_status"]["net_hours_by_method"], {"ridge": 18, "last_week": 6})
+        self.assertEqual(late["input_status"]["net_hours_by_method"], {"model": 18, "last_week": 6})
         empty = forecast(bundle, build_request(load, pv, issue, None))
         self.assertEqual(empty["input_status"]["net_hours_by_method"], {"weekday_average": 24})
         self.assertFalse(empty["peak_drivers"]["available"])
@@ -160,7 +163,8 @@ class LeakageAndServingTests(unittest.TestCase):
         from fastapi.testclient import TestClient
         from lebanon_energy.api.service import create_app
 
-        client = TestClient(create_app({}))
+        from model_fixtures import site_bundle
+        client = TestClient(create_app(site_bundle()))
         shape = lambda stamp: 60.0 + 4 * stamp.hour + (40 if stamp.weekday() < 5 and 8 <= stamp.hour < 17 else 0)
         readings = [{"timestamp_local": (START + timedelta(hours=h)).isoformat(), "net_kw": shape(START + timedelta(hours=h))}
                     for h in range(40 * 24)]

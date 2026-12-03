@@ -13,6 +13,9 @@ class ConstantModel:
     def predict(self, rows):
         return [self.value for _ in rows]
 
+    def contributions(self, features):
+        return None
+
 
 POLICY = {'status': 'test_policy', 'reserve_margin_fraction': 0.1, 'minimum_run_hours': 1,
           'selection_rule': 'Smallest configuration that covers the upper estimate.',
@@ -26,12 +29,13 @@ class ApiTests(unittest.TestCase):
         self.issue = datetime(2026, 8, 10)
         cutoff = datetime(2026, 8, 1)
         profile = lambda value: {(day, hour): (value, cutoff) for day in range(7) for hour in range(24)}
-        self.bundle = {'models': {'net': ConstantModel(80.0), 'load': ConstantModel(100.0)},
+        self.bundle = {'models': {'net': ConstantModel(80.0)}, 'global_models': {'ridge': ConstantModel(80.0)},
+                       'served_algorithm': 'ridge',
                        'training_end_exclusive': cutoff,
                        'profiles': {'load': profile(20.0), 'pv': profile(5.0), 'net': profile(15.0)},
                        'stored_margins_kw': {method: {hour: 10.0 for hour in range(24)}
-                                             for method in ('ridge', 'last_week', 'weekday_average')},
-                       'stored_ridge_errors_kw': {}, 'quantile': 0.9, 'recent_error_window_days': 28,
+                                             for method in ('model', 'last_week', 'weekday_average')},
+                       'stored_model_errors_kw': {}, 'quantile': 0.9, 'recent_error_window_days': 28,
                        'recent_error_minimum_days': 7, 'holidays': [date(2026, 8, 15)],
                        'holiday_covered_periods': [(date(2026, 4, 16), date(2026, 9, 30))],
                        'generator_policy': POLICY, 'source_sha256': 'test'}
@@ -50,9 +54,9 @@ class ApiTests(unittest.TestCase):
         data = response.json()
         rows = data['hourly']
         self.assertEqual(len(rows), 24)
-        self.assertEqual([row['net_method'] for row in rows[:3]], ['ridge', 'last_week', 'weekday_average'])
+        self.assertEqual([row['net_method'] for row in rows[:3]], ['model', 'last_week', 'weekday_average'])
         self.assertEqual([row['net_kw'] for row in rows[:3]], [80.0, 60.0, 15.0])
-        self.assertEqual(rows[0]['load_kw'], 100.0)
+        self.assertEqual(rows[0]['load_kw'], 85.0)  # net 80 + solar profile 5
         self.assertIsNone(rows[0]['net_fallback_reason'])
         self.assertEqual(rows[1]['net_fallback_reason'], 'recent_meter_history_missing')
         self.assertEqual(data['input_status']['level'], 'fallback')
@@ -64,7 +68,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(rows[0]['net_upper_kw'], 90.0)
         self.assertEqual(rows[0]['margin_basis'], 'stored_errors')
         self.assertEqual(rows[0]['generator']['configurations'], [['small']])
-        self.bundle['stored_margins_kw']['ridge'][0] = 20.0  # 100 kW upper needs 110 kW: the large unit
+        self.bundle['stored_margins_kw']['model'][0] = 20.0  # 100 kW upper needs 110 kW: the large unit
         rows = self.request([self.reading(24), self.reading(168)]).json()['hourly']
         self.assertEqual(rows[0]['generator']['configurations'], [['large']])
         self.assertEqual(rows[0]['generator']['capacity_kw'], 300.0)
@@ -73,7 +77,7 @@ class ApiTests(unittest.TestCase):
         # Net load of 95 kW at 00:00 on every earlier day: the constant 80 kW model is 15 kW low each time.
         readings = [self.reading(24 * days, load=105.0, pv=10.0) for days in range(1, 40)]
         row = self.request(readings).json()['hourly'][0]
-        self.assertEqual(row['net_method'], 'ridge')
+        self.assertEqual(row['net_method'], 'model')
         self.assertEqual(row['margin_basis'], 'recent_errors')
         self.assertAlmostEqual(row['margin_kw'], 15.0)
         self.assertAlmostEqual(row['net_upper_kw'], 95.0)

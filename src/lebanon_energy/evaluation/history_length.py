@@ -87,8 +87,8 @@ def score_history_window(rows):
         "upper_availability_fraction": len(upper) / expected_hours,
         "upper_coverage_pct_when_available": 100 * upper_coverage if upper_coverage is not None else None,
         "undersized_upper_hours": sum(actual > estimate for actual, estimate in upper),
-        "ridge_hours": sum(method == "ridge" for method in methods),
-        "fallback_hours": sum(method not in ("ridge", "unavailable") for method in methods),
+        "ridge_hours": sum(method == "model" for method in methods),
+        "fallback_hours": sum(method not in ("model", "unavailable") for method in methods),
         "unavailable_point_hours": sum(method == "unavailable" for method in methods),
     }
 

@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from lebanon_energy.api.service import create_app
 from lebanon_energy.data.upload import parse_history
 import test_api as api_fixtures
+import model_fixtures
 
 
 def content(rows):
@@ -89,7 +90,7 @@ class ServiceRecoveryTests(unittest.TestCase):
         self.assertTrue(response['operational_status']['known_schedule_change'])
 
     def test_new_site_rejects_future_data_then_recovers_with_valid_request(self):
-        client=TestClient(create_app({}))
+        client=TestClient(create_app(model_fixtures.site_bundle()))
         readings=[{'timestamp_local':(datetime(2026,6,1)+timedelta(hours=h)).isoformat(),'net_kw':20.}
                   for h in range(35*24)]
         bad={'readings':readings,'issue_time_local':'2026-06-10T00:00:00'}

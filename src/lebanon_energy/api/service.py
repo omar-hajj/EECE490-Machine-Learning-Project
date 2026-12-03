@@ -1,6 +1,11 @@
-"""Azm day-ahead forecast and generator recommendation service.
+"""Day-ahead forecast and generator recommendation service.
 
-Clients send a midnight issue time and whatever complete hourly readings
+One combined model serves every building: Ridge regression, XGBoost and a
+neural network were each trained on all supplied datasets together, and the
+one chosen on the validation months is served (models/global_model.py,
+models/combined_training.py). There is no model per building.
+
+For Azm, clients send a midnight issue time and whatever complete hourly readings
 they have (kW, Lebanese local time). The service answers with 24 hourly
 forecasts, an upper estimate of net load, the generator configuration that
 covers it, and a plain statement of which inputs were missing.
@@ -23,7 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ..features.holidays import holiday_aware_features
 from ..generators.policy import Generator, hold_short_dips, recommend
 from ..models.baselines import predict
-from ..models.explain import contributions, describe
+from ..models.explain import describe
 from ..models.walk_forward import recent_error_margin
 
 DEFAULT_MODEL_PATH = 'outputs/serving/azm_bundle.joblib'
@@ -148,7 +153,7 @@ def _public_holidays():
     return set()
 
 
-def site_forecast(request):
+def site_forecast(request, model):
     from ..models.site_forecast import forecast_site
     series = {reading.timestamp_local: reading.net_kw for reading in request.readings}
     issue = request.issue_time_local or (max(series) + timedelta(hours=1)).replace(hour=0)
@@ -157,7 +162,7 @@ def site_forecast(request):
     result = forecast_site(series, issue, _public_holidays() if request.use_lebanese_holidays else set(),
                            [unit.model_dump() for unit in request.generators], allow_parallel=request.allow_parallel,
                            reserve_margin_fraction=request.reserve_margin_fraction,
-                           minimum_run_hours=request.minimum_run_hours)
+                           minimum_run_hours=request.minimum_run_hours, model=model)
     return {'site_name': request.site_name, 'location': request.location,
             'operational_status': {'status': 'demonstration_only', 'operational_use_allowed': False,
                                    'requires_operator_handoff': True,
@@ -169,7 +174,7 @@ def _chain(series, model, profile, stamp, holidays, apply_fallbacks=True):
     """Main model, then last week's reading, then the stored weekday profile."""
     features, available = holiday_aware_features(series, stamp, holidays)
     if features is not None:
-        return float(model.predict([features])[0]), 'ridge', available
+        return float(model.predict([features])[0]), 'model', available
     if apply_fallbacks:
         for method in ('last_week', 'weekday_average'):
             result = predict(series, profile, stamp, method)
@@ -185,7 +190,7 @@ def _recent_errors(bundle, net, issue, holidays):
     later days are computed from the readings in the request. Every error
     belongs to an hour that finished before midnight.
     """
-    errors = dict(bundle['stored_ridge_errors_kw'])
+    errors = dict(bundle['stored_model_errors_kw'])
     rows, stamps = [], []
     for back in range(1, bundle['recent_error_window_days'] + 1):
         for hour in range(24):
@@ -203,17 +208,21 @@ def _recent_errors(bundle, net, issue, holidays):
 
 
 def _peak_drivers(bundle, net, hourly, holidays):
-    """Why the highest hour of the plan is what it is (exact Ridge contributions)."""
+    """Why the highest hour of the plan is what it is (exact contributions when Ridge is served)."""
     planned = [row for row in hourly if row['net_upper_kw'] is not None]
     if not planned:
         return {'available': False, 'reason': 'No forecast was produced.'}
     peak = max(planned, key=lambda row: row['net_upper_kw'])
-    if peak['net_method'] != 'ridge' or not hasattr(bundle['models']['net'], 'named_steps'):
+    if peak['net_method'] != 'model':
         return {'available': False, 'timestamp_local': peak['timestamp_local'],
                 'reason': 'The peak hour uses a fallback, which has no input-by-input explanation.'}
     stamp = datetime.fromisoformat(peak['timestamp_local'])
     features, _ = holiday_aware_features(net, stamp, holidays)
-    level, parts = contributions(bundle['models']['net'], features)
+    explained = bundle['models']['net'].contributions(features)
+    if explained is None:
+        return {'available': False, 'timestamp_local': peak['timestamp_local'],
+                'reason': 'The served algorithm is not linear, so it has no exact input-by-input explanation.'}
+    level, parts = explained
     return {'available': True, 'timestamp_local': peak['timestamp_local'], 'forecast_kw': peak['net_kw'],
             'upper_kw': peak['net_upper_kw'], 'margin_kw': peak['margin_kw'], 'average_level_kw': level,
             'is_public_holiday': stamp.date() in holidays,
@@ -226,12 +235,12 @@ def _input_status(methods, margin_basis, holiday_known):
     if counts['unavailable']:
         level = 'unavailable'
         notes.append(f"No forecast for {counts['unavailable']} of 24 hours: no usable history or profile.")
-    elif counts['ridge'] == 24:
+    elif counts['model'] == 24:
         level = 'full'
         notes.append('Full inputs: every hour uses the main model.')
     else:
         level = 'fallback'
-        notes.append(f"Meter history incomplete: {24 - counts['ridge']} of 24 hours use a simpler fallback "
+        notes.append(f"Meter history incomplete: {24 - counts['model']} of 24 hours use a simpler fallback "
                      f"({counts['last_week']} last week's reading, {counts['weekday_average']} weekday average).")
     if not holiday_known:
         notes.append('Public-holiday calendar does not cover this date; it is treated as a normal day.')
@@ -259,14 +268,15 @@ def forecast(bundle, request):
     hourly, methods, basis = [], [], []
     for hour in range(24):
         stamp = issue + timedelta(hours=hour)
-        demand, load_method, _ = _chain(load, bundle['models']['load'], bundle['profiles']['load'], stamp,
-                                        holidays, request.apply_fallbacks)
         solar_result = predict(pv, bundle['profiles']['pv'], stamp, 'weekday_average')
         solar = solar_result[0] if solar_result else None
         net_value, method, available = _chain(net, bundle['models']['net'], bundle['profiles']['net'], stamp,
                                               holidays, request.apply_fallbacks)
+        # Demand = net load + solar: the combined model forecasts net load only.
+        demand = net_value + solar if net_value is not None and solar is not None else None
+        load_method = method if demand is not None else 'unavailable'
         margin, margin_basis = None, None
-        if method == 'ridge':
+        if method == 'model':
             margin = recent_error_margin(errors, issue, hour, quantile=bundle['quantile'],
                                          window_days=bundle['recent_error_window_days'],
                                          minimum_days=bundle['recent_error_minimum_days'])
@@ -310,6 +320,7 @@ def forecast(bundle, request):
     if request.known_schedule_change:
         operational['message'] += ' A schedule change was reported: use the established operator procedure.'
     return {'site_id': 'azm', 'timezone': 'Asia/Beirut', 'units': 'kW', 'issue_time_local': issue.isoformat(),
+            'model': _model_card(bundle),
             'operational_status': operational,
             'peak_drivers': _peak_drivers(bundle, net, hourly, holidays),
             'status': 'development_not_final_tested',
@@ -324,7 +335,7 @@ def forecast(bundle, request):
                                  'minimum_run_hours': minimum_run,
                                  'capacities_kw': {g.generator_id: g.usable_capacity_kw for g in generators},
                                  'allowed_configurations': policy['allowed_configurations']},
-            'limitations': ['Azm only. Advice is hourly-average sizing: it does not cover instantaneous peaks, '
+            'limitations': ['Advice is hourly-average sizing: it does not cover instantaneous peaks, '
                             'switching limits or fuel optimality.',
                             'Capacities are the highest outputs observed in the data, not confirmed ratings.',
                             'The upper estimate is empirical (about 9 hours in 10), not a guarantee.',
@@ -332,8 +343,18 @@ def forecast(bundle, request):
             'hourly': hourly}
 
 
+def _model_card(bundle):
+    """Which combined model answered, and what it was trained on."""
+    from ..models.global_model import LABELS
+    served = bundle.get('served_algorithm')
+    return {'served_algorithm': served, 'label': LABELS.get(served, served),
+            'trained_algorithms': sorted(bundle.get('global_models', {})),
+            'training_sources': bundle.get('training_sources', {}),
+            'one_model_for_every_building': True}
+
+
 def create_app(bundle=None):
-    app = FastAPI(title='Azm day-ahead forecast and generator advice', version='0.2.0')
+    app = FastAPI(title='Day-ahead forecast and generator advice (one combined model)', version='0.3.0')
 
     def model_path():
         return Path(os.environ.get('AZM_MODEL_PATH', DEFAULT_MODEL_PATH))
@@ -347,12 +368,12 @@ def create_app(bundle=None):
         import joblib
         try:
             loaded = joblib.load(model_path())
-            required = {'models', 'profiles', 'generator_policy', 'training_end_exclusive', 'stored_margins_kw',
-                        'stored_ridge_errors_kw', 'quantile', 'recent_error_window_days', 'recent_error_minimum_days',
+            required = {'models', 'global_models', 'served_algorithm', 'profiles', 'generator_policy',
+                        'training_end_exclusive', 'stored_margins_kw', 'stored_model_errors_kw', 'quantile', 'recent_error_window_days', 'recent_error_minimum_days',
                         'holidays', 'holiday_covered_periods', 'source_sha256'}
             if not isinstance(loaded, dict) or not required <= loaded.keys():
                 raise ValueError('Incompatible model bundle')
-            if not all(hasattr(loaded['models'][target], 'predict') for target in ('load', 'net')):
+            if not hasattr(loaded['models']['net'], 'predict') or loaded['served_algorithm'] not in loaded['global_models']:
                 raise ValueError('Missing prediction model')
             bundle = loaded
         except Exception as error:
@@ -379,9 +400,11 @@ def create_app(bundle=None):
             raise HTTPException(422, str(error)) from error
     @app.post('/sites/forecast')
     def new_site(request: SiteForecastRequest):
-        """Forecast a site from its own uploaded history (no stored model is used)."""
+        """Forecast a site from its uploaded history with the one combined model."""
+        active = load_bundle()
         try:
-            return site_forecast(request)
+            return {**site_forecast(request, active['global_models'][active['served_algorithm']]),
+                    'model': _model_card(active)}
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
 
