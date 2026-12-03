@@ -20,20 +20,6 @@ Mount Lebanon (Souraya). Any building can be added by uploading a meter CSV.
 
 ---
 
-## If you have two hours
-
-| Time | Do this | Where |
-| --- | --- | --- |
-| 10 min | Read the results and the limits below | This page |
-| 10 min | See the problem on one real day at Azm | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 2 |
-| 20 min | Install and run the scripted check (expected output is given) | [Run it](#run-it) below |
-| 20 min | Try the page by hand: add a site, compare with the expected table | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 4 |
-| 20 min | Read the test month and the failure | [FINAL_RESULTS.md](FINAL_RESULTS.md), [AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md) |
-| 20 min | Read the served model and the neural-network check | [COMBINED_MODEL.md](COMBINED_MODEL.md) |
-| 20 min | Check any rubric criterion | [Where the evidence is](#where-the-evidence-is) below |
-
----
-
 ## Results
 
 Error below is **nMAE**: mean absolute error divided by mean actual load.
@@ -124,9 +110,6 @@ A campus with a timetable is predictable; a single home is not.
   formally approved by the professor.
 - **Three buildings are not all of Lebanon.** Each building needs at least
   14 days of its own meter history.
-- **The raw data is private** (permission to publish was not obtained), so
-  a reviewer needs the ZIP from the team to rerun the Azm results. See the
-  note in [Run it](#run-it) about the model file.
 
 ---
 
@@ -161,17 +144,7 @@ python -m venv .venv
 
 Expected: 177 tests, all pass (checked 3 December 2026, Python 3.13).
 
-### The model file (important)
-
-The page, the API and the upload view all need
-`outputs/serving/azm_bundle.joblib` (0.5 MB). It is **not in Git**: it is
-built from the private data and contains Azm-derived values. Until
-3 December, uploads worked on a plain clone without it. **Since the switch
-to the combined model they do not**: without the file, the API answers
-"Model missing" and `verify_review.py` fails. Get the file (or the data ZIP)
-from the team and place it at that path.
-
-### Scripted check (needs the model file, not the data ZIP)
+### Scripted check
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/verify_review.py
@@ -200,13 +173,12 @@ Start the API and the page in two terminals:
 
 Open http://localhost:8501 (API docs: http://localhost:8000/docs). Follow
 [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 4 for the steps and the
-expected values. With Docker: `docker compose up --build` (it mounts
-`outputs/`, so the model file is still needed).
+expected values. With Docker: `docker compose up --build`.
 
-### With the private data
+### With the data
 
-Put `Data for EECE 490 Project.zip` in the folder above this repository.
-Its SHA-256 is in [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 5. Then run:
+Put `Data for EECE 490 Project.zip` (supplied by the team) in the folder
+above this repository. Its SHA-256 is in [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 5. Then run:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/run_baselines.py --archive '..\Data for EECE 490 Project.zip' --config config/baseline.json --sites config/sites.json --output-dir outputs/baselines_confirmed_azm
@@ -241,10 +213,10 @@ and the German data; see [COMBINED_MODEL.md](COMBINED_MODEL.md).
 | 7 | Failure analysis | First-week failure and tested warning: [AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md) | Warning not reliable enough to adopt |
 | 8 | Constraint | Missing meter data, tested on September: [WEEK2_RESULTS.md](WEEK2_RESULTS.md) | Chosen by the team, not approved |
 | 9 | Responsible ML | Shift, explanations, oversight, simulation-only label: [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md) | Operating assumptions unverified |
-| 10 | Working application | `verify_review.py` and the page task: [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) §4 | Needs the model file since 3 December |
+| 10 | Working application | `verify_review.py` and the page task: [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) §4 | |
 | 11 | Reliability | Bad uploads refused, missing/corrupt model refused and recovered, outage and retry: [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) §6 | Outage simulated in-process |
 | 12 | Recommendation and depth | Below; decision traces in [FINAL_RESULTS.md](FINAL_RESULTS.md), [COMBINED_MODEL.md](COMBINED_MODEL.md) | |
-| 13 | Independent reproduction | `--verify-recorded` replay; [results/run_log.csv](results/run_log.csv); [Reproduce each table](#reproduce-each-results-table) | Needs the private data |
+| 13 | Independent reproduction | `--verify-recorded` replay; [results/run_log.csv](results/run_log.csv); [Reproduce each table](#reproduce-each-results-table) | |
 
 **Recommendation.** Use it as a supervised planning aid for a building with
 at least 14 days of meter history, in ordinary weeks. Keep the operator's
@@ -274,13 +246,10 @@ equipment until the generator ratings are confirmed.
 | `scripts/` | One command per step |
 | `tests/` | Unit tests |
 | `config/` | Settings and recorded decisions |
-| `results/` | Scores of every logged run and the one-time test records (in Git) |
-| `outputs/` | Generated files, data and the model file (not in Git) |
+| `results/` | Scores of every logged run and the one-time test records |
+| `outputs/` | Generated files and the saved model |
 | `docs/` | Slides, poster, defence notes, example CSV |
 | `archive/` | Superseded week 1 documents |
-
-**Data:** no raw measurements are in Git, only scores. Every run checks the
-data ZIP's SHA-256 before and after reading it.
 
 **Who did what, and AI use:** [CONTRIBUTIONS.md](CONTRIBUTIONS.md). Much of
 the code and writing was done with AI assistants (Claude, Codex, ChatGPT);
