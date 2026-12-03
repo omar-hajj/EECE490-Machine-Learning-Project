@@ -3,6 +3,10 @@
 This folder recreates the external-data trials previously removed from the
 project. It does not replace or update the dashboard models.
 
+**Status:** code only. The source downloads and the run's outputs are not in
+the repository, so no result from these trials is reported or used anywhere
+in the project's conclusions.
+
 ## Sources actually used
 
 - OPSD Household Data, version 2020-04-15: German residential and industrial
@@ -17,7 +21,7 @@ project. It does not replace or update the dashboard models.
 From the project root, using the existing Python environment and prepared data:
 
 ```powershell
-.\.venv\Scripts\python.exe "outisde data/run_experiments.py"
+.\.venv\Scripts\python.exe outside_data/run_experiments.py
 ```
 
 Requires `outputs/baselines_confirmed_azm/hourly_data.csv` and the two source

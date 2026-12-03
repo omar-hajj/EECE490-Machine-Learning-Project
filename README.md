@@ -34,13 +34,11 @@ The operator keeps the final decision; the application switches no equipment.
 
 ## Start here
 
-This README is the main entry point; the other documents are supporting evidence.
-
-1. Read **Results at Azm** below for the baseline, measured outcome and failure.
-2. Follow **Quick start** to run the application. The **Without the private data**
-   subsection gives a fresh task and its expected result.
-3. Use **Reproduce each results table** to check the recorded comparison and
-   **Forecasting another building** to inspect difficult-input behavior.
+Reviewers: follow **[REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)**. It is the one
+walkthrough: the result to assess, one real day traced through the current
+workflow, a fresh task with expected results (no private data needed), the
+reproduction commands, and the difficult cases. This README is the project
+overview; the other documents are supporting evidence.
 
 The latest [verification receipt](results/review_verification.json) records
 the checks and code hashes. The September replay matched 197 monthly scores
@@ -125,20 +123,21 @@ has been measured; capacity slack and oversizing are proxies.
 
 | Document | What it answers |
 | --- | --- |
-| [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) | Historical operating examples and detailed expected outputs |
+| [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) | **Start here as a reviewer:** what to assess, how to run it, expected results, difficult cases |
 | [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md), [REVIEW_CONFIRMATIONS.md](REVIEW_CONFIRMATIONS.md) | Optional rubric evidence index and outstanding confirmations |
 | [AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md) | Azm first-week safety failure and pre-September early-warning diagnostic (not adopted) |
 | [ACCEPTANCE.md](ACCEPTANCE.md) | When the advice is worth using, against the operator's own choices, by period |
 | [FINAL_RESULTS.md](FINAL_RESULTS.md) | Azm's September test: results, what held, what failed, the recommendation |
 | [WEEK2_RESULTS.md](WEEK2_RESULTS.md) | Model choice, the fair-baseline check, generator advice, the missing-data constraint, leakage check |
 | [WEEK3_ANALYSIS.md](WEEK3_ANALYSIS.md) | Errors by condition, worst days, explainability, distribution shift, human oversight, limitations |
-| [MODEL_TUNING.md](MODEL_TUNING.md) | The model scored with the course's chapter 6 metrics, tuning, and a clean test of the tuning on Household 3 |
+| [MODEL_TUNING.md](MODEL_TUNING.md) | The model scored with the course's chapter 6 metrics, tuning, a clean test of the tuning on Household 3, and Ridge against a neural network and XGBoost on equal inputs |
 | [NEW_SITES.md](NEW_SITES.md) | The Souraya building, why two more data sources could not be used, and one model for all buildings |
 | [HISTORY_LENGTH_EXPERIMENT.md](HISTORY_LENGTH_EXPERIMENT.md) | Household 3 experiment comparing 14, 21, 28 and 35 days of meter history |
 | [community_forecasting/README.md](community_forecasting/README.md), [community_forecasting/COMMUNITY_FORECASTING_EXPERIMENT.md](community_forecasting/COMMUNITY_FORECASTING_EXPERIMENT.md) | Separate mixed-consumer community-level forecasting side experiment, with code, audit, results and limitations |
+| [outside_data/README.md](outside_data/README.md) | Exploratory trials with outside data (German OPSD homes and industry, NASA POWER weather) for Azm; code only, results not recorded in this repository |
 | [GENERATORS.md](GENERATORS.md) | Generator capacities, the selection rule, the wrong-generator metric |
 | [DATA_PROVENANCE.md](DATA_PROVENANCE.md), [BASELINE_PROTOCOL.md](BASELINE_PROTOCOL.md) | Where the data comes from, every change made to it, the hourly rules |
-| [docs/POSTER.md](docs/POSTER.md), [docs/PRESENTATION.md](docs/PRESENTATION.md), [docs/DEFENSE_PREP.md](docs/DEFENSE_PREP.md) | Poster text; presentation outline; each member's technical choice to defend, with evidence |
+| [docs/POSTER.md](docs/POSTER.md), [docs/PRESENTATION.md](docs/PRESENTATION.md) | Poster text; presentation outline |
 | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) | Who did what |
 | [archive/](archive/README.md) | Week 1 documents, superseded, with what replaced each |
 
@@ -289,7 +288,7 @@ To verify the main recorded result and fresh workflow together, use your
 actual private ZIP path:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/verify_review.py --reproduce --archive 'Data for EECE 490 Project (1).zip'
+.\.venv\Scripts\python.exe scripts/verify_review.py --reproduce --archive '..\Data for EECE 490 Project.zip'
 ```
 
 This replays the already-used September comparison and requires every result
@@ -313,6 +312,7 @@ Detailed verification outputs stay under ignored `outputs/review_verification/`.
 | Souraya building (new site) | NEW_SITES.md | `prepare_victron_site.py --archive <zip>`, then `evaluate_new_site.py` | the MoreData folder |
 | One model for all sites, against per-site models | NEW_SITES.md | `pooled_sites.py --archive <zip>` | `prepare_victron_site.py` |
 | Household 3 July test of the tuning | MODEL_TUNING.md, results/final_test_household_3.json | **Already run once; do not rerun.** `transfer_test.py --archive <zip>` rehearses on June | |
+| Neural network against Ridge and XGBoost, equal inputs (exploratory, August) | MODEL_TUNING.md section 5 | `neural_network_experiment.py` (about an hour) | `run_baselines.py` |
 | Household 3 transfer | WEEK3_ANALYSIS.md | `walk_forward.py --site household_3` | baselines |
 | Household 3 history-length diagnostic (14/21/28/35 days) | HISTORY_LENGTH_EXPERIMENT.md | `compare_history_lengths.py --household3-zip <zip>` | Household3 Data.zip |
 | Azm morning-warning diagnostic (May–July development; August holdout) | AZM_SAFETY_FAILURE_ANALYSIS.md | `analyse_azm_morning_warning.py --workbook <private Azm workbook> --predictions outputs/walk_forward/predictions.csv` | Azm workbook and pre-September walk-forward predictions |

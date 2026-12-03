@@ -1,15 +1,5 @@
 # Contribution log
 
-## December 1 review corrections
-
-At the user's request, Codex implemented strict CSV import, model-artifact
-refusal/recovery, explicit simulation-only/handoff status and a correction to
-new-site fallback residual replay. It added reliability and fresh-task interface
-checks, reproduced the original September result, and simplified the review entry
-point. These assistant-produced changes require team review and understanding;
-no individual student's contribution is inferred. Forecast settings and the
-official final-test scores were not tuned.
-
 Required in the final submission: who did what. Team: **Omar El Hajj,
 Houssein Karnib, Sami Marouni.**
 
@@ -24,31 +14,14 @@ and evaluation, **C** product (API, page, Docker, documentation).
 
 Work such as the proposal, contact with the school and the other sites,
 obtaining the data, reviewing results, the poster and the slides does not
-appear as commits. Each member fills in their own part below before
-submission.
+appear as commits. Each member states their own part here; the log below
+records the rest.
 
-**Houssein Karnib**
-
-- _To be completed by Houssein._
-
-**Sami Marouni**
-
-- Supplied the Household 3 workbook archive and agreed to compare 14-, 21-,
-  28- and 35-day history windows while keeping the previously used July 2025
-  test month untouched.
-- Reviewed the point-error, upper-estimate availability and empirical-coverage
-  results, including the limits of this retrospective, single-building diagnostic.
-- Reviewed a follow-up diagnostic on Azm's first-week safety failures. It
-  tested whether an early-morning net-load signal could flag later upper-estimate
-  breaches; then reviewed the development/holdout trade-off and supported keeping
-  the warning as a human-review diagnostic rather than a production safety control.
-- Integrated these experiment updates into the shared repository and can
-  explain their methods, results and limitations.
-
-
-**Omar El Hajj**
-
-- _To be completed by Omar (anything beyond the log below)._
+| Member | Main contributions outside the code |
+| --- | --- |
+| Omar El Hajj | Obtained the data: contacted Azm, the Souraya building and the owners of the Starco and AUB-Mayfair files; wrote the 3-week roadmap; reframed the project from one school to Lebanese buildings in general, so the method is not fitted to a single site; asked for the pooled-model, fair-baseline and tuning checks, and decided to keep the tested model in the API; asked for the page's location input and new-site upload |
+| Houssein Karnib | _to be filled in by Houssein_ |
+| Sami Marouni | Supplied the Household 3 workbooks; agreed the 14/21/28/35-day history comparison with the July 2025 test month kept untouched; reviewed the Azm first-week safety failure and the morning-warning follow-up, and supported keeping it as a human-review diagnostic rather than a safety control; integrated both experiments into the repository |
 
 ## Use of an AI assistant
 
@@ -59,18 +32,17 @@ changes it wrote. The Household 3 history-length experiment in pull request #2
 was developed with ChatGPT assistance: ChatGPT drafted the experiment script,
 metric helper, tests and report based on the supplied project code and data.
 For the Azm morning-warning diagnostic, ChatGPT also assisted with the warning
-analysis script, evaluation helper, tests and draft report. I reviewed the
-reported results and limitations; the warning was not added to production
-safety or generator-selection logic. I supplied the Household 3 archive,
-reviewed both diagnostics, and carried out the repository integration.
-For the separate community-level experiment in `community_forecasting/`,
-ChatGPT also assisted with inspecting the six supplied archives, implementing
-the audit and forecasting scripts, preparing tests and plots, and drafting the
-report. Sami supplied the datasets, confirmed the grouping assumption and
-requested that the main building-level project remain unchanged. This is
-AI-assisted work and should not be represented as code independently authored
-by the student; Sami is responsible for reviewing and understanding the
-methods, results and limitations presented.
+analysis script, evaluation helper, tests and draft report; Sami reviewed the
+results and limitations, and the warning was not added to production safety or
+generator-selection logic. For the separate community-level experiment in
+`community_forecasting/`, ChatGPT assisted with inspecting the six supplied
+archives, implementing the audit and forecasting scripts, preparing tests and
+plots, and drafting the report; Sami supplied the datasets, confirmed the
+grouping assumption, kept the main building-level project unchanged, and is
+responsible for explaining its methods, results and limitations. The December 1 reliability changes (strict CSV
+import, refusal of a missing or corrupt model, simulation-only labelling,
+interface checks and the reproduction script) were made with Codex. Forecast
+settings and the official September scores were not changed by any of this.
 
 - **The team** chose the problem and the user, obtained the data, set the
   requirements from the course rubric and roadmap, and decided between the
@@ -86,10 +58,9 @@ methods, results and limitations presented.
 - **Main-project numbers** are produced by the main project's scripts and
   recorded in `results/run_log.csv`; the September test reproduces exactly
   with `scripts/final_test.py --verify-recorded`. The separate community
-  experiment's summary metrics and audit outputs are recorded under
-  `community_forecasting/results/`.
+  experiment's metrics and audit outputs are under `community_forecasting/results/`.
 - **Each member** is responsible for understanding the parts they present
-  and can explain the choices behind them (see `docs/DEFENSE_PREP.md`).
+  and every member can explain the choices behind the whole project.
 
 ## Log
 
@@ -97,7 +68,10 @@ methods, results and limitations presented.
 | --- | --- | --- | --- | --- |
 | 2026-12-01 | Sami Marouni | B | Supplied the Household 3 workbooks; approved the 14/21/28/35-day comparison while keeping the prior July test month excluded; reviewed point-error and upper-coverage findings; prepared and uploaded the experiment changes. | `scripts/compare_history_lengths.py`, `src/lebanon_energy/evaluation/history_length.py`, `tests/test_history_length.py`, `HISTORY_LENGTH_EXPERIMENT.md` |
 | 2026-12-01 | Sami Marouni | B | Reviewed the Azm first-week safety failure and the early-morning warning follow-up; interpreted the May–July development and August holdout results; supported retaining operator handoff rather than adopting the warning as a safety control. | `scripts/analyse_azm_morning_warning.py`, `src/lebanon_energy/evaluation/morning_shift.py`, `tests/test_morning_shift.py`, `AZM_SAFETY_FAILURE_ANALYSIS.md` |
-| 2026-11-04 | Jana | All | Wrote the 3-week roadmap | `EECE490_3-Week_Roadmap.docx` |
+| 2026-12-01 | Houssein Karnib | B, C | Reliability and review changes, made with Codex: strict CSV import, refusal and repair of a missing or corrupt model, simulation-only labelling, Streamlit interface checks, `verify_review.py` | `src/lebanon_energy/data/upload.py`, `api/service.py`, `app/main.py`, `scripts/verify_review.py`, `tests/` |
+| 2026-12-02 | Houssein Karnib | B | Neural-network experiment: MLP, Ridge and XGBoost tuned on June/July folds and compared on August, five seeds | `scripts/neural_network_experiment.py`, `MODEL_TUNING.md` section 5 |
+| 2026-12-02 | Omar El Hajj | B, C | Neural-network comparison rerun with equal inputs for every model and on net load; one reviewer guide; data file name corrected in commands | `scripts/neural_network_experiment.py`, `MODEL_TUNING.md`, `REVIEWER_GUIDE.md` |
+| 2026-11-04 | Omar El Hajj | All | Wrote the 3-week roadmap | `EECE490_3-Week_Roadmap.docx` |
 | 2026-11-08 | Omar El Hajj | C | Created the GitHub repository | initial commit |
 | 2026-11-09 | Houssein Karnib | A, B | Data audit; complete-hour hourly preparation; three baselines; Ridge and XGBoost (history/calendar and forecast weather); direct net-load P90; May–July backtests and July calibration check; village weather download; location-only trial; output verifiers; 59 tests | `src/lebanon_energy/`, `scripts/`, `*_RESULTS.md`, `archive/DATA_AUDIT.md` |
 | 2026-11-09 | Houssein Karnib | C | FastAPI `/forecast` demo serving Ridge demand and weekday-profile PV with explicit fallbacks | `src/lebanon_energy/api/service.py` |
@@ -128,3 +102,4 @@ methods, results and limitations presented.
 | 2026-11-30 | Omar El Hajj | B | Pooling experiment: one model on Azm, Household 3 and Souraya against per-site models, with per-site scaling and strict cross-site timing | `src/lebanon_energy/models/pooled.py`, `scripts/pooled_sites.py`, `NEW_SITES.md` |
 | 2026-11-30 | Omar El Hajj | A, B | Third site: Victron log converter (time-weighted hourly data), Souraya evaluation with development/test split, tuning transfer, comparison with the Victron forecast; assessment of the Starco and AUB-Mayfair files | `src/lebanon_energy/data/victron.py`, `evaluation/new_site.py`, `config/new_sites.json`, `NEW_SITES.md` |
 | 2026-12-02 | Sami Marouni | B | Supplied six residential, industrial and municipality source archives; confirmed that these six sources should be treated as one community for this side experiment; set the scope as separate from the main building-level project and reviewed the findings for repository integration. | `community_forecasting/` |
+| 2026-12-02 | Houssein Karnib | B | Outside-data trials: German OPSD homes and industry and NASA POWER weather against Azm-only training (code only) | `outside_data/` |

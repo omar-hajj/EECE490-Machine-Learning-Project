@@ -13,6 +13,7 @@ teal accent for forecast information, and amber/red only for warnings and
 risk. The page keeps the operator workflow and forecasting logic unchanged.
 """
 
+import base64
 import csv
 import hashlib
 from datetime import date, datetime, timedelta
@@ -55,6 +56,9 @@ LOGO = f"""<svg xmlns="http://www.w3.org/2000/svg" width="224" height="42" viewB
 <path d="M23 7 12 23h8l-2 12 13-18h-9l1-10Z" fill="#ffffff"/>
 <text x="52" y="19" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.3" fill="#ffffff">LEBANON ENERGY</text>
 <text x="52" y="33" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" fill="#c7d8e4">LOAD FORECASTING &amp; PLANNING</text></svg>"""
+# st.html strips inline <svg>, so the logo is shown as an image.
+LOGO = ('<img alt="Lebanon Energy: load forecasting and planning" src="data:image/svg+xml;base64,'
+        + base64.b64encode(LOGO.encode("utf-8")).decode("ascii") + '">')
 
 CSS = f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -76,8 +80,9 @@ h3 {{ font-size: 16px !important; font-weight: 650 !important; letter-spacing: -
 [data-testid="stSidebar"] [data-baseweb="input"], [data-testid="stSidebar"] [data-baseweb="select"] > div {{
   background: rgba(255,255,255,0.09); border-color: rgba(225,241,248,0.25); color: #ffffff; }}
 [data-testid="stSidebar"] input {{ color: #ffffff !important; }}
+[data-testid="stSidebar"] [data-testid="stDateInputField"] span {{ color: {INK} !important; }}
 .brand {{ padding: 8px 2px 18px 2px; border-bottom: 1px solid rgba(222,239,247,0.18); margin-bottom: 18px; }}
-.brand svg {{ display: block; width: 100%; max-width: 224px; height: auto; }}
+.brand svg, .brand img {{ display: block; width: 100%; max-width: 224px; height: auto; }}
 .brand-caption {{ color: #bfd2df; font-size: 11px; line-height: 1.5; margin: 7px 2px 0; }}
 .navhead {{ font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
   color: #9fb8c8 !important; margin: 9px 0 7px 10px; }}
