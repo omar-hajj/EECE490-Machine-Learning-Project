@@ -15,7 +15,6 @@ wrong-generator hours.
 
 import argparse
 import csv
-from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -23,7 +22,6 @@ from pathlib import Path
 
 from ..data.calendar_days import load_public_holidays
 from ..data.preparation import file_sha256
-from ..evaluation.metrics import score
 from ..features.history import history_calendar_features
 from ..features.holidays import holiday_aware_features
 from ..generators.policy import choice_errors, load_policy

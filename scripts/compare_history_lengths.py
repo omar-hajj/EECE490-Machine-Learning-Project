@@ -9,7 +9,6 @@ import argparse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 import csv
-import hashlib
 import json
 from pathlib import Path
 import re

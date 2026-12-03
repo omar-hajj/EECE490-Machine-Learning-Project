@@ -18,16 +18,13 @@ import csv
 import hashlib
 import io
 import json
-import math
 import posixpath
 import re
-import statistics
 import zipfile
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
-from typing import Iterable
 
 import numpy as np
 from sklearn.linear_model import Ridge
@@ -317,7 +314,7 @@ def forecast_day(series: dict[datetime, float], target_day: date, alpha: float):
     if any(ts not in series for ts in target_times):
         _PREDICTION_CACHE[cache_key] = None
         return None
-    valid_times, X_all, y_all = _cached_features(series)
+    valid_times, X_all, _ = _cached_features(series)
     index = {t: i for i, t in enumerate(valid_times)}
     try:
         X_test = np.vstack([X_all[index[t]] for t in target_times])

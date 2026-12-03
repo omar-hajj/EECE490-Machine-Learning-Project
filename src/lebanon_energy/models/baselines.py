@@ -11,13 +11,9 @@ from collections import Counter, defaultdict
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 import csv
-import hashlib
-import io
 import json
 import math
 from pathlib import Path
-import re
-import warnings
 from zipfile import ZipFile
 
 from ..data.preparation import _site_records, file_sha256, hourly_means, mask_frozen_readings, source_path

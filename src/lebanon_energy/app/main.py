@@ -559,10 +559,6 @@ def failure_page():
 
 # ---------- new site ----------
 
-TIME_COLUMNS = ("timestamp", "timestamp_local", "time", "datetime", "date")
-LOAD_COLUMNS = ("load_kw", "load", "load power", "load_power", "demand", "consumption", "load power (w)", "load_w")
-PV_COLUMNS = ("pv_kw", "pv", "solar", "production", "pv power (w)", "pv_w")
-TIME_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%m/%d/%Y %H:%M")
 TEMPLATE = "timestamp,load_kw,pv_kw\n2026-08-01 00:00,82.4,0\n2026-08-01 01:00,80.9,0\n2026-08-01 02:00,79.6,0\n"
 
 
@@ -584,7 +580,6 @@ def site_result(data):
     rows, policy, status = data["hourly"], data["generator_policy"], data["input_status"]
     hours = [datetime.fromisoformat(row["timestamp_local"]) for row in rows]
     available = [row for row in rows if row["net_upper_kw"] is not None]
-    day = hours[0]
     if not available:
         notice("unavailable", status["message"])
         return

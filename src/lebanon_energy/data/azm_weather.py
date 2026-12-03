@@ -26,7 +26,6 @@ import argparse
 import csv
 from datetime import datetime, timezone
 import hashlib
-import io
 import json
 from pathlib import Path
 from urllib.parse import urlencode

@@ -1,6 +1,6 @@
 """Error analysis, worst-day explanations, backtest table, exact explanations and the final-test guard."""
 import csv
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 import json
 import math
 from pathlib import Path

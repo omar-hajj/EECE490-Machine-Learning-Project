@@ -3,7 +3,7 @@
 The served API model is checked by tests/test_api.py and scripts/evaluate_missing_inputs.py.
 """
 import csv
-from datetime import datetime, timedelta
+from datetime import datetime
 import json
 from pathlib import Path
 import sys
@@ -64,8 +64,6 @@ def main(archive=None):
 
 
 if __name__ == '__main__':
-    import numpy
-    import xgboost
     from threadpoolctl import threadpool_limits
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)

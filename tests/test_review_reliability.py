@@ -1,6 +1,4 @@
 """Consequential input corruption, refusal/recovery, and operational handoff."""
-import csv
-import io
 import tempfile
 import unittest
 from datetime import datetime, timedelta
@@ -42,7 +40,7 @@ class UploadReliabilityTests(unittest.TestCase):
                 parse_history(content(valid+[invalid]),1.)
 
     def test_bundled_example_converts_watts_and_has_complete_hours(self):
-        net,note=parse_history(Path('docs/example_site_history.csv').read_bytes(),.001)
+        net,_=parse_history(Path('docs/example_site_history.csv').read_bytes(),.001)
         self.assertEqual(len(net),1008)
         self.assertEqual(min(net),datetime(2026,3,2))
         self.assertTrue(all(abs(v)<100 for v in net.values()))

@@ -3,7 +3,6 @@
 import argparse
 from collections import defaultdict
 from dataclasses import asdict
-from datetime import datetime
 import csv
 import json
 from pathlib import Path

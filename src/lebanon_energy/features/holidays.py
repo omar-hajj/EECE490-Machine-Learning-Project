@@ -40,7 +40,7 @@ def holiday_aware_features(series, timestamp, holidays):
         sources = {"lag_24h": recent, "lag_168h": recent - timedelta(days=7)}
         hour_of_week = SUNDAY * 24 + timestamp.hour
     else:
-        base, _ = history_calendar_features(series, timestamp)  # validates the timestamp
+        history_calendar_features(series, timestamp)  # validates the timestamp
         weekly = timestamp - timedelta(hours=168)
         extra = 0
         while weekly.date() in holidays and extra < MAXIMUM_EXTRA_WEEKS:

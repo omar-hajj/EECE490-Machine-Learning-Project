@@ -27,7 +27,7 @@ class PooledTests(unittest.TestCase):
     def test_inputs_and_target_are_scaled_by_each_site(self):
         rows = pooled.feature_table({"big": site(100.0), "small": site(2.0)}, set())
         by_site = {}
-        for name, stamp, values, target, scale in rows:
+        for name, _, values, target, scale in rows:
             by_site.setdefault(name, (values, target, scale))
         big, small = by_site["big"], by_site["small"]
         self.assertAlmostEqual(big[1], small[1])                  # same shape, so same scaled target

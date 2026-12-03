@@ -99,7 +99,7 @@ def stream_rows(workbook, chunk_bytes=1 << 26):
 def readings(workbook):
     """(timestamp, values) for each data row, after checking the header names the expected quantities."""
     checked = False
-    for row, values in stream_rows(workbook):
+    for _, values in stream_rows(workbook):
         if (values.get("A") or "").startswith("Asia/"):
             wrong = {k: values.get(k) for k, name in EXPECTED_HEADER.items() if not (values.get(k) or "").startswith(name)}
             if wrong:

@@ -8,7 +8,6 @@ import csv
 from datetime import datetime, timedelta, timezone
 import io
 import json
-import math
 from pathlib import Path
 import subprocess
 import sys
