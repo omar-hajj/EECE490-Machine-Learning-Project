@@ -19,7 +19,7 @@ records the rest.
 
 | Member | Main contributions outside the code |
 | --- | --- |
-| Omar El Hajj | Obtained the data: contacted Azm, the Souraya building and the owners of the Starco and AUB-Mayfair files; wrote the 3-week roadmap; reframed the project from one school to Lebanese buildings in general, so the method is not fitted to a single site; asked for the pooled-model, fair-baseline and tuning checks, and decided to keep the tested model in the API; asked for the page's location input and new-site upload |
+| Omar El Hajj | Obtained the data: contacted Azm, the Souraya building and the owners of the Starco and AUB-Mayfair files; wrote the 3-week roadmap; reframed the project from one school to Lebanese buildings in general, so the method is not fitted to a single site; asked for the pooled-model, fair-baseline and tuning checks, and decided to keep the tested model in the API; on December 3 decided to replace it with one combined model for every building, accepting and publishing its September cost at Azm; asked for the page's location input and new-site upload |
 | Houssein Karnib | Audited the raw Azm data and set the hourly preparation rules; worked on the poster and the presentation slides; reviewed the model results and the December 1 reliability changes |
 | Sami Marouni | Supplied the Household 3 workbooks; agreed the 14/21/28/35-day history comparison with the July 2025 test month kept untouched; reviewed the Azm first-week safety failure and the morning-warning follow-up, and supported keeping it as a human-review diagnostic rather than a safety control; integrated both experiments into the repository |
 
@@ -57,20 +57,26 @@ and does not change model training, forecasts, API behavior, safety margins,
 generator selection, or recorded results. The December 1 reliability changes
 (strict CSV import, refusal of a missing or corrupt model, simulation-only
 labelling, interface checks and the reproduction script) were made with
-Codex. Forecast settings and the official September scores were not changed
-by any of this.
+Codex. The December 3 combined model (data assembly, training of Ridge,
+XGBoost and the neural network on 18 sources, the serving switch), the
+chapter 7 neural-network evaluation, the three data fixes it led to, the
+retraining and the documentation and slide updates were written with Claude
+through Claude Code; Omar asked for each step, chose the served model and
+reviewed the results. Forecast settings and the official September scores were
+not changed by any of this.
 
 - **The team** chose the problem and the user, obtained the data, set the
   requirements from the course rubric and roadmap, and decided between the
   options at each step. Examples: relying on Azm with Household 3 as the
   transfer site; opening the September test when it was run; keeping the
   tested model in the API rather than the tuned one; treating Souraya as
-  forecast-only; asking for the pooled-model and fairness checks.
+  forecast-only; asking for the pooled-model and fairness checks; serving
+  one combined model from December 3.
 - **The assistant** proposed many of those options and the methods behind
   them, wrote and ran the code, and drafted the documents. Several of its
   findings went against what the team hoped (XGBoost and weather did not
-  help, the first week of September fails, pooling does not help) and are
-  reported as found.
+  help, the first week of September fails, pooling three sites did not help,
+  the combined model is worse at Azm in September) and are reported as found.
 - **Main-project numbers** are produced by the main project's scripts and
   recorded in `results/run_log.csv`; the September test reproduces exactly
   with `scripts/final_test.py --verify-recorded`. The separate community
@@ -123,3 +129,6 @@ by any of this.
 | 2026-12-02 | Sami Marouni | B | Supplied six residential, industrial and municipality source archives; confirmed that these six sources should be treated as one community for this side experiment; set the scope as separate from the main building-level project and reviewed the findings for repository integration. | `community_forecasting/` |
 | 2026-12-02 | Houssein Karnib | B | Outside-data trials: German OPSD homes and industry and NASA POWER weather against Azm-only training; run and written up on 3 December | `outside_data/` |
 | 2026-12-03 | Omar El Hajj | B | Applied the project's building-level forecaster unchanged to the community aggregates: same accuracy, May coverage 84.3% against 52.4% for a fixed April margin, at a band about three times wider | `community_forecasting/scripts/run_project_forecaster.py`, `community_forecasting/results/project_forecaster_may2025.json`, `community_forecasting/COMMUNITY_FORECASTING_EXPERIMENT.md` section 5.4 |
+| 2026-12-03 | Omar El Hajj | B, C | Combined global model: Ridge, XGBoost and a neural network each trained once on 18 sources (Azm, Household 3, Souraya, five community meters, Sami's simulated community data, nine German sites; 174,498 rows), each source scaled by its mean load and weighted equally; XGBoost (lowest validation error) served for Azm and every upload. Written with Claude | `src/lebanon_energy/data/combined.py`, `models/combined_training.py`, `models/global_model.py`, `models/serving.py`, `api/service.py`, `results/combined_model.json`, `COMBINED_MODEL.md` |
+| 2026-12-03 | Omar El Hajj | B | Neural-network evaluation following course chapter 7: training against validation loss per epoch, five network sizes with early stopping, five seeds. It exposed three data faults (simulated rows built on the wrong scale, one impossible German meter hour, training data that changed between runs), which were fixed before the model was retrained and every number re-reported. Written with Claude | `src/lebanon_energy/evaluation/neural_network.py`, `scripts/evaluate_neural_network.py`, `results/neural_network_evaluation.json`, `tests/test_neural_network_evaluation.py`, `tests/test_combined_data.py`, `COMBINED_MODEL.md` |
+| 2026-12-03 | Omar El Hajj | C | Presentation materials, reviewer guide and README brought in line with the combined model: new slide 8 comparing it with each building's own Ridge, speaker notes, defence answers, expected results and the `verify_review.py` tolerance. Written with Claude | `docs/presentations/Lebanon-Energy.pptx`, `docs/PRESENTATION.md`, `docs/POSTER.md`, `docs/DEFENSE_PREP.md`, `REVIEWER_GUIDE.md`, `README.md`, `scripts/verify_review.py` |

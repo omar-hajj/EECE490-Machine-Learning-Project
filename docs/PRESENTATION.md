@@ -2,7 +2,9 @@
 
 Seven slides, about 40 seconds each. Numbers are from logged runs before
 September 2026, except slide 5, which is the September final test
-(`FINAL_RESULTS.md`). Team: Omar El Hajj, Houssein Karnib, Sami Marouni.
+(`FINAL_RESULTS.md`), and slide 3's second half, which is the combined model
+served since December 3 (`COMBINED_MODEL.md`). Slides 4 to 6 describe the
+per-building Ridge that the test measured; say so once. Team: Omar El Hajj, Houssein Karnib, Sami Marouni.
 
 ## Slides
 
@@ -24,9 +26,17 @@ September 2026, except slide 5, which is the September final test
 
 **3. Baselines and model (1:10–1:55)**
 - Baselines: yesterday, last week, weekday average. Best: last week, 19.2%.
-- Ridge with holidays: 16.3%. XGBoost: 17.2%. Forecast weather: no gain.
-- Say: "XGBoost was not reliably better on 4.5 months of data, so we kept
-  the simpler model."
+- Per building: Ridge with holidays 16.3%, XGBoost 17.2%. Forecast weather:
+  no gain. This per-building Ridge is what the September test measured.
+- Since December 3: **one combined model for every building.** Ridge,
+  XGBoost and a neural network each trained once on all 18 sources (Azm,
+  Household 3, Souraya, five community meters, Sami's simulated community
+  data, nine German sites; 174,498 rows), each source scaled by its own mean
+  load and weighted equally. XGBoost was best on validation (36.8% mean,
+  Ridge 37.5%, network 38.8%) and is served.
+- Its cost, said plainly: Azm August 14.2% against 16.0% for its own Ridge,
+  but Azm September 32.1% against 22.1% (post-hoc): trees cannot follow a
+  jump above anything seen. Souraya improves most (34% against 48%).
 
 **4. The part that matters: sizing safely (1:55–2:40)**
 - A forecast alone undersizes the generator in 2% of hours.
@@ -70,13 +80,48 @@ The sites share no meaningful relationship structure: one campus and one
 home, over 100 km apart, with no electrical or behavioural link. The guidelines
 prefer no graph over an unneeded one.
 
-**Why Ridge and not XGBoost or a neural network?**
+**Why Ridge and not XGBoost or a neural network? (per building)**
 On 4.5 months of data XGBoost was 17.2% against Ridge 16.3%, better in
 some months and far worse in June. Trees also cannot predict above the
 largest value they were trained on, and September is above it. Ridge
 extrapolates and every forecast can be explained exactly. A small neural
 network given the same inputs was not better on net load in August (13.3 to
 13.8 kW against 11.8 kW; exploratory, `MODEL_TUNING.md` section 5).
+
+**Then why is XGBoost served now?**
+Since December 3 one model serves every building, trained on all 18
+sources. On that much data the three algorithms are close (validation 36.8%
+XGBoost, 37.5% Ridge, 38.8% network) and the rule fixed in advance picks the
+lowest. Its lead over Ridge is small; Ridge is one flag away
+(`--served ridge`) if the exact Why panel matters more to the school.
+
+**Why one model for every building?**
+A model per building overfits short histories (Souraya has five months).
+The combined model is better at Azm in August (14.2% against 16.0%) and at
+Souraya, level at Household 3, and worse at Azm in September (32.1% against
+22.1%, post-hoc). We publish that cost. An earlier pooled test on three
+sites was worse at Azm; the difference now is a scale and an equal weight
+per source, and far more data.
+
+**How did you evaluate the neural network?**
+As chapter 7 says: training against validation loss per epoch on a
+chronological holdout, five network sizes, early stopping with patience,
+scalers fitted on training rows only, plus five seeds. Gap 4 to 5%, best
+epoch 39 to 56, every size within 1%: a good fit. The same check first
+showed validation loss eight times the training loss, which led us to three
+data faults (exploding simulated rows, one impossible German meter hour,
+runs that were not reproducible). We fixed them and retrained before
+reporting anything.
+
+**What is the simulated data, and what is it based on?**
+Sami's moving-block bootstrap of the real six-source community total:
+copy a real 14-day stretch from before the cutoff, scale each day by a
+factor drawn from the real spread of that weekday's daily levels (half
+strength), and use the first week as inputs, the second as targets. It is
+built from real readings only, so it adds no new regimes; in Sami's own test
+it did not help (May 37.44% against 37.10% real only). It is one of 18
+training sources. A second method, rule-based stress scenarios, is used only
+to test a fixed forecast, never to train.
 
 **Why September as the test month?**
 It is the last month, so the test is strictly in the future of everything
@@ -123,7 +168,8 @@ saying which hours are affected.
 **Does it generalise?**
 The method does: at Household 3 the same pipeline, with no retuning, beat
 both baselines and kept 92% coverage. The accuracy does not: one home is
-far less predictable than a campus, and there XGBoost beat Ridge.
+far less predictable than a campus, and there XGBoost beat Ridge. Since
+December 3 one combined model forecasts every building, including uploads.
 
 **What would you do with more time?**
 Get the real ratings and fuel curves, a full year of data, the academic

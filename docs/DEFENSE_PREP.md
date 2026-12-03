@@ -36,10 +36,21 @@ window could fix that; it needs new data to test.
 - *Why 28 days?* Fixed in advance; long enough for 7+ errors per clock hour,
   short enough to follow a change in level.
 
-## 2. Why Ridge and not XGBoost (and no weather)
+## 2. Why Ridge and not XGBoost (and no weather), and what changed on December 3
 
-**The choice.** The served forecast is a Ridge regression on yesterday's and
-last week's load at the same hour, the hour of the week and holidays.
+**The choice (per building, the model the September test measured).** A
+Ridge regression on yesterday's and last week's load at the same hour, the
+hour of the week and holidays.
+
+**Since December 3 (team decision).** One combined model serves every
+building. Ridge, XGBoost and a neural network were each trained once on all
+18 sources (174,498 rows; each source scaled by its own mean load and
+weighted equally); XGBoost was lowest on validation (36.8% against Ridge
+37.5% and the network 38.8%) and is served. It is better at Azm in August
+(14.2% against 16.0% for Azm's own Ridge) and at Souraya, level at
+Household 3, and worse at Azm in September (32.1% against 22.1%, post-hoc),
+where trees cannot follow load above anything seen. Details and the
+chapter 7 network evaluation: `COMBINED_MODEL.md`.
 
 **The evidence.**
 - May to August: Ridge (holiday-aware) 16.3% error, XGBoost 17.2%, best
@@ -72,10 +83,21 @@ heating load, weather and trees might earn their place.
 - *Did you tune Ridge?* The served model's strength was fixed in advance
   (alpha 1). Tuning later found a better setting (19% lower validation
   error, 8% on clean unseen data), but it was found after the test, so the
-  tested model is the one served (`MODEL_TUNING.md`).
-- *Why not one model for all sites?* We tried: it was clearly worse at Azm,
-  because a campus and a home use electricity in different patterns
-  (`NEW_SITES.md`).
+  tested model stayed served until the combined model replaced it on
+  December 3 (`MODEL_TUNING.md`).
+- *Why one model for all sites now, when pooling was worse before?* The
+  first pooled test used three sites in raw units, so the home with the most
+  rows pulled the shared shape toward a home's (`NEW_SITES.md`). The combined
+  model divides each source by its own mean load, gives every source equal
+  weight, and has 18 sources. It is now better at Azm in August, but still
+  worse in September (`COMBINED_MODEL.md`).
+- *Why XGBoost and not Ridge for the combined model?* The rule fixed in
+  advance: lowest mean validation error. The lead is 0.7 points, so Ridge
+  (exact Why panel) is one flag away if the school prefers it.
+- *What is the simulated data built from?* Real 14-day stretches of the
+  six-source community total, each day scaled by a factor drawn from the
+  real spread of that weekday's daily levels (Sami's moving-block
+  bootstrap). Only real readings go in, so it adds no new regimes.
 
 ## 3. Why the test is fair, and what it shows
 

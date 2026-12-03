@@ -136,6 +136,12 @@ Azm generator simulation (upper estimate, 10% reserve, no dip hold):
   same finding as the earlier per-building comparison (`WEEK2_RESULTS.md`).
 - **Smaller sites gain.** Souraya's short history benefits most (46–49%
   against 62% on validation, 34% against 48% on test).
+- **A perfectly repeating site favours "last week".** On the review's
+  example upload (the same week repeated with noise) the combined model's
+  error is 3.3 kW against 1.2 kW for "same hour last week"; the per-building
+  Ridge matched the baseline. A model trained on other buildings
+  under-forecasts that site's daytime level. The margin, rebuilt from the
+  site's own errors, still gives the right generator schedule.
 - **The safety margin carries the safety either way.** Coverage stays near
   87% to 95% for every method because the margin is rebuilt from each
   method's own errors.

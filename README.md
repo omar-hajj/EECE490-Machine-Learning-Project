@@ -260,7 +260,10 @@ and choose **+ Add a site**:
    reserve at 10%, and **Hold short dips** at 3 hours. Click **Add the site**.
 3. Check **960 complete hours over 40 days**, forecast for **June 10, 2026**.
    Expected net demand is 20 kW outside 08:00–18:00 and 40 kW within it;
-   forecast error should be below 1 kW per hour.
+   forecast error about 1.2 kW per hour (4% of the average) with the combined
+   model, against 0 for "same hour last week" on this perfectly repeating
+   file; the page correctly says "worse". (Below 1 kW with the per-building
+   Ridge served until December 3.)
 4. Expected simulated schedule: **Small 00–08, Large 08–18, Small 18–24**.
    The warning must remain visible even when inputs are complete.
 5. Remove the site and add it again. If the API is stopped, expect a visible

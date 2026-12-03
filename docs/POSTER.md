@@ -46,8 +46,14 @@ might be.
 
 - **Target:** net load (campus load minus solar) for each of the next 24
   hours, issued once at midnight.
-- **Model:** Ridge regression on yesterday's and last week's load at the
-  same hour, the hour of the week, and public holidays.
+- **Model (tested in September):** Ridge regression on yesterday's and last
+  week's load at the same hour, the hour of the week, and public holidays,
+  fitted per building.
+- **Model (served since December 3):** one combined XGBoost for every
+  building, trained on 18 sources at once (Lebanese sites, community meters,
+  simulated community data, German homes and industry), each scaled by its
+  own mean load. Better at Azm in August (14.2% against 16.0%), worse in
+  September (32.1% against 22.1%, post-hoc). See `COMBINED_MODEL.md`.
 - **Upper estimate for sizing:** forecast + the upper range of the
   forecast's own errors at that hour over the last 28 days. About 9 hours
   in 10 stay below it.
@@ -78,7 +84,7 @@ might be.
 | What the operator ran (2,519 hours) | n/a | 0.0% | 65.2% |
 | Best baseline, last week | 19.2% | 2.6% | 4.8% |
 | Ridge forecast alone | 16.3% | 2.1% | 4.9% |
-| **Ridge + upper estimate (served)** | 16.3% | **0.5%** | 20.6% |
+| **Ridge + upper estimate (served until Dec 3)** | 16.3% | **0.5%** | 20.6% |
 
 A forecast alone is too risky to size on (2 to 3% of hours undersized). The
 upper estimate cuts that to 0.5% and still oversizes three times less often
