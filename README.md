@@ -48,8 +48,7 @@ advice wastes far less capacity but is not perfectly safe. Most of the
 safety comes from the error margin: a simple baseline given the same
 holidays and margin is nearly as safe ([WEEK2_RESULTS.md](WEEK2_RESULTS.md)).
 
-### 3. The served model since 3 December: one model for every building
-
+### 3. The served model since 3 December:
 Ridge, XGBoost and a small neural network were each trained once on **18
 sources** (174,498 hourly rows): Azm, Household 3, Souraya, five community
 meters, simulated community data, and nine German sites. XGBoost had the
