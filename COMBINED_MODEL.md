@@ -7,12 +7,19 @@ validation error, **XGBoost**, is now served for Azm and for every uploaded
 site. All three trained models are stored in the bundle.
 
 **What this costs, stated plainly:** at Azm, the main case study, the
-combined model is less accurate than the per-building Ridge it replaces
-(September error 31.7% against 22.1% on the same hours and footing, with
-3.4% undersized hours against 2.9%). At Household 3 and Souraya it is about
-level or slightly better. The official September result in
-`FINAL_RESULTS.md` remains the record of the per-building model that was
-served when the test was opened; it does not describe the combined model.
+combined XGBoost is better than the per-building Ridge it replaces on the
+validation month (August error 14.2% against 16.0%) but worse on September
+(32.1% against 22.1% on the same hours and footing, with 3.4% undersized
+hours against 2.9%). At Household 3 it is level; at Souraya it is clearly
+better. The official September result in `FINAL_RESULTS.md` remains the
+record of the per-building model that was served when the test was opened;
+it does not describe the combined model.
+
+**Corrected the same day.** The first version of this file reported results
+from training data with three faults, found by the neural-network evaluation
+below: the synthetic community rows were wildly scaled, one German meter
+hour was impossible, and the synthetic rows changed from run to run. Every
+number here is from the corrected data (see "Data fixes").
 
 Script: `scripts/train_combined_model.py` (about 20 minutes). Code:
 `src/lebanon_energy/data/combined.py` (loading),
@@ -23,7 +30,7 @@ Record: `results/combined_model.json`; tables: `outputs/combined_model/summary.m
 ## What it is trained on
 
 Target everywhere: **net load** (load minus on-site solar) in kW; where no
-solar is metered, net load is load. 174,427 training rows in the served
+solar is metered, net load is load. 174,498 training rows in the served
 bundle, from 18 sources:
 
 | Group | Sources | Rows |
@@ -32,8 +39,8 @@ bundle, from 18 sources:
 | Household 3 | 1 | 6,880 |
 | Souraya building | 1 | 4,073 |
 | Community sources (Household 1, Municipality, Industrial 1, 2, 3) | 5 | 28,200 |
-| Synthetic community total (Sami's moving-block bootstrap, half the real rows, mild strength) | 1 | 2,448 |
-| German OPSD homes and industry (grid import minus export) | 9 | 130,527 |
+| Synthetic community total (Sami's moving-block bootstrap, half the real rows, mild strength) | 1 | 2,520 |
+| German OPSD homes and industry (grid import minus export) | 9 | 130,526 |
 
 - **One scale per source.** A 0.5 kW home and a 120 kW campus cannot share
   raw kW, so each source's target and history inputs are divided by its
@@ -58,6 +65,16 @@ bundle, from 18 sources:
   rows are derived from the community data, and the German sites are a
   different country and climate.
 
+### Data fixes (December 3)
+
+| Fault | Effect | Fix |
+| --- | --- | --- |
+| Sami's daily multipliers were applied to the community **net** load, whose daily mean sits near zero | Factors in the hundreds: synthetic values reached -309 kW where the real total never passes 7 kW (spread 21 on the scaled target instead of about 1) | Multipliers are drawn from and applied to the community **load**; recorded solar is subtracted after (synthetic net = load x factor - PV). Spread now 1.4 |
+| Germany residential3, 8 July 2017 17:00: 804 kW at a home with median 0.23 kW (meter-counter reset) | One impossible hour, and an inflated scale for that site | Hours above 5 times a site's 99.9th percentile of absolute kW are dropped (that one hour) |
+| The synthetic blocks depended on set iteration order, which Python changes in every new process | Different training data in each run: the same network seed gave 21.8 to 37.8 kW MAE at Azm in August | Every series is kept in time order; two separate runs now give identical training data |
+
+Tests: `tests/test_combined_data.py`.
+
 ## How it was evaluated
 
 For each building and month, all three algorithms were trained on every
@@ -81,46 +98,129 @@ slightly from `FINAL_RESULTS.md`.
 
 | Building, month | Last week | Own-building Ridge (before) | Combined Ridge | **Combined XGBoost (served)** | Combined neural network |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Azm, Aug (validation) | 17.3% | **16.0%** | 53.5% | 16.4% | 29.2% |
-| Household 3, Jun (validation) | 53.4% | **47.8%** | 61.3% | 49.9% | 53.1% |
-| Souraya, Oct (validation) | 62.4% | 61.7% | 61.0% | **54.2%** | 61.2% |
-| **Mean, validation** | | | 58.6% | **40.2%** | 47.8% |
-| Azm, Sep (test, post-hoc) | 22.4% | **22.1%** | 57.8% | 31.7% | 29.9% |
-| Household 3, Jul (test, post-hoc) | 64.1% | **52.9%** | 58.9% | 54.7% | 57.5% |
-| Souraya, Nov (test, post-hoc) | **40.8%** | 47.5% | 50.3% | 42.1% | 42.6% |
+| Azm, Aug (validation) | 17.3% | 16.0% | 17.9% | **14.2%** | 18.0% |
+| Household 3, Jun (validation) | 53.4% | **47.8%** | 48.1% | 48.0% | 49.4% |
+| Souraya, Oct (validation) | 62.4% | 61.7% | **46.4%** | 48.2% | 49.2% |
+| **Mean, validation** | | | 37.5% | **36.8%** | 38.8% |
+| Azm, Sep (test, post-hoc) | 22.4% | **22.1%** | 24.9% | 32.1% | 30.2% |
+| Household 3, Jul (test, post-hoc) | 64.1% | 52.9% | **52.0%** | 54.4% | 55.0% |
+| Souraya, Nov (test, post-hoc) | 40.8% | 47.5% | **33.8%** | 34.1% | 35.2% |
 
 Azm generator simulation (upper estimate, 10% reserve, no dip hold):
 
 | Azm | Coverage | Undersized | Oversized |
 | --- | ---: | ---: | ---: |
 | August, own-building Ridge | 87.7% | 0.7% | 15.7% |
-| August, combined XGBoost | 87.9% | 0.8% | 14.0% |
+| August, combined XGBoost | 89.2% | 0.8% | 12.5% |
 | September, own-building Ridge | 87.7% | 2.9% | 43.1% |
-| September, combined XGBoost | 87.7% | 3.4% | 42.8% |
+| September, combined XGBoost | 87.4% | 3.4% | 42.6% |
+| September, combined Ridge | 88.0% | 4.1% | 45.2% |
 
 ## Why it came out this way
 
-- **Combined Ridge fails because one linear model shares one daily shape.**
-  Ridge gives every source the same hour-of-week pattern. A campus peaks at
-  the 07:00 switch-on, homes in the evening, German homes differently again;
-  the shared shape fits none of them, and at Azm the forecast runs 41 kW low
-  on average in August. This is the same finding as the earlier pooling
-  experiment (`NEW_SITES.md`), now with far more non-campus data.
-- **XGBoost survives combining** because trees can split on the lag values
-  and build different shapes for different levels and hours. In August it is
-  within half a point of the per-building Ridge at Azm.
-- **September exposes the cost.** Azm's September load was far above
-  anything in its own history, and the combined model has learned mostly
-  from sources whose load does not jump at the start of a term, so it
-  follows the jump more slowly (bias +31 kW against +17 kW for the
-  per-building Ridge).
-- **Smaller sites gain a little.** Souraya and Household 3 have short or
-  noisy histories; data from similar homes helps steady the forecast, so the
-  combined XGBoost is level with or better than their own Ridge on
-  validation.
+- **The three algorithms are close.** Mean validation error 36.8% to 38.8%;
+  XGBoost was chosen by the rule fixed in advance (lowest mean), but its lead
+  over Ridge (0.7 points) is small enough to be noise. With the corrected
+  data, one shared Ridge works: the per-source scaling and the lag inputs
+  carry most of each building's shape. (The first version said combined
+  Ridge failed at 58%; that failure came from the broken synthetic rows.)
+- **August at Azm is better than before.** Data from many buildings steadies
+  the forecast: the combined XGBoost is 14.2% against 16.0% for Azm's own
+  Ridge, with fewer oversized hours (12.5% against 15.7%) at equal safety.
+- **September exposes the cost of trees.** Azm's September load was far above
+  anything in its own history. A tree cannot predict above the largest value
+  it was trained on, and the combined model learned mostly from sources whose
+  load does not jump at the start of a term, so it follows the jump slowly
+  (bias +29.9 kW against +16.9 kW for the per-building Ridge). The combined
+  Ridge, which extrapolates linearly, is much closer (24.9%). This is the
+  same finding as the earlier per-building comparison (`WEEK2_RESULTS.md`).
+- **Smaller sites gain.** Souraya's short history benefits most (46–49%
+  against 62% on validation, 34% against 48% on test).
 - **The safety margin carries the safety either way.** Coverage stays near
-  88% to 94% for every method because the margin is rebuilt from each
+  87% to 95% for every method because the margin is rebuilt from each
   method's own errors.
+
+## Neural-network evaluation (course chapter 7)
+
+Chapter 6's metrics (MAE, RMSE, bias, train/test gap) are applied to all three
+algorithms above. Chapter 7 (Deep Learning, slides 59, 96, 110, 134–135; notes
+sections 8, 16, 18, 19, 41) adds how a network itself is judged, and that is
+applied to the combined network here: MSE as the regression cost; training
+against validation loss per epoch to tell underfitting from overfitting;
+the same across model sizes; early stopping on validation loss with patience;
+preprocessing fitted on training rows only. Seed spread is added as common
+practice, not from the notes.
+
+Script: `scripts/evaluate_neural_network.py` (about 40 minutes). Code:
+`src/lebanon_energy/evaluation/neural_network.py`. Record:
+`results/neural_network_evaluation.json`; tables and the per-epoch curves:
+`outputs/neural_network_evaluation/`.
+
+**Holdout.** The last 15% of every source's rows, in time (never a random
+split), with the encoder and scaler fitted on the first 85% only. Loss is the
+weighted MSE on the scaled target (each source divided by its mean absolute
+net load), the quantity the network minimises.
+
+**Learning curves, five seeds (60 epochs):**
+
+| Seed | Best epoch | Training loss | Validation loss | Gap | Validation loss rise after best |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 39 | 0.569 | 0.595 | +0.026 | +0.7% |
+| 1 | 54 | 0.565 | 0.595 | +0.030 | +0.1% |
+| 2 | 46 | 0.570 | 0.594 | +0.023 | +0.2% |
+| 3 | 56 | 0.566 | 0.592 | +0.026 | +0.1% |
+| 4 | 55 | 0.565 | 0.597 | +0.032 | +0.3% |
+
+**Model complexity** (chapter 7's "Evaluate the network": each size stopped
+early on the holdout, patience 10):
+
+| Hidden layers | Stopped at epoch | Training loss | Validation loss | Gap |
+| --- | ---: | ---: | ---: | ---: |
+| (8) | 60 | 0.602 | 0.595 | -0.007 |
+| (16, 8) | 47 | 0.578 | 0.593 | +0.015 |
+| **(32, 16), served** | 39 | 0.569 | 0.595 | +0.026 |
+| (64, 32) | 26 | 0.561 | 0.595 | +0.034 |
+| (128, 64) | 14 | 0.568 | 0.598 | +0.030 |
+
+**Seed stability** (five seeds, each trained exactly as served, then scored on
+the months):
+
+| Building, month | MAE kW (range over seeds) | RMSE kW | R² (range) | nMAE |
+| --- | --- | ---: | --- | ---: |
+| Azm, Aug (validation) | 15.43 (15.02 to 15.74) | 23.42 | 0.10 (0.04 to 0.16) | 17.8% |
+| Household 3, Jun (validation) | 0.231 (0.230 to 0.233) | 0.424 | 0.59 (0.59 to 0.59) | 49.0% |
+| Souraya, Oct (validation) | 2.86 (2.83 to 2.88) | 4.42 | 0.58 (0.58 to 0.59) | 49.2% |
+| Azm, Sep (test, post-hoc) | 41.89 (39.66 to 43.25) | 73.19 | 0.48 (0.44 to 0.54) | 29.3% |
+| Household 3, Jul (test, post-hoc) | 0.496 (0.493 to 0.502) | 0.696 | 0.62 (0.61 to 0.63) | 55.3% |
+| Souraya, Nov (test, post-hoc) | 2.10 (2.07 to 2.13) | 3.13 | 0.81 (0.80 to 0.81) | 34.9% |
+
+**What it shows:**
+
+- **Good fit, not overfitting.** Validation loss sits only 4% to 5% above
+  training loss at the best epoch, and barely rises after it (0.1% to 0.7% by
+  epoch 60). Weight decay and the small network keep it in check.
+- **The size hardly matters.** Every size from 8 to 128 units reaches
+  validation loss 0.593 to 0.598. The smallest network has the highest
+  training loss (slight underfitting); from 64 units on the gap widens and
+  early stopping comes sooner (the start of overfitting). The served (32, 16)
+  sits in the flat middle. (16, 8) is lowest by 0.002, a difference too small
+  to act on, so the size fixed in advance is kept.
+- **The served early stopping is about right.** The served network checks a
+  random 10% of training rows and stopped after 35 epochs; the chronological
+  holdout puts the best epoch at 39 to 56, with a nearly flat curve there.
+  The random check is optimistic (R² 0.68, because neighbouring hours are
+  near-copies) but stops in the right range.
+- **Stable across seeds.** The MAE range over five seeds is about 5% of the
+  mean at Azm in August and under 3% elsewhere, except Azm September (9%),
+  where every model is extrapolating.
+- **R² at Azm in August is low (0.10)** even though the error is small:
+  August's net load varies little hour to hour, so there is little variance
+  to explain. MAE and nMAE are the fairer measures there.
+- **What first exposed the data faults.** Before the fixes the same check
+  showed validation loss 40 against training loss 4.8 at every size, with the
+  best epoch at 3 to 7: a gap no model setting could close. Broken down by
+  source, almost all of it came from the synthetic rows and one German meter
+  hour (see "Data fixes").
 
 ## What changed in the service
 

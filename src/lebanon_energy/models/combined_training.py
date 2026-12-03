@@ -64,12 +64,11 @@ def feature_rows(series, holidays):
 
 def synthetic_rows(sources, cutoff, holidays):
     """Scaled training rows from Sami's synthetic community blocks, made from data before `cutoff`."""
-    parts = combined.community_parts(sources)
-    blocks = combined.synthetic_community(parts, cutoff)
+    load, pv = combined.community_totals(sources)
+    blocks = combined.synthetic_community(load, pv, cutoff)
     if not blocks:
         return [], []
-    common = set.intersection(*(set(series) for series in parts.values()))
-    scale = site_scale({s: math.fsum(series[s] for series in parts.values()) for s in common}, cutoff)
+    scale = site_scale({s: load[s] - pv[s] for s in sorted(load.keys() & pv.keys())}, cutoff)
     rows, targets = [], []
     for block in blocks:
         first = min(block)

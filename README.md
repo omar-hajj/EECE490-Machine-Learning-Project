@@ -38,13 +38,16 @@ The service now uses **one combined model for every building**, not a model
 per building. Ridge regression, XGBoost and a neural network were each
 trained on all supplied datasets together (Azm, Household 3, Souraya, the
 five community sources, Sami's synthetic community data and the German OPSD
-homes and industry: 174,427 rows from 18 sources), and **XGBoost**, the
+homes and industry: 174,498 rows from 18 sources), and **XGBoost**, the
 lowest on the validation months, is served. Details and results:
 [COMBINED_MODEL.md](COMBINED_MODEL.md).
 
-At Azm the combined model is less accurate than the per-building Ridge it
-replaced (September, same footing: 31.7% against 22.1% error; 3.4% against
-2.9% undersized hours). The results below and the official September test
+At Azm the combined model is better than the per-building Ridge it replaced
+on the validation month (August: 14.2% against 16.0% error) but worse on
+September (same footing: 32.1% against 22.1% error; 3.4% against 2.9%
+undersized hours). The combined neural network was also evaluated the
+chapter 7 way (learning curves, model size, early stopping, seeds): it fits
+well, with no sign of overfitting. The results below and the official September test
 describe the **per-building Ridge** that was served when they were run.
 
 ## Start here

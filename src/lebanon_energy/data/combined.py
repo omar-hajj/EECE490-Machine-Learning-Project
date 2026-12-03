@@ -16,6 +16,10 @@ Sources:
 - Synthetic community data: Sami's moving-block bootstrap of the six-source
   community total (14-day blocks, weekday level multipliers, half as many
   rows as the real total, mild strength), regenerated from his functions.
+  The multipliers are drawn from and applied to the community LOAD; the
+  recorded solar is then subtracted (synthetic net = load x factor - PV).
+  Applying them to net load, which sits near zero, gave factors in the
+  hundreds (fixed December 3, found by the neural-network evaluation).
 - German OPSD homes and industry (outside_data/data), hourly grid import
   minus export (import alone where nothing is exported), from the dataset
   Houssein used in the outside-data trials.
@@ -40,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[3]
 LEBANON, GERMANY = "lebanon", "germany"
 COMMUNITY_SOURCES = ("Household1", "Municipality", "Industrial 1", "Industrial 2", "Industrial 3")
 SYNTHETIC_RATIO, SYNTHETIC_STRENGTH, SYNTHETIC_SEED = 0.5, 0.5, 4902026
+GERMAN_SPIKE_FACTOR = 5
 
 
 def _module(name, path):
@@ -92,6 +97,11 @@ def souraya(csv_path):
 
 def community(data_dir):
     """{source: net kW} for the community sources, using Sami's loader and cleaning rules."""
+    return {site: channels["net"] for site, channels in community_channels(data_dir).items()}
+
+
+def community_channels(data_dir):
+    """{source: {"net", "load", "pv": {hour: kW}}} for the community sources (complete half-hour pairs only)."""
     cf = _module("run_community_forecasting", ROOT / "community_forecasting/scripts/run_community_forecasting.py")
     records, _, _ = cf.load_all_sources(Path(data_dir))
     slots = defaultdict(lambda: defaultdict(dict))
@@ -102,14 +112,17 @@ def community(data_dir):
         if record["load_w"] is None or record["pv_w"] is None:
             continue
         hour = stamp.replace(minute=0, second=0, microsecond=0)
-        slots[record["site"]][hour][stamp.minute] = float(record["load_w"]) - float(record["pv_w"])
+        slots[record["site"]][hour][stamp.minute] = (float(record["load_w"]), float(record["pv_w"]))
     series = {}
     for site, hours in slots.items():
-        series[site] = {hour: (values[0] + values[30]) / 2000 for hour, values in hours.items() if set(values) == {0, 30}}
+        complete = sorted(hour for hour, values in hours.items() if set(values) == {0, 30})
+        load = {hour: (hours[hour][0][0] + hours[hour][30][0]) / 2000 for hour in complete}
+        pv = {hour: (hours[hour][0][1] + hours[hour][30][1]) / 2000 for hour in complete}
+        series[site] = {"load": load, "pv": pv, "net": {hour: load[hour] - pv[hour] for hour in complete}}
     return series
 
 
-def synthetic_community(sources, cutoff):
+def synthetic_community(load, pv, cutoff):
     """Synthetic 14-day blocks of the six-source community total, made only from data before `cutoff`.
 
     Returns a list of block series; within a block the first week supplies
@@ -119,8 +132,8 @@ def synthetic_community(sources, cutoff):
 
     augmentation = _module("run_synthetic_augmentation",
                            ROOT / "community_forecasting/synthetic_augmentation/scripts/run_synthetic_augmentation.py")
-    common = set.intersection(*(set(series) for series in sources.values()))
-    total = {stamp: math.fsum(series[stamp] for series in sources.values()) for stamp in common if stamp < cutoff}
+    # Sorted so the daily-factor pools, and so the blocks, are the same in every run.
+    total = {stamp: load[stamp] for stamp in sorted(load.keys() & pv.keys()) if stamp < cutoff}
     starts = augmentation.candidate_block_starts(total, cutoff)
     if not starts:
         return []
@@ -135,8 +148,8 @@ def synthetic_community(sources, cutoff):
             day = (start + timedelta(days=offset)).date()
             pool = pools[day.weekday()]
             factors[day] = max(0.05, 1.0 + SYNTHETIC_STRENGTH * (float(pool[int(rng.integers(0, len(pool)))]) - 1.0))
-        blocks.append({start + timedelta(hours=h): total[start + timedelta(hours=h)] * factors[(start + timedelta(hours=h)).date()]
-                       for h in range(augmentation.BLOCK_HOURS)})
+        stamps = [start + timedelta(hours=h) for h in range(augmentation.BLOCK_HOURS)]
+        blocks.append({stamp: total[stamp] * factors[stamp.date()] - pv[stamp] for stamp in stamps})
     return blocks
 
 
@@ -178,25 +191,45 @@ def german(archive=ROOT / "outside_data/data/opsd-household_data-2020-04-15.zip"
             naive = stamp.astimezone(zone).replace(tzinfo=None)
             seen[naive] += 1
             local[naive] = value
-        series[f"Germany {site}"] = {stamp: value for stamp, value in local.items() if seen[stamp] == 1}
+        kept = {stamp: value for stamp, value in sorted(local.items()) if seen[stamp] == 1}
+        series[f"Germany {site}"] = drop_impossible(kept)
     return {site: values for site, values in series.items() if len(values) >= 24 * 60}
+
+
+def drop_impossible(series, factor=GERMAN_SPIKE_FACTOR):
+    """Drop hours above `factor` times the site's 99.9th percentile of |kW|.
+
+    A meter-counter reset makes one hourly difference enormous (Germany
+    residential3, 8 July 2017 17:00: 804 kW at a home whose median is
+    0.23 kW). Such an hour is not a reading, and it also inflated the site's
+    scale. Real peaks sit well below the threshold.
+    """
+    values = sorted(abs(v) for v in series.values())
+    if not values:
+        return series
+    limit = factor * values[min(len(values) - 1, int(0.999 * len(values)))]
+    return {stamp: value for stamp, value in series.items() if abs(value) <= limit or limit == 0}
 
 
 def load_everything(archive, data_dir, souraya_csv, german_archive=None):
     """{source: (series in kW, calendar)} for every real source."""
     sources = {"Azm": (azm(archive), LEBANON), "Household 3": (household_3(archive), LEBANON),
                "Souraya": (souraya(souraya_csv), LEBANON)}
-    for site, values in community(data_dir).items():
-        if site in COMMUNITY_SOURCES:
-            sources[f"Community {site}"] = (values, LEBANON)
-        elif site == "Household3":
-            sources["_community_household3"] = (values, LEBANON)  # only used to rebuild the community total
+    channels = community_channels(data_dir)
+    for site in COMMUNITY_SOURCES:
+        if site in channels:
+            sources[f"Community {site}"] = (channels[site]["net"], LEBANON)
+    # The six-source community totals (Household 3 from the community loader), used only for the synthetic data.
+    six = [channels[site] for site in COMMUNITY_SOURCES + ("Household3",) if site in channels]
+    common = sorted(set.intersection(*(set(c["net"]) for c in six)))
+    for channel in ("load", "pv"):
+        sources[f"_community_{channel}"] = ({s: math.fsum(c[channel][s] for c in six) for s in common}, LEBANON)
     for site, values in german(german_archive or ROOT / "outside_data/data/opsd-household_data-2020-04-15.zip").items():
         sources[site] = (values, GERMANY)
-    return sources
+    # Time order everywhere, so nothing downstream depends on set iteration order.
+    return {name: (dict(sorted(values.items())), calendar) for name, (values, calendar) in sources.items()}
 
 
-def community_parts(sources):
-    """The six community series (Household 3 from the community loader) used for the synthetic total."""
-    names = [f"Community {site}" for site in COMMUNITY_SOURCES] + ["_community_household3"]
-    return {name: sources[name][0] for name in names if name in sources}
+def community_totals(sources):
+    """(load, pv) of the six-source community total, in kW, for the synthetic data."""
+    return sources["_community_load"][0], sources["_community_pv"][0]

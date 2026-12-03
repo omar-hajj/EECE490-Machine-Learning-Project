@@ -1,9 +1,9 @@
 {
   "description": "Train the one combined model (Ridge, XGBoost, neural network) on every dataset, score it, build the bundle.\n\n1. Evaluation (unless --skip-evaluation). For each scored building and\n   month, all three algorithms are trained on the rows of every source that\n   existed before that month began (calendar time, all sources), and the\n   month is forecast at each midnight from earlier readings. The previous\n   approach, a Ridge fitted on that building's own history alone with the\n   same inputs and cutoff, and \"same hour last week\" are scored on the same\n   hours. Both are fixed-origin (one fit per month), so the comparison is\n   like for like; the official September result in FINAL_RESULTS.md used a\n   nightly refit and stays the record of the old served model.\n   - Validation months (choose the served algorithm): Azm August 2026,\n     Household 3 June 2025, Souraya October 2026.\n   - Earlier test months (already opened, so post-hoc): Azm September 2026,\n     Household 3 July 2025, Souraya November 1-26 2026.\n2. Served bundle: all three algorithms trained on every source in full,\n   except Azm from August 1 2026 on, which the Azm page replays. The served\n   algorithm is the one with the lowest mean validation error.\n\nMargins in the evaluation come from each model's errors on the 28 days\nbefore each forecast; for days before the month they are in-sample, which\nmakes the first days of a month slightly optimistic for every method alike.\n",
   "mean_validation_nmae_pct": {
-    "ridge": 58.63077822163037,
-    "xgboost": 40.173492870490854,
-    "neural_network": 47.82408197172307
+    "ridge": 37.45887928874919,
+    "xgboost": 36.82403788944604,
+    "neural_network": 38.84677160209611
   },
   "served_algorithm": "xgboost",
   "evaluation": {
@@ -31,36 +31,36 @@
             "sized_hours": 734
           },
           "Combined Ridge regression": {
-            "mae_kw": 46.53645556854094,
-            "bias_kw_actual_minus_forecast": 41.10068223553876,
-            "nmae_pct": 53.5298244821289,
-            "upper_coverage_pct": 87.60217983651226,
+            "mae_kw": 15.543302205861211,
+            "bias_kw_actual_minus_forecast": 9.810663273227975,
+            "nmae_pct": 17.879106364836638,
+            "upper_coverage_pct": 88.69209809264305,
             "undersized_hours": 6,
             "undersized_pct": 0.8174386920980926,
-            "oversized_hours": 213,
-            "oversized_pct": 29.019073569482288,
+            "oversized_hours": 94,
+            "oversized_pct": 12.806539509536785,
             "sized_hours": 734
           },
           "Combined XGBoost": {
-            "mae_kw": 14.258407483006483,
-            "bias_kw_actual_minus_forecast": -1.2089619359652803,
-            "nmae_pct": 16.40112124215954,
-            "upper_coverage_pct": 87.87465940054496,
+            "mae_kw": 12.334799275529264,
+            "bias_kw_actual_minus_forecast": 0.1964923675417884,
+            "nmae_pct": 14.18843855155413,
+            "upper_coverage_pct": 89.23705722070845,
             "undersized_hours": 6,
             "undersized_pct": 0.8174386920980926,
-            "oversized_hours": 103,
-            "oversized_pct": 14.032697547683924,
+            "oversized_hours": 92,
+            "oversized_pct": 12.534059945504087,
             "sized_hours": 734
           },
           "Combined Neural network": {
-            "mae_kw": 25.367187489821866,
-            "bias_kw_actual_minus_forecast": 2.4671514419922147,
-            "nmae_pct": 29.17929776442566,
-            "upper_coverage_pct": 91.68937329700273,
+            "mae_kw": 15.626885905068255,
+            "bias_kw_actual_minus_forecast": 1.7745920332548888,
+            "nmae_pct": 17.975250789534606,
+            "upper_coverage_pct": 89.1008174386921,
             "undersized_hours": 5,
             "undersized_pct": 0.6811989100817438,
-            "oversized_hours": 224,
-            "oversized_pct": 30.517711171662125,
+            "oversized_hours": 124,
+            "oversized_pct": 16.893732970027248,
             "sized_hours": 734
           }
         }
@@ -83,22 +83,22 @@
             "upper_coverage_pct": 87.77777777777777
           },
           "Combined Ridge regression": {
-            "mae_kw": 0.2897354688902662,
-            "bias_kw_actual_minus_forecast": -0.14600051084857643,
-            "nmae_pct": 61.327595958548756,
-            "upper_coverage_pct": 88.05555555555556
+            "mae_kw": 0.22725586069820608,
+            "bias_kw_actual_minus_forecast": -0.04566221179319156,
+            "nmae_pct": 48.102690559402355,
+            "upper_coverage_pct": 87.5
           },
           "Combined XGBoost": {
-            "mae_kw": 0.2359488022788354,
-            "bias_kw_actual_minus_forecast": -0.0031990612802886577,
-            "nmae_pct": 49.94270417937795,
-            "upper_coverage_pct": 90.41666666666667
+            "mae_kw": 0.22698306048574568,
+            "bias_kw_actual_minus_forecast": -0.01419643787054327,
+            "nmae_pct": 48.04494760762894,
+            "upper_coverage_pct": 87.91666666666667
           },
           "Combined Neural network": {
-            "mae_kw": 0.2509663011615384,
-            "bias_kw_actual_minus_forecast": -0.0076719790848838254,
-            "nmae_pct": 53.12142132890022,
-            "upper_coverage_pct": 89.30555555555556
+            "mae_kw": 0.23324530919275185,
+            "bias_kw_actual_minus_forecast": 0.0003962113368311512,
+            "nmae_pct": 49.37046242970505,
+            "upper_coverage_pct": 87.63888888888889
           }
         }
       },
@@ -120,22 +120,22 @@
             "upper_coverage_pct": 94.46693657219973
           },
           "Combined Ridge regression": {
-            "mae_kw": 3.541391066844898,
-            "bias_kw_actual_minus_forecast": -0.8552958801089752,
-            "nmae_pct": 61.034914224213466,
-            "upper_coverage_pct": 94.60188933873144
+            "mae_kw": 2.6919391523374645,
+            "bias_kw_actual_minus_forecast": -0.1552637311975868,
+            "nmae_pct": 46.394840942008564,
+            "upper_coverage_pct": 95.27665317139001
           },
           "Combined XGBoost": {
-            "mae_kw": 3.1434584299338,
-            "bias_kw_actual_minus_forecast": -0.3139510823524328,
-            "nmae_pct": 54.17665318993508,
-            "upper_coverage_pct": 94.0620782726046
+            "mae_kw": 2.798925841844063,
+            "bias_kw_actual_minus_forecast": -0.32633611250419964,
+            "nmae_pct": 48.238727509155034,
+            "upper_coverage_pct": 94.46693657219973
           },
           "Combined Neural network": {
-            "mae_kw": 3.549317655077456,
-            "bias_kw_actual_minus_forecast": 0.17195155291938805,
-            "nmae_pct": 61.17152682184333,
-            "upper_coverage_pct": 94.33198380566802
+            "mae_kw": 2.8543879320838528,
+            "bias_kw_actual_minus_forecast": -0.24755550633687987,
+            "nmae_pct": 49.19460158704867,
+            "upper_coverage_pct": 94.46693657219973
           }
         }
       }
@@ -164,36 +164,36 @@
             "sized_hours": 617
           },
           "Combined Ridge regression": {
-            "mae_kw": 82.67213735712474,
-            "bias_kw_actual_minus_forecast": 78.52240114120013,
-            "nmae_pct": 57.78809831409458,
-            "upper_coverage_pct": 86.38573743922204,
-            "undersized_hours": 17,
-            "undersized_pct": 2.755267423014587,
-            "oversized_hours": 290,
-            "oversized_pct": 47.00162074554295,
+            "mae_kw": 35.65469552617286,
+            "bias_kw_actual_minus_forecast": 20.470445657787707,
+            "nmae_pct": 24.92275047305303,
+            "upper_coverage_pct": 88.0064829821718,
+            "undersized_hours": 25,
+            "undersized_pct": 4.051863857374392,
+            "oversized_hours": 279,
+            "oversized_pct": 45.21880064829822,
             "sized_hours": 617
           },
           "Combined XGBoost": {
-            "mae_kw": 45.32090348725555,
-            "bias_kw_actual_minus_forecast": 30.991003900128504,
-            "nmae_pct": 31.679461909779786,
-            "upper_coverage_pct": 87.68233387358185,
+            "mae_kw": 45.861772484836216,
+            "bias_kw_actual_minus_forecast": 29.878847858887497,
+            "nmae_pct": 32.05753113366134,
+            "upper_coverage_pct": 87.35818476499189,
             "undersized_hours": 21,
             "undersized_pct": 3.4035656401944894,
-            "oversized_hours": 264,
-            "oversized_pct": 42.78768233387358,
+            "oversized_hours": 263,
+            "oversized_pct": 42.62560777957861,
             "sized_hours": 617
           },
           "Combined Neural network": {
-            "mae_kw": 42.77389367765737,
-            "bias_kw_actual_minus_forecast": 27.782134518571752,
-            "nmae_pct": 29.899093602036523,
-            "upper_coverage_pct": 87.52025931928688,
-            "undersized_hours": 19,
-            "undersized_pct": 3.079416531604538,
-            "oversized_hours": 331,
-            "oversized_pct": 53.646677471636956,
+            "mae_kw": 43.25175430086474,
+            "bias_kw_actual_minus_forecast": 30.57244197530912,
+            "nmae_pct": 30.23311976317293,
+            "upper_coverage_pct": 87.35818476499189,
+            "undersized_hours": 20,
+            "undersized_pct": 3.2414910858995136,
+            "oversized_hours": 298,
+            "oversized_pct": 48.29821717990276,
             "sized_hours": 617
           }
         }
@@ -216,22 +216,22 @@
             "upper_coverage_pct": 88.5752688172043
           },
           "Combined Ridge regression": {
-            "mae_kw": 0.5281381258556823,
-            "bias_kw_actual_minus_forecast": -0.08992152299791739,
-            "nmae_pct": 58.92399338918753,
-            "upper_coverage_pct": 87.90322580645162
+            "mae_kw": 0.4657924831817188,
+            "bias_kw_actual_minus_forecast": -0.0277067718807031,
+            "nmae_pct": 51.968134577038214,
+            "upper_coverage_pct": 88.97849462365592
           },
           "Combined XGBoost": {
-            "mae_kw": 0.4904546547762704,
-            "bias_kw_actual_minus_forecast": 0.047825316252714245,
-            "nmae_pct": 54.71967544268946,
-            "upper_coverage_pct": 88.70967741935483
+            "mae_kw": 0.48717771361689477,
+            "bias_kw_actual_minus_forecast": 0.03942552007129133,
+            "nmae_pct": 54.354069458650784,
+            "upper_coverage_pct": 89.11290322580645
           },
           "Combined Neural network": {
-            "mae_kw": 0.5154352653013992,
-            "bias_kw_actual_minus_forecast": -0.038499027960946404,
-            "nmae_pct": 57.50674431232599,
-            "upper_coverage_pct": 88.44086021505376
+            "mae_kw": 0.49256502196637064,
+            "bias_kw_actual_minus_forecast": 0.024469215417755055,
+            "nmae_pct": 54.95512760240005,
+            "upper_coverage_pct": 88.30645161290323
           }
         }
       },
@@ -253,53 +253,53 @@
             "upper_coverage_pct": 94.0609951845907
           },
           "Combined Ridge regression": {
-            "mae_kw": 3.015338768276397,
-            "bias_kw_actual_minus_forecast": -1.2685762434777663,
-            "nmae_pct": 50.30227322943422,
-            "upper_coverage_pct": 94.0609951845907
+            "mae_kw": 2.028221744342827,
+            "bias_kw_actual_minus_forecast": -0.3931340466267503,
+            "nmae_pct": 33.83505874271327,
+            "upper_coverage_pct": 92.13483146067416
           },
           "Combined XGBoost": {
-            "mae_kw": 2.5225384410236775,
-            "bias_kw_actual_minus_forecast": -0.2916113322977636,
-            "nmae_pct": 42.08131412201342,
-            "upper_coverage_pct": 92.776886035313
+            "mae_kw": 2.044645810600181,
+            "bias_kw_actual_minus_forecast": -0.5100435731026043,
+            "nmae_pct": 34.10904715061876,
+            "upper_coverage_pct": 91.97431781701445
           },
           "Combined Neural network": {
-            "mae_kw": 2.5539170964373348,
-            "bias_kw_actual_minus_forecast": 0.721896981836423,
-            "nmae_pct": 42.60477692983991,
-            "upper_coverage_pct": 93.09791332263242
+            "mae_kw": 2.1117491918870086,
+            "bias_kw_actual_minus_forecast": -0.37794571839087304,
+            "nmae_pct": 35.228474478526714,
+            "upper_coverage_pct": 91.17174959871589
           }
         }
       }
     }
   },
   "served_bundle": {
-    "built_utc": "2026-12-03T17:16:20.578008+00:00",
+    "built_utc": "2026-12-03T18:00:05.925768+00:00",
     "served_algorithm": "xgboost",
     "azm_training_end_exclusive": "2026-08-01T00:00:00",
-    "training_rows": 174427,
+    "training_rows": 174498,
     "training_sources": {
       "Azm": 2299,
       "Household 3": 6880,
       "Souraya": 4073,
       "Community Household1": 6864,
+      "Community Municipality": 6864,
       "Community Industrial 1": 4824,
       "Community Industrial 2": 4824,
       "Community Industrial 3": 4824,
-      "Community Municipality": 6864,
       "Germany residential1": 14731,
       "Germany residential2": 13432,
-      "Germany residential3": 11202,
+      "Germany residential3": 11201,
       "Germany residential4": 13654,
       "Germany residential5": 24861,
       "Germany residential6": 16491,
       "Germany industrial1": 13909,
       "Germany industrial2": 11081,
       "Germany industrial3": 11166,
-      "Synthetic community": 2448
+      "Synthetic community": 2520
     },
-    "model_sha256": "4b6527d6f1133257423b0376d62c38c995252f9c50ec2aa70a083aaa37faf501",
+    "model_sha256": "1650762dfd85a6e2bf00f17a4bf172af3617b056914d06e6b2dbd2aa8dab9da2",
     "source_sha256": "f7de0f76ca533604134a4968be672c53c49116a37c860babd9bdb15c23b367aa",
     "versions": {
       "scikit-learn": "1.9.1",
