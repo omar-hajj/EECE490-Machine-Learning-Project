@@ -14,10 +14,6 @@ This project gives that operator, for tomorrow:
 
 The operator keeps the decision. The software switches no equipment.
 
-**Main case:** Azm campus, Tripoli, four diesel generators (146 to 413 kW).
-**Other buildings:** a home in South Lebanon (Household 3) and a building in
-Mount Lebanon (Souraya). Any building can be added by uploading a meter CSV.
-
 ---
 
 ## Results
