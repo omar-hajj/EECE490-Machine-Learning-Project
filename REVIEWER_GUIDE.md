@@ -116,10 +116,12 @@ Docker):
 .\.venv\Scripts\python.exe -m streamlit run src/lebanon_energy/app/main.py --server.address 127.0.0.1
 ```
 
-Open http://localhost:8501. Without the data the Azm view says "Meter
-history not found"; that is expected. Then:
+Open http://localhost:8501. The page opens on **Overview**. Without the
+data, **Try the demo** (Azm) says "Meter history not found"; that is
+expected. Then:
 
-1. In the sidebar choose **+ Add a site**; name it `Example workshop`.
+1. In the sidebar choose **+ New forecast** (or **Upload my data** on the
+   Overview); enter the site name `Example workshop`.
 2. Upload `docs/example_site_history.csv` (synthetic: 42 days, half-hourly,
    in watts, with solar) and choose power unit **W**.
 3. Public holidays: **None (site outside Lebanon)**. The synthetic file
@@ -129,10 +131,10 @@ history not found"; that is expected. Then:
 
 | | Expected (rechecked on 3 December 2026, combined model) |
 | --- | --- |
-| Read line | Starts "1,008 hours over 42 days, 02 Mar 2026 to 12 Apr 2026. Net load = load minus PV." |
+| Under the upload | "1,008 complete hours · 02 Mar 2026 to 12 Apr 2026" |
 | Plan for | Monday 13 April 2026 |
 | Banner | Green, every hour uses the main model |
-| Highest load to plan for | **42 kW** (42.1) at 08:00; forecast peak 28 kW at 08:00 |
+| Upper estimate (first tile) | **42 kW** (42.1) at 08:00; forecast peak 28 kW at 08:00 |
 | With the two generators | **Small 00:00 to 08:00, Large 08:00 to 18:00, Small 18:00 to 24:00** |
 | History check | Forecast error **3.3 kW** (14% of average load), baseline 1.2 kW, **"worse"** than the baseline, hours below the upper estimate **91%** |
 | Sidebar | The new site appears under Sites |
@@ -169,14 +171,15 @@ settings, requires the same result structure and every number within 1e-6,
 and writes nothing to the official record. It does not tune anything or
 claim a new independent test.
 
-**A representative Azm day.** In the page: site **Azm**, view **Tomorrow**,
+**A representative Azm day.** In the page: **Overview**, then **Try the
+demo** (Azm); view **Forecast**, Forecast mode **Replay an earlier date**,
 **Plan for** 2026-08-11, switch on **Show what actually happened**.
 
 | | Expected |
 | --- | --- |
 | Banner | Green, "Inputs complete" |
 | Plan | G3 00:00 to 07:00, **G2 07:00 to 09:00**, G3 09:00 to 24:00 |
-| Highest load to plan for | **161 kW at 07:00** (forecast peak 104 kW before the margin) |
+| Upper estimate (first tile) | **161 kW at 07:00** (forecast peak 104 kW before the margin) |
 | What actually happened | Peak **148 kW at 08:00**; no hour above the planned unit |
 | Forecast error over the day | **10.7 kW** per hour, against **17.2 kW** for "same hour last week" |
 | Against the operator | G2 for 2 hours then G3, instead of G1 for 8 hours |
@@ -204,13 +207,14 @@ Every score is also appended to `results/run_log.csv`.
 **Meter feed down (needs the data).** Azm, 2026-08-11, set **Missing at
 midnight** to **Last 24 hours of meter data**. Expected: amber banner
 "Fallback in use", all 24 hours from last week's reading; plan G3, **G2
-07:00 to 13:00**, G3; highest load to plan for **178 kW at 08:00**. Longer on
+07:00 to 13:00**, G3; upper estimate **178 kW at 08:00** (rechecked 3 December). Longer on
 G2 (more cautious), still no undersized hour: the operator is told and still
 gets a plan.
 
 **First day of term (needs the data).** **Plan for** 2026-09-01 (the
-default). Expected plan: G3, G2 07:00 to 15:00, G3, G2 18:00 to 20:00, G3;
-highest load to plan for **197 kW at 07:00**. What actually happened (test
+default, Forecast mode **Next day**). Expected plan (combined model,
+rechecked 3 December): G3, G2 07:00 to 10:00, G3, G2 18:00 to 20:00, G3;
+upper estimate **208 kW at 07:00**, forecast peak 129 kW. What actually happened (test
 month, not shown in the page): 162 kW at 06:00, then **282, 267 and 241 kW
 at 07:00 to 09:00**: four undersized hours. This is the known failure, the
 first week after the load jumps, analysed in

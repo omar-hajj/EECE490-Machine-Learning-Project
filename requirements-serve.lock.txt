@@ -1,7 +1,8 @@
 # Packages needed to serve the FastAPI demo (Docker image). Same pins as
-# requirements-api.lock.txt / requirements-modeling.lock.txt, minus XGBoost,
-# which only training needs. The joblib model must be built with these
-# scikit-learn/numpy versions so it unpickles inside the container.
+# requirements-api.lock.txt / requirements-modeling.lock.txt. XGBoost is
+# included because the served combined model is XGBoost (since 3 December);
+# xgboost-cpu is the same library without the GPU (NCCL) download. The joblib
+# model must be built with these versions so it unpickles inside the container.
 annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.16.0
@@ -27,3 +28,4 @@ typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
 uvicorn==0.54.0
+xgboost-cpu==3.4.1
