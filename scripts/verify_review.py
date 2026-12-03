@@ -1,6 +1,6 @@
 """Verify a fresh synthetic task, API outage recovery, UI workflow and recorded results.
 
-No private data needed by default. --reproduce adds the existing September
+Needs the model file outputs/serving/azm_bundle.joblib, not the data ZIP. --reproduce adds the existing September
 record replay; it never opens a new final test or selects model settings.
 """
 import argparse

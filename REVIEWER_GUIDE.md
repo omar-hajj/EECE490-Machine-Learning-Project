@@ -80,7 +80,13 @@ python -m venv .venv
 Or, for the page and the API together: `docker compose up --build`, then
 open http://localhost:8501 (page) and http://localhost:8000/docs (API).
 
-## 4. A fresh task without the private data
+## 4. A fresh task without the data ZIP
+
+**Needs the model file.** Since 3 December the upload view and the API use
+the combined model, saved at `outputs/serving/azm_bundle.joblib` (0.5 MB).
+That file is built from the private data and is not in Git. Without it the
+API answers "Model missing" and this section cannot run. Get the file from
+the team (or build it with section 5). The data ZIP itself is not needed.
 
 **Scripted check:**
 
