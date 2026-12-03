@@ -1,17 +1,19 @@
 # Community forecasting experiment — contribution record
 
-This file records contributions to the **separate community-level forecasting side experiment**. It does not replace or revise the main project contribution history.
+This file records contributions to the **separate community-level forecasting side experiments**. It does not replace or revise the main project contribution history.
 
 ## Sami Marouni
 
-- Supplied the six residential, industrial, and municipality dataset archives used in this experiment.
-- Confirmed that the six consumer datasets should be treated as one community for the purpose of this study.
-- Set the scope as an independent side experiment and explicitly asked that the existing building-level model, official results, application, and generator recommendations remain unchanged.
-- Reviewed the experiment direction and requested that both positive and negative findings be documented for the project repository.
-- Is responsible for reviewing and understanding the experiment before presenting it and for the repository upload/integration.
+- Supplied the six residential, industrial, and municipality dataset archives used in the community-level study.
+- Confirmed that the six consumer datasets should be treated as one community for the purpose of that study.
+- Set the scope as independent side experiments and explicitly asked that the existing building-level model, official results, application, and generator recommendations remain unchanged.
+- For the synthetic-data follow-up, requested a separate assessment of whether data-derived synthetic examples could improve the community forecast, reviewed the results and limitations, and requested that the negative result be recorded rather than presented as an improvement.
+- Is responsible for reviewing and understanding the experiments before presenting them and for repository upload/integration.
 
 ## AI assistance disclosure
 
-ChatGPT assisted with inspecting and auditing the supplied files, designing and implementing the analysis and forecasting scripts, preparing automated tests, generating plots, and drafting the experiment report and README. The user supplied the datasets, defined the study scope and grouping assumption, directed the work, and remains responsible for reviewing and understanding the submitted materials. The code and findings should be treated as AI-assisted project work, not as code independently authored by the student.
+ChatGPT assisted with inspecting and auditing the supplied files, designing and implementing the community analysis and forecasting scripts, preparing automated tests, generating plots, and drafting the reports and READMEs. For the synthetic-data follow-up, ChatGPT also implemented the moving-block bootstrap augmentation, rolling evaluation, diagnostic outputs, tests, and report. The user supplied the datasets, defined the study scope and grouping assumption, requested the follow-up, reviewed the findings, and remains responsible for understanding the submitted methods, results, and limitations.
 
-No contribution is attributed here to other team members because their participation in this side experiment was not established in this conversation.
+The code and findings should be treated as AI-assisted project work, not as code independently authored by the student. Neither side experiment changes the original building-level model or the operational application.
+
+No contribution is attributed here to other team members because their participation in these side experiments was not established in this conversation.

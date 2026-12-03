@@ -1,0 +1,6 @@
+candidate,forecast_days,mean_synthetic_rows_per_day,max_synthetic_rows_per_day,min_sampled_daily_multiplier,max_sampled_daily_multiplier
+no_augmentation,25,0,0,,
+half_data_mild,25,1144,1296,0.828487380208318,1.1783671514585103
+equal_data_mild,25,2288,2591,0.828487380208318,1.1783671514585103
+half_data_full,25,1144,1296,0.656974760416636,1.3567343029170205
+equal_data_full,25,2288,2591,0.656974760416636,1.3567343029170205

@@ -1,0 +1,31 @@
+Synthetic data augmentation experiment verification
+
+Input set: six original community data archives supplied for this experiment.
+Workbooks loaded: 51
+Source rows loaded: 74,292
+Common aligned hourly observations: 3,590 (January-May 2025)
+April evaluation: 25 days, 600 hours
+May historical holdout: 31 days, 744 hours
+
+Unit tests:
+- test_daily_factors_do_not_use_future_values: PASS
+- test_candidate_blocks_end_before_cutoff: PASS
+- test_synthetic_rows_are_reproducible_and_correct_shape: PASS
+
+Validation selection:
+- Selected candidate: half_data_mild
+- Synthetic-to-real training-row ratio: 0.5
+- Perturbation strength: 0.5
+- April WAPE real-only: 33.5751%
+- April WAPE selected synthetic: 33.5098%
+
+May historical holdout:
+- Real-only WAPE: 37.1046%
+- Selected synthetic WAPE: 37.4369%
+- Weekly baseline WAPE: 44.6063%
+- Upper-estimate coverage, real-only: 52.4194%
+- Upper-estimate coverage, selected synthetic: 51.6129%
+
+Interpretation: the small April validation improvement did not transfer to May. No evidence supports adopting this augmentation approach for operational forecasting.
+
+Privacy: no raw hourly readings or timestamp-level forecasts are included in exported outputs.

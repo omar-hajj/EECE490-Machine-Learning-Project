@@ -1,0 +1,231 @@
+{
+  "april_validation": {
+    "all_candidates": [
+      {
+        "baseline_wape_pct": 37.29240051964075,
+        "bias_w": 172.05234745472126,
+        "days": 25,
+        "hours": 600,
+        "mae_w": 369.9580943466829,
+        "name": "no_augmentation",
+        "ratio": 0.0,
+        "rmse_w": 458.7617786944082,
+        "strength": 0.0,
+        "underforecast_pct": 28.333333333333332,
+        "wape_pct": 33.57505964560747
+      },
+      {
+        "baseline_wape_pct": 37.29240051964075,
+        "bias_w": 171.9229256037055,
+        "days": 25,
+        "hours": 600,
+        "mae_w": 369.23909880715297,
+        "name": "half_data_mild",
+        "ratio": 0.5,
+        "rmse_w": 464.9950184092839,
+        "strength": 0.5,
+        "underforecast_pct": 28.833333333333332,
+        "wape_pct": 33.509808152280165
+      },
+      {
+        "baseline_wape_pct": 37.29240051964075,
+        "bias_w": 175.42123074358267,
+        "days": 25,
+        "hours": 600,
+        "mae_w": 373.02203006007846,
+        "name": "equal_data_mild",
+        "ratio": 1.0,
+        "rmse_w": 471.3943334534016,
+        "strength": 0.5,
+        "underforecast_pct": 28.000000000000004,
+        "wape_pct": 33.85312309630511
+      },
+      {
+        "baseline_wape_pct": 37.29240051964075,
+        "bias_w": 174.11776755798985,
+        "days": 25,
+        "hours": 600,
+        "mae_w": 371.1305924279821,
+        "name": "half_data_full",
+        "ratio": 0.5,
+        "rmse_w": 467.3643149648253,
+        "strength": 1.0,
+        "underforecast_pct": 28.666666666666668,
+        "wape_pct": 33.68146816488449
+      },
+      {
+        "baseline_wape_pct": 37.29240051964075,
+        "bias_w": 181.550486969819,
+        "days": 25,
+        "hours": 600,
+        "mae_w": 378.0467163073074,
+        "name": "equal_data_full",
+        "ratio": 1.0,
+        "rmse_w": 477.04029063810486,
+        "strength": 1.0,
+        "underforecast_pct": 27.833333333333332,
+        "wape_pct": 34.309131879540665
+      }
+    ],
+    "real_only": {
+      "baseline_wape_pct": 37.29240051964075,
+      "bias_w": 172.05234745472126,
+      "days": 25,
+      "hours": 600,
+      "mae_w": 369.9580943466829,
+      "rmse_w": 458.7617786944082,
+      "underforecast_pct": 28.333333333333332,
+      "wape_pct": 33.57505964560747
+    },
+    "selected_synthetic": {
+      "baseline_wape_pct": 37.29240051964075,
+      "bias_w": 171.9229256037055,
+      "days": 25,
+      "hours": 600,
+      "mae_w": 369.23909880715297,
+      "rmse_w": 464.9950184092839,
+      "underforecast_pct": 28.833333333333332,
+      "wape_pct": 33.509808152280165
+    },
+    "upper_estimate_real_only": {
+      "april_calibrated_margin_w": 322.1212954530092,
+      "april_coverage_pct": 90.0,
+      "may_coverage_pct": 52.41935483870967
+    },
+    "upper_estimate_selected_synthetic": {
+      "april_calibrated_margin_w": 315.37635598223,
+      "april_coverage_pct": 90.0,
+      "may_coverage_pct": 51.61290322580645
+    },
+    "weekly_baseline_wape_pct": 37.29240051964075
+  },
+  "community_definition": "The same user-defined six-source aggregate as the separate community experiment; a shared physical feeder is not independently verified.",
+  "experiment": "Synthetic-data augmentation for community-level load forecasting",
+  "input_archive_sha256": {
+    "Household1": {
+      "filename": "Household1 Data (1).zip",
+      "sha256": "847e341b2f8410901eb28650a99523afbeabd107bcc6e501776920d80aa5e8dc"
+    },
+    "Household3": {
+      "filename": "Household3 Data (1).zip",
+      "sha256": "e7f7286e09f518c7eee44aba6a3ffc0af872afb35f038a6e98f8c3a6a2504b37"
+    },
+    "Industrial 1": {
+      "filename": "Industrial 1 Data (1).zip",
+      "sha256": "959c17994d44683404d244484224ea19e018fd262c5f205f53f5790cdd6ce503"
+    },
+    "Industrial 2": {
+      "filename": "Industrial 2 Data (1).zip",
+      "sha256": "05ab81bde59be01abd3960096793107ee3f783aa75313b70f2af70377bc2bb4d"
+    },
+    "Industrial 3": {
+      "filename": "Industrial 3 Data (1).zip",
+      "sha256": "bf75fc971e3ade79503b807f4828ebf64e32152f62512b274f872dfe29bf16a1"
+    },
+    "Municipality": {
+      "filename": "Municipality Data (1).zip",
+      "sha256": "6f9d647e2d64fc6c55262473278163b92a38053906fa2908002e452b1a8508a2"
+    }
+  },
+  "input_privacy": "Only aggregate metrics and synthetic-generation diagnostics are exported; raw workbook readings and hourly predictions are not included.",
+  "interpretation": "Point-forecast results on the real May holdout are the key comparison. Synthetic data are not credited with improvement unless the selected augmentation improves May WAPE versus real-only training. Safety coverage is reported separately and must not be inferred from point accuracy.",
+  "may_historical_holdout": {
+    "real_only": {
+      "baseline_wape_pct": 44.60629315718106,
+      "bias_w": -264.30201358178084,
+      "days": 31,
+      "hours": 744,
+      "mae_w": 614.5038303957205,
+      "rmse_w": 773.6703630458514,
+      "underforecast_pct": 59.67741935483871,
+      "wape_pct": 37.1046076520762
+    },
+    "selected_synthetic": {
+      "baseline_wape_pct": 44.60629315718106,
+      "bias_w": -258.7067724896613,
+      "days": 31,
+      "hours": 744,
+      "mae_w": 620.007336574029,
+      "rmse_w": 778.2509554594664,
+      "underforecast_pct": 59.2741935483871,
+      "wape_pct": 37.43691711437102
+    },
+    "upper_estimate_real_only": {
+      "april_calibrated_margin_w": 322.1212954530092,
+      "april_coverage_pct": 90.0,
+      "may_coverage_pct": 52.41935483870967
+    },
+    "upper_estimate_selected_synthetic": {
+      "april_calibrated_margin_w": 315.37635598223,
+      "april_coverage_pct": 90.0,
+      "may_coverage_pct": 51.61290322580645
+    },
+    "weekly_baseline_wape_pct": 44.60629315718106
+  },
+  "model": {
+    "alpha": 300.0,
+    "baseline": "Same hour previous week",
+    "estimator": "StandardScaler + Ridge regression",
+    "features": "168 hour-of-week indicators plus 24-hour and 168-hour load lags",
+    "forecast_protocol": "Rolling next-day forecasts; refit each day using only observations available before that day."
+  },
+  "preprocessing": "Reused the existing community experiment loader, DST exclusion, Household 3 freeze mask, complete-hour rule, and six-source common timestamp intersection.",
+  "raw_rows_loaded": 74292,
+  "raw_workbooks_loaded": 51,
+  "scope": "Separate research side experiment; no changes to the original building-level model or community forecasting experiment.",
+  "selected_candidate": {
+    "name": "half_data_mild",
+    "ratio": 0.5,
+    "strength": 0.5
+  },
+  "sources": [
+    "Household1",
+    "Household3",
+    "Industrial 1",
+    "Industrial 2",
+    "Industrial 3",
+    "Municipality"
+  ],
+  "split": {
+    "caveat": "May is an internal historical holdout already examined in the prior community experiment, so it is not a fresh blind test or independent cohort.",
+    "historical_holdout": "May 2025 rolling one-day-ahead forecasts",
+    "historical_training": "Data before each rolling forecast issue time; initially Jan-Mar 2025",
+    "validation": "April 2025 rolling one-day-ahead forecasts; used to choose among five predeclared augmentation settings"
+  },
+  "status": "completed",
+  "synthetic_method": {
+    "candidates": [
+      {
+        "name": "no_augmentation",
+        "ratio": 0.0,
+        "strength": 0.0
+      },
+      {
+        "name": "half_data_mild",
+        "ratio": 0.5,
+        "strength": 0.5
+      },
+      {
+        "name": "equal_data_mild",
+        "ratio": 1.0,
+        "strength": 0.5
+      },
+      {
+        "name": "half_data_full",
+        "ratio": 0.5,
+        "strength": 1.0
+      },
+      {
+        "name": "equal_data_full",
+        "ratio": 1.0,
+        "strength": 1.0
+      }
+    ],
+    "description": "Sample an observed contiguous 14-day block available before the forecast issue time. Apply one multiplier per day, sampled from the pre-issue weekday-specific empirical distribution of complete-day mean load relative to its weekday median. Use the first 7 days as lag context and the next 7 days as synthetic supervised examples.",
+    "limitations": "Synthetic rows are transformed resamples of the same limited history, not new independent measurements. The method cannot create genuinely unseen operating regimes, validate meter provenance, or establish a real-world demand distribution.",
+    "perturbation_strength": "0.5 shrinks sampled deviation from 1 by half; 1.0 uses the full empirical deviation. Per-day factors are clipped to the central 90% of observed same-weekday factors and normalized by their median.",
+    "selection": "Lowest April WAPE; ties prefer less synthetic data, then lower perturbation strength.",
+    "type": "14-day moving-block bootstrap with weekday-conditioned daily level perturbation"
+  },
+  "target": "hourly mean gross load power, W; not energy and not net load"
+}
