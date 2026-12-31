@@ -31,9 +31,10 @@ from pathlib import Path
 from ..data import combined
 from ..data.calendar_days import load_public_holidays
 from ..data.preparation import file_sha256
+from ..data.simulation import SEED as SIMULATION_SEED, simulated_training
 from ..features.holidays import holiday_aware_features
 from ..generators.policy import Generator, recommend
-from .global_model import ALGORITHMS, LABELS, GlobalModel, scale_row, site_scale
+from .global_model import ALGORITHMS, LABELS, SIMULATED, GlobalModel, scale_row, site_scale
 from .ridge import make_pipeline
 from .walk_forward import recent_error_margin
 
@@ -91,11 +92,22 @@ class Data:
         self.rows = {name: feature_rows(series, self.holidays[name])
                      for name, (series, _) in self.sources.items() if not name.startswith("_")}
 
+        self._simulated = {}
+
     def series(self, name):
         return self.sources[name][0]
 
-    def training(self, cutoff, azm_end=None):
-        """{source: (scaled rows, scaled targets)} for every source before `cutoff` (None: everything)."""
+    def simulated(self, seed=SIMULATION_SEED):
+        """Simulated buildings: made without any real reading, so the same rows serve every cutoff."""
+        if seed not in self._simulated:
+            self._simulated[seed] = simulated_training(seed=seed)
+        return self._simulated[seed]
+
+    def training(self, cutoff, azm_end=None, simulation_seed=SIMULATION_SEED):
+        """{source: (scaled rows, scaled targets)} for every source before `cutoff` (None: everything).
+
+        simulation_seed None leaves the simulated buildings out.
+        """
         training = {}
         for name, rows in self.rows.items():
             end = cutoff or datetime.max
@@ -110,6 +122,8 @@ class Data:
         rows, targets = synthetic_rows(self.sources, synthetic_cutoff, self.lebanese_holidays)
         if len(targets) >= 7 * 24:
             training[SYNTHETIC] = (rows, targets)
+        if simulation_seed is not None:
+            training[SIMULATED] = self.simulated(simulation_seed)
         return training
 
 

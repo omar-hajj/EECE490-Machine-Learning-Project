@@ -14,7 +14,8 @@ for a new building it is simply the mean of its uploaded history.
 Inputs are the project's holiday-aware features (features/holidays.py):
 hour of the week, the same hour yesterday and last week, and a
 yesterday-was-a-holiday flag. Each source contributes the same total
-weight, so the largest dataset (German homes) cannot dominate the fit.
+weight, so the largest dataset (German homes) cannot dominate the fit. The
+simulated buildings (data/simulation.py) together carry a fixed share.
 """
 
 import math
@@ -24,6 +25,8 @@ LABELS = {"ridge": "Ridge regression", "xgboost": "XGBoost", "neural_network": "
 SCALED_INPUTS = ("lag_24h", "lag_168h")
 RIDGE_ALPHA = 1.0
 XGBOOST = {"max_depth": 3, "n_estimators": 200, "learning_rate": 0.05}
+SIMULATED = "Simulated buildings"
+SIMULATED_SHARE = 0.4  # of the total weight; chosen on validation months (SIMULATED_DATA.md)
 NETWORK = {"hidden_layer_sizes": (32, 16), "alpha": 0.001}
 
 
@@ -65,9 +68,19 @@ def make_estimator(algorithm, seed=0):
 
 
 def source_weights(counts):
-    """Row weight per source so that every source carries the same total weight (mean weight 1)."""
+    """Row weight per source so that every source carries the same total weight (mean weight 1).
+
+    The simulated buildings, when present with other sources, carry
+    SIMULATED_SHARE of the total and the others share the rest equally.
+    """
+    counts = {source: count for source, count in counts.items() if count}
     total = sum(counts.values())
-    return {source: total / (len(counts) * count) for source, count in counts.items() if count}
+    others = [source for source in counts if source != SIMULATED]
+    if SIMULATED not in counts or not others:
+        return {source: total / (len(counts) * count) for source, count in counts.items()}
+    shares = {source: (1 - SIMULATED_SHARE) / len(others) for source in others}
+    shares[SIMULATED] = SIMULATED_SHARE
+    return {source: total * shares[source] / count for source, count in counts.items()}
 
 
 class GlobalModel:
