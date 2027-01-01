@@ -1,5 +1,9 @@
 # Simulated buildings, new inputs, and results month by month (January 1, 2027)
 
+This file is about simulated data **added to real data** for the served model.
+The later models trained and tested on simulated buildings only are in the
+[README](README.md), "Simulated buildings".
+
 **Goal:** better forecasts from all three models (Ridge, XGBoost, neural
 network) in every month of the year, judged by precision, recall and F1 as
 well as error, without fitting the models to one simulated pattern.

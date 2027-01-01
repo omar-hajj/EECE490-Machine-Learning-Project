@@ -21,6 +21,63 @@ The operator keeps the decision. The software switches no equipment.
 Error below is **nMAE**: mean absolute error divided by mean actual load.
 Lower is better. It is not an accuracy score.
 
+### Simulated buildings: the newest models (January 2027)
+
+Ridge, XGBoost and a neural network trained **only on simulated data** (160
+buildings of eight kinds, 14 months each) and tested once on **80 other
+simulated buildings**, over all 12 calendar months:
+
+| Model | Error | Accuracy | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Same hour last week | 13.0% | 84.0% | 78.9% | 79.3% | 78.9% |
+| Ridge | 8.9% | 87.6% | 83.3% | 83.2% | 82.8% |
+| XGBoost | 8.3% | **88.4%** | **84.2%** | **83.9%** | **83.7%** |
+| Neural network | **8.2%** | 88.3% | 84.1% | **83.9%** | **83.7%** |
+
+Accuracy, precision, recall and F1 ask whether the forecast puts each hour in
+the right load band (low, medium, high). F1 is at least 82% in every calendar
+month for all three models. By kind of building it goes from about 75%
+(always-on sites) to 91% (apartments).
+
+**These are not real-building results.** How regular the simulated buildings
+are largely decides the score. The same models on noisier simulated buildings:
+
+| Simulated noise | Last week: error / F1 | XGBoost: error / F1 | Network: error / F1 |
+| --- | ---: | ---: | ---: |
+| 0.25 (used above) | 13.0% / 78.9% | 8.3% / 83.7% | 8.2% / 83.7% |
+| 0.5 | 19.0% / 73.3% | 13.0% / 78.3% | 12.9% / 78.4% |
+| 1.0 | 31.3% / 65.5% | 22.5% / 70.6% | 22.5% / 70.8% |
+
+The noise level was lowered to 0.25 after the models scored about 67% F1 at
+1.0. At 0.25 the simulated buildings are slightly more regular than the Azm
+campus in May and August, and far more regular than the real homes here. The
+models also get two inputs the page does not have: the building's timetable
+and a day-ahead weather forecast, and are **not** the served model.
+
+**The same models on real buildings** (no retraining, same hours as the served
+model; XGBoost shown). They do not reach 80% there, but they match the served
+model at the three main buildings without having seen one real reading:
+
+| Real readings | Last week: error / F1 | Served model | Simulated-only |
+| --- | ---: | ---: | ---: |
+| Azm, Household 3, Souraya: 14 months | 49.8% / 65.5% | 36.1% / 71.7% | 37.0% / **73.0%** |
+| The same buildings: 3 test months (post-hoc) | 42.5% / 62.0% | 33.6% / 65.4% | 33.4% / **68.1%** |
+| Five community meters: 30 months | 68.4% / 65.5% | **46.3% / 67.4%** | 51.3% / 65.1% |
+
+Azm used its stored weather forecast; the other buildings had none, so they got
+a seasonal average. The timetable was only working days and days off. Two of
+the 16 validation months are left out because their hours differ. The reverse
+of what one might fear also holds: training on noisier simulated buildings
+(1.0) was worse on real readings for error in every group and model.
+Record: `results/simulated_on_real.json`; script:
+`scripts/test_simulated_models_on_real.py` (needs the data).
+
+Reproduce (about 2 minutes, no data needed):
+`.\.venv\Scripts\python.exe scripts/train_simulated_models.py`. Record:
+`results/simulated_benchmark.json`.
+
+**Sections 1 to 4 below are results on real buildings.**
+
 ### 1. The test month: Azm, September 2026 (opened once)
 
 This tested the **per-building Ridge** model, served until 3 December.
@@ -150,7 +207,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-Expected: 188 tests, all pass (checked 1 January 2027, Python 3.13).
+Expected: 194 tests, all pass (checked 1 January 2027, Python 3.13).
 
 ### Scripted check
 
@@ -314,6 +371,7 @@ Run each as `.\.venv\Scripts\python.exe scripts/<name>.py` after
 | Network vs. Ridge vs. XGBoost, per building | MODEL_TUNING.md §5 | `neural_network_experiment.py` (about 1 hour) |
 | Combined model (served) | COMBINED_MODEL.md | `evaluate_simulated_data.py` (about 20 min), then `train_combined_model.py` (about 10 min) |
 | Every month, simulated buildings | SIMULATED_DATA.md | `evaluate_simulated_data.py`, `check_simulation_overfitting.py` |
+| Simulated-only models | README, "Simulated buildings" | `train_simulated_models.py` (about 2 min, no data needed) |
 | Chapter 7 network evaluation | COMBINED_MODEL.md | `evaluate_neural_network.py` (about 35 min) |
 | Souraya | NEW_SITES.md | `prepare_victron_site.py --archive <zip>`, then `evaluate_new_site.py` |
 | Pooling three sites | NEW_SITES.md | `pooled_sites.py --archive <zip>` |
