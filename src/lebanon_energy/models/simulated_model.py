@@ -14,7 +14,7 @@ from datetime import timedelta
 import numpy as np
 
 from ..data.simulated_year import NOISE, simulate
-from ..features.look_alike import FIRST_DAY, FIRST_MEAN, KW, MEANS, building_inputs
+from ..features.look_alike import FIRST_DAY, FIRST_MEAN, KW, MEANS, building_inputs, latest_inputs
 from ..features.recent import RecentInputs
 from .global_model import ALGORITHMS, design, scaled_table
 
@@ -29,16 +29,17 @@ SETTINGS = {
 }
 
 
-def encode(seed, index, noise=NOISE, share=1.0):
+def encode(seed, index, noise=NOISE, share=1.0, hour_ahead=False):
     """Rows of one simulated building. `share`: random part of the hours to keep (for training)."""
     b = simulate(seed, index, noise)
-    return encode_building(b, np.random.default_rng([seed, index, 1]).random(len(b.load)) < share)
+    return encode_building(b, np.random.default_rng([seed, index, 1]).random(len(b.load)) < share, hour_ahead)
 
 
-def encode_building(b, chosen):
+def encode_building(b, chosen, hour_ahead=False):
     """Inputs, scaled target, level, hour number, month and the month's band limits, for the `chosen` hours.
 
     Band limits are the terciles of every reading before the calendar month began.
+    `hour_ahead`: add the latest readings, for a forecast of the coming hour instead of the coming day.
     """
     hours = np.flatnonzero(b.known)
     recent = RecentInputs({b.start + timedelta(hours=int(h)): float(b.load[h]) for h in hours}, b.holidays)
@@ -58,6 +59,8 @@ def encode_building(b, chosen):
     level = np.array([row["level_kw"] for row in rows])
     extra = look_alike[kept]
     extra[:, KW] /= level[:, None]
+    if hour_ahead:
+        extra = np.column_stack([extra, latest_inputs(b, look_alike)[kept] / level[:, None]])
     return {"family": b.family, "table": scaled_table(rows), "extra": extra.astype(np.float32),
             "target": b.load[kept] / level, "level": level, "hour": np.array(kept), "month": np.array(months),
             "limits": np.array(limits) / level[:, None]}

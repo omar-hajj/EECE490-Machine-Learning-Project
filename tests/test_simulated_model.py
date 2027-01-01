@@ -6,7 +6,7 @@ import numpy as np
 
 from lebanon_energy.data.simulated_year import simulate
 from lebanon_energy.evaluation.simulated_benchmark import TEST, TRAIN, TUNING, band_scores, bands, score
-from lebanon_energy.features.look_alike import NAMES, building_inputs
+from lebanon_energy.features.look_alike import LATEST_NAMES, NAMES, building_inputs, latest_inputs
 from lebanon_energy.models.simulated_model import ALGORITHMS, SimulatedModel, encode
 
 
@@ -23,9 +23,25 @@ class SimulatedModelTests(unittest.TestCase):
             known[day * 24:] = False
             np.testing.assert_array_equal(building_inputs(b)[day], building_inputs(replace(b, known=known, **changed))[day])
 
+    def test_coming_hour_inputs_stop_at_the_previous_hour(self):
+        b = simulate(1, 3)
+        hour = 24 * 60 + 14
+        load, known = b.load.copy(), b.known.copy()
+        load[hour:], known[hour:] = 9e5, True
+        look_alike = building_inputs(b).reshape(len(b.load), -1)
+        changed = replace(b, load=load, known=known)
+        after = building_inputs(changed).reshape(len(b.load), -1)
+        row = latest_inputs(b, look_alike)[hour]
+        self.assertEqual(len(row), len(LATEST_NAMES))
+        np.testing.assert_allclose(row, latest_inputs(changed, after)[hour], rtol=1e-6)
+        usual = look_alike[:, 10:14].mean(axis=1)
+        before = np.where(b.known, b.load, usual)
+        self.assertAlmostEqual(row[0], before[hour - 1])
+        self.assertAlmostEqual(row[4], (before - usual)[hour - 3:hour].mean())
+
     def test_real_timetable_ignores_readings_from_the_scored_months(self):
         from datetime import datetime, timedelta
-        from lebanon_energy.evaluation.simulated_on_real import real_building
+        from lebanon_energy.data.building_record import real_building
         start = datetime(2026, 1, 5)
         series = {start + timedelta(hours=h): 10.0 if (start + timedelta(hours=h)).weekday() < 5 else 4.0
                   for h in range(24 * 70)}

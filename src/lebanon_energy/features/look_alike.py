@@ -13,6 +13,8 @@ NAMES = ("temperature", "temperature_day", "temperature_change", "temperature_we
          "sun", "sun_change", "sun_week_change", "plan", "plan_yesterday", "plan_week",
          *(f"alike_{name}" for name in MEANS), "miss_yesterday", "miss_3_days", "miss_week",
          "miss_hour_yesterday", "miss_hour_week", "spread_hour_week", "alike_day_mean", "alike_day_max")
+LATEST_NAMES = ("latest", "latest_miss", "miss_2_hours_ago", "miss_3_hours_ago", "miss_last_3_hours",
+                "miss_last_6_hours", "miss_last_12_hours", "miss_last_24_hours", "latest_change", "latest_shifted")
 FIRST_MEAN = NAMES.index("alike_recent")
 KW = np.arange(FIRST_MEAN, len(NAMES))  # columns in kW, to be divided by the building's level
 
@@ -62,3 +64,28 @@ def building_inputs(b):
             constant(daily_miss[week].mean()), miss[day - 1], miss[week].mean(0), np.abs(miss[week]).mean(0),
             constant(means[day, :, 2].mean()), constant(means[day, :, 2].max())])
     return out
+
+
+def latest_inputs(b, look_alike):
+    """(hours, len(LATEST_NAMES)) array in kW for a forecast of the coming hour, made as that hour begins.
+
+    Row h uses readings up to hour h-1 only. "Miss" is how far a reading was
+    from that hour's look-alike value; a missing reading counts as no miss.
+    `look_alike`: building_inputs(b) with one row per hour.
+    """
+    usual = look_alike[:, FIRST_MEAN:FIRST_MEAN + len(MEANS)].mean(axis=1)
+    value = np.where(b.known, b.load, usual)
+    miss = value - usual
+    total = np.concatenate([[0.0], np.cumsum(miss)])  # total[h]: misses of hours before h
+
+    def ago(values, hours):
+        return np.concatenate([np.zeros(hours), values[:-hours]])
+
+    def mean_miss(hours):
+        out = np.zeros(len(miss))
+        out[hours:] = (total[hours:-1] - total[:-1 - hours]) / hours
+        return out
+
+    return np.column_stack([ago(value, 1), ago(miss, 1), ago(miss, 2), ago(miss, 3),
+                            *(mean_miss(hours) for hours in (3, 6, 12, 24)),
+                            ago(value, 1) - ago(value, 2), ago(value, 1) + usual - ago(usual, 1)])

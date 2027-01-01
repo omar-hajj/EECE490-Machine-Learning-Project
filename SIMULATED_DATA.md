@@ -2,7 +2,7 @@
 
 This file is about simulated data **added to real data** for the served model.
 The later models trained and tested on simulated buildings only are in the
-[README](README.md), "Simulated buildings".
+[README](README.md), "Day ahead, simulated buildings".
 
 **Goal:** better forecasts from all three models (Ridge, XGBoost, neural
 network) in every month of the year, judged by precision, recall and F1 as

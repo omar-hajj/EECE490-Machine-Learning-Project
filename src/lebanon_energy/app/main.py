@@ -31,6 +31,7 @@ HISTORY_CSV = Path(os.environ.get("AZM_HISTORY_CSV", "outputs/baselines_confirme
 BACKTEST_CSV = Path(os.environ.get("AZM_BACKTEST_CSV", "outputs/dashboard/backtest.csv"))
 FAILURES_JSON = Path(os.environ.get("AZM_FAILURES_JSON", "outputs/dashboard/error_analysis/results.json"))
 HISTORY_DAYS_SENT = 60
+COMING_HOUR_DAYS_SENT = 121
 MISSING_OPTIONS = {"Nothing missing": 0, "Last 6 hours of meter data": 6,
                    "Last 24 hours of meter data": 24, "All meter history": None}
 
@@ -82,6 +83,31 @@ def request_forecast(issue, history, missing_hours, known_schedule_change=False)
     call = urllib.request.Request(f"{API_URL}/forecast", data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(call, timeout=30) as response:
         return json.load(response)
+
+
+def request_coming_hour(net, hour, **options):
+    """Forecast of the hour starting at `hour` from earlier readings. A failure never blocks the day-ahead plan."""
+    start = hour - timedelta(days=COMING_HOUR_DAYS_SENT)
+    readings = [{"timestamp_local": stamp.isoformat(), "net_kw": net[stamp]}
+                for stamp in sorted(net) if start <= stamp < hour]
+    failed = {"available": False, "hour_local": hour.isoformat()}
+    if not readings:
+        return {**failed, "reason": "No readings before this hour."}
+    body = json.dumps({"hour_local": hour.isoformat(), "readings": readings, **options}).encode("utf-8")
+    call = urllib.request.Request(f"{API_URL}/coming-hour", data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(call, timeout=60) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")
+        try:
+            detail = json.loads(detail)["detail"]
+            detail = detail if isinstance(detail, str) else "; ".join(item["msg"] for item in detail)
+        except (ValueError, KeyError, TypeError):
+            pass
+        return {**failed, "reason": detail[:300]}
+    except (urllib.error.URLError, TimeoutError, ConnectionError):
+        return {**failed, "reason": f"Cannot reach the forecast service at {API_URL}."}
 
 
 def configuration_label(row):
@@ -141,7 +167,8 @@ def save_sites(sites):
         import shutil
         shutil.copy2(SITE_LIBRARY, SITE_LIBRARY.with_suffix(".backup.json"))
     temporary = SITE_LIBRARY.with_suffix(".tmp")
-    temporary.write_text(json.dumps({n: v for n,v in sites.items() if v.get("saved")}, allow_nan=False), encoding="utf-8")
+    temporary.write_text(json.dumps({n: {"result": v["result"], "saved": True} for n, v in sites.items() if v.get("saved")},
+                                    allow_nan=False), encoding="utf-8")
     temporary.replace(SITE_LIBRARY)
 
 
@@ -281,6 +308,38 @@ def why_card(drivers):
     st.html(f'<p class="cardnote">{note}</p>')
 
 
+def coming_hour_card(data, plan_kw=None, actual=None):
+    """The hour about to start, from every reading so far. It sits beside the day-ahead plan and never changes it."""
+    start = datetime.fromisoformat(data["hour_local"])
+    card_title("Coming hour", f"{start:%d %b, %H:%M}–{start + timedelta(hours=1):%H:%M} · uses every reading so far")
+    if not data["available"]:
+        st.html(f'<p class="cardnote">Not available. {escape(data["reason"])}</p>')
+        return
+    row = lambda label, value, style="": f'<tr class="{style}"><td>{escape(label)}</td><td class="kw">{escape(value)}</td></tr>'
+    kw = lambda value: f"{value:.0f} kW" if abs(value) >= 10 else f"{value:.1f} kW"
+    table = [row("Forecast", kw(data["net_kw"]), "total")]
+    if data["net_upper_kw"] is not None:
+        table.append(row("Upper estimate", kw(data["net_upper_kw"])))
+    if data["generator"]:
+        table.append(row("Smallest unit that covers it", configuration_label(data)))
+    table.append(row("Latest reading", kw(data["latest_reading_kw"])))
+    if plan_kw is not None:
+        table.append(row("Day-ahead plan, same hour", kw(plan_kw)))
+    if actual is not None:
+        table.append(row("What happened", kw(actual)))
+    st.html(f'<table class="why">{"".join(table)}</table>')
+    check = data["recent_check"]
+    if check:
+        scores = (f"Last {check['days']} days: average error {kw(check['mae_kw'])}; repeating the latest reading "
+                  f"gives {kw(check['latest_reading_mae_kw'])}.")
+        if check["mae_kw"] >= check["latest_reading_mae_kw"]:
+            notice("fallback", scores + " Repeating the latest reading did better here; prefer it.")
+        else:
+            st.html(f'<p class="cardnote">{escape(scores)}</p>')
+    st.html('<p class="cardnote">One hour only; the plan is unchanged. Trained on simulated buildings, '
+            'with seasonal average weather. The operator decides.</p>')
+
+
 # ---------- views ----------
 
 def tomorrow_page():
@@ -300,9 +359,17 @@ def tomorrow_page():
                             help="The forecast is made at midnight. New meter data is needed to advance the next-day forecast.")
         if mode == "Next day":
             day = latest_issue.date()
+        hour_now = 0
+        if day < latest_issue.date():
+            hour_now = st.slider("Time now", 0, 23, 8, format="%d:00",
+                                 help="For the coming-hour forecast only: it uses the readings before this time. "
+                                      "The day-ahead plan is always made at midnight.")
+        elif mode != "Next day":
+            st.caption("Choose an earlier date to move the clock for the coming-hour forecast.")
         with st.expander("Test missing inputs", expanded=False):
-            missing_label = st.radio("Missing at midnight", list(MISSING_OPTIONS), index=0,
-                                     help="Compare the fallback with the normal forecast.")
+            missing_label = st.radio("Missing readings", list(MISSING_OPTIONS), index=0,
+                                     help="Compare the fallback with the normal forecast. Missing before midnight "
+                                          "for the plan, and before the time now for the coming hour.")
         show_actual = st.toggle("Show what actually happened", value=False,
                                 help="Only for past days. Never shown to the model.")
         known_change = st.checkbox("Known closure, event or term change", value=False,
@@ -312,6 +379,11 @@ def tomorrow_page():
     try:
         with st.spinner("Preparing your forecast…"):
             data = request_forecast(issue, history, MISSING_OPTIONS[missing_label], known_change)
+            now, missing = issue + timedelta(hours=hour_now), MISSING_OPTIONS[missing_label]
+            received = {} if missing is None else {
+                stamp: history["load"][stamp] - history["pv"][stamp] for stamp in history["load"].keys() & history["pv"].keys()
+                if stamp < now - timedelta(hours=missing)}
+            next_hour = request_coming_hour(received, now, use_azm_generators=True)
     except urllib.error.HTTPError as error:
         st.title(title)
         notice("unavailable", f"The forecast service refused this request: {error.read().decode('utf-8', 'replace')[:300]}")
@@ -361,7 +433,10 @@ def tomorrow_page():
                   if stamp_ in history["load"] and stamp_ in history["pv"] else None for stamp_ in hours]
     outlook, generators_tab, details = st.tabs(["Forecast", "Generator simulation", "Details"])
     with outlook:
-        with card("load"):
+        plan_side, hour_side = st.columns([5, 3], gap="medium")
+        with hour_side, card("coming-hour"):
+            coming_hour_card(next_hour, rows[now.hour]["net_kw"], actual_net[now.hour] if show_actual else None)
+        with plan_side, card("load"):
             card_title("Net load", "Load minus solar · hourly average. Upper estimate targets 90% coverage; not guaranteed.")
             st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows],
                                         actual_net if show_actual else None, height=380), use_container_width=True, config=NO_TOOLBAR)
@@ -565,7 +640,7 @@ def request_site_forecast(name, net, generators, parallel, reserve, minimum_run,
         return json.load(response)
 
 
-def site_result(data):
+def site_result(data, next_hour=None):
     st.warning("Demonstration forecast: uploaded equipment values and site performance are unverified. Human review is required; this is not automatic switching advice.")
     rows, policy, status = data["hourly"], data["generator_policy"], data["input_status"]
     hours = [datetime.fromisoformat(row["timestamp_local"]) for row in rows]
@@ -590,7 +665,13 @@ def site_result(data):
     items.append(("History used", data["history_days"], "days", f"{data['history_hours']:,} hours", ""))
     notice(status["level"], status["message"])
     kpi_strip(items)
-    with card("site-load"):
+    if next_hour:
+        plan_side, hour_side = st.columns([5, 3], gap="medium")
+        with hour_side, card("site-coming-hour"):
+            coming_hour_card(next_hour)
+    else:
+        plan_side = st.container()
+    with plan_side, card("site-load"):
         card_title("Net load forecast", "Hourly average. The upper estimate targets 90% coverage; actual coverage varies.")
         st.plotly_chart(load_figure(hours, [row["net_kw"] for row in rows], [row["net_upper_kw"] for row in rows]),
                         use_container_width=True, config=NO_TOOLBAR)
@@ -736,7 +817,11 @@ def new_site_page():
             with st.spinner("Fitting the model on this site's history"):
                 result = request_site_forecast(site_name, state["site_net"], generators, parallel, reserve,
                                                int(minimum_run), location.strip(), holidays == "Lebanon")
-            sites[site_name] = {"result": result, "saved": remember}
+                next_hour = request_coming_hour(
+                    state["site_net"], max(state["site_net"]) + timedelta(hours=1), generators=generators,
+                    allow_parallel=parallel, reserve_margin_fraction=reserve, use_lebanese_holidays=holidays == "Lebanon")
+            # The coming hour is kept for this session only: it is out of date as soon as the next reading arrives.
+            sites[site_name] = {"result": result, "coming_hour": next_hour, "saved": remember}
             if remember:
                 try:
                     save_sites(sites)
@@ -789,7 +874,7 @@ def added_site_page(name):
     if st.session_state["sites"][name].get("saved"):
         st.caption("Saved forecast result. Add updated readings to generate a newer forecast.")
     st.download_button("Download forecast CSV", forecast_csv(data["hourly"]), "site_forecast.csv", "text/csv")
-    site_result(data)
+    site_result(data, st.session_state["sites"][name].get("coming_hour"))
 
 
 def home_page():

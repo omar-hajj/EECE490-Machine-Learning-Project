@@ -144,6 +144,70 @@ class SiteForecastRequest(BaseModel):
         return self
 
 
+class ComingHourRequest(BaseModel):
+    """Readings up to now; the answer is for the hour that follows the last one."""
+    model_config = ConfigDict(extra='forbid')
+    readings: list[SiteReading] = Field(min_length=1, max_length=60000)
+    hour_local: datetime | None = Field(default=None, description='Start of the hour to forecast; '
+                                        'default is the hour after the last reading')
+    use_lebanese_holidays: bool = True
+    use_azm_generators: bool = Field(default=False, description='Apply the stored Azm generator policy')
+    generators: list[SiteGenerator] = Field(default_factory=list, max_length=8)
+    allow_parallel: bool = False
+    reserve_margin_fraction: float = Field(default=0.1, ge=0, le=1)
+
+    @model_validator(mode='after')
+    def check(self):
+        stamps = [reading.timestamp_local for reading in self.readings]
+        if self.hour_local is None and all(stamp.tzinfo is None for stamp in stamps):
+            self.hour_local = max(stamps) + timedelta(hours=1)
+        for stamp in [*stamps, self.hour_local]:
+            if stamp is None or stamp.tzinfo is not None or any((stamp.minute, stamp.second, stamp.microsecond)):
+                raise ValueError('Use whole hours in local time without a UTC offset')
+        if len(set(stamps)) != len(stamps):
+            raise ValueError('Duplicate reading timestamp')
+        if max(stamps) >= self.hour_local:
+            raise ValueError('All readings must be completed before the hour to forecast')
+        if self.use_lebanese_holidays:
+            zone = ZoneInfo('Asia/Beirut')
+            for stamp in [*stamps, self.hour_local]:
+                if stamp.replace(tzinfo=zone, fold=0).utcoffset() != stamp.replace(tzinfo=zone, fold=1).utcoffset():
+                    raise ValueError('Ambiguous or nonexistent Lebanese DST hour requires explicit clock handling')
+        if len({unit.generator_id for unit in self.generators}) != len(self.generators):
+            raise ValueError('Generator names must be unique')
+        return self
+
+
+def coming_hour(request, models, policy=None):
+    """Forecast of the coming hour, and the smallest unit that covers its upper estimate."""
+    from itertools import combinations
+    from ..models.coming_hour import forecast_coming_hour
+    result = forecast_coming_hour({r.timestamp_local: r.net_kw for r in request.readings}, request.hour_local,
+                                  _public_holidays() if request.use_lebanese_holidays else set(), models)
+    if policy is not None:
+        units = [Generator(item['generator_id'], float(item['usable_capacity_kw']), item.get('available', True))
+                 for item in policy['generators']]
+        allowed, reserve = policy['allowed_configurations'], float(policy['reserve_margin_fraction'])
+    else:
+        units = [Generator(u.generator_id, u.usable_capacity_kw) for u in request.generators]
+        names = [u.generator_id for u in units]
+        sizes = range(1, len(names) + 1) if request.allow_parallel else (1,)
+        allowed = [list(c) for size in sizes for c in combinations(names, size)]
+        reserve = request.reserve_margin_fraction
+    result['generator'] = None
+    if units and result['available'] and result['net_upper_kw'] is not None:
+        choice = recommend(max(result['net_upper_kw'], 0.0), units, allowed_configurations=allowed,
+                           reserve_margin_fraction=reserve)
+        result['generator'] = {'status': choice['status'], 'configurations': choice['candidate_configurations'],
+                               'capacity_kw': choice['selected_capacity_kw'],
+                               'required_capacity_kw': choice['required_capacity_kw']}
+    return {**result, 'units': 'kW',
+            'model': {'label': 'Mean of Ridge, XGBoost and a neural network', 'training_data': 'simulated buildings only'},
+            'operational_status': {'status': 'simulation_only', 'operational_use_allowed': False,
+                                   'requires_operator_handoff': True,
+                                   'message': 'Covers one hour only. The day-ahead plan is unchanged; the operator decides.'}}
+
+
 def _public_holidays():
     """Lebanese public holidays if the list is available; an empty set otherwise."""
     from ..data.calendar_days import DEFAULT_PATH, load_public_holidays
@@ -356,7 +420,7 @@ def _model_card(bundle):
             'one_model_for_every_building': True}
 
 
-def create_app(bundle=None):
+def create_app(bundle=None, coming_hour_models=None):
     app = FastAPI(title='Day-ahead forecast and generator advice (one combined model)', version='0.3.0')
 
     def model_path():
@@ -389,6 +453,25 @@ def create_app(bundle=None):
                                 'no forecast was issued.') from error
         return bundle
 
+    def load_coming_hour():
+        nonlocal coming_hour_models
+        if coming_hour_models is None:
+            from ..models.coming_hour import MODEL_FILE, TASK
+            path = model_path().with_name(MODEL_FILE)
+            if not path.is_file():
+                raise HTTPException(503, 'Coming-hour model missing. Run scripts/evaluate_hour_ahead.py, then retry. '
+                                    'The day-ahead plan does not need it.')
+            import joblib
+            try:
+                loaded = joblib.load(path)
+                if loaded['task'] != TASK or not loaded['models']:
+                    raise ValueError('Not a coming-hour model')
+                coming_hour_models = loaded['models']
+            except Exception as error:
+                raise HTTPException(503, 'Coming-hour model unreadable. Run scripts/evaluate_hour_ahead.py, '
+                                    'then retry.') from error
+        return coming_hour_models
+
     @app.get('/health')
     def health():
         try:
@@ -412,6 +495,16 @@ def create_app(bundle=None):
         try:
             return {**site_forecast(request, active['global_models'][active['served_algorithm']]),
                     'model': _model_card(active)}
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post('/coming-hour')
+    def coming_hour_endpoint(request: ComingHourRequest):
+        """Forecast the hour after the last reading. Does not change the day-ahead plan."""
+        models = load_coming_hour()
+        policy = load_bundle()['generator_policy'] if request.use_azm_generators else None
+        try:
+            return coming_hour(request, models, policy)
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
 

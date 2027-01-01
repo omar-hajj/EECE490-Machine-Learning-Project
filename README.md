@@ -21,7 +21,50 @@ The operator keeps the decision. The software switches no equipment.
 Error below is **nMAE**: mean absolute error divided by mean actual load.
 Lower is better. It is not an accuracy score.
 
-### Simulated buildings: the newest models (January 2027)
+### Forecasting the coming hour (newest, January 2027)
+
+The same three models, trained **only on simulated buildings**, now also
+forecast the **coming hour** from every reading up to that moment. Scores on
+**real** readings (mean over building-months; blend = mean of the three):
+
+| Azm, Household 3, Souraya | Error | Accuracy | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **3 test months (post-hoc)** | | | | | |
+| Latest reading repeated | 31.4% | 83.1% | 75.7% | 75.0% | 75.3% |
+| Ridge | **22.6%** | 88.7% | **82.8%** | **80.6%** | **81.4%** |
+| XGBoost | 24.0% | 87.5% | 80.5% | 79.4% | 79.7% |
+| Neural network | 22.9% | 88.1% | 81.7% | 79.2% | 80.3% |
+| Blend | 22.7% | **88.7%** | 82.6% | 80.3% | 81.2% |
+| **14 validation months**: blend | 27.9% | 84.9% | 81.2% | 80.8% | 80.4% |
+| Latest reading repeated | 38.5% | 80.8% | 75.4% | 75.5% | 75.4% |
+
+- **This is an easier task than planning tomorrow.** It can correct a unit
+  choice during the day; it cannot replace the day-ahead plan. At 3 or 6
+  hours ahead the gain over the day-ahead forecast is under 2 points of F1.
+- **It fails on the five community meters:** blend F1 72.0% against 78.2% for
+  repeating the latest reading (its error is lower, 36.3% against 50.7%).
+- On 80 new simulated buildings the blend reaches 89.3% accuracy and 86.3% F1.
+- The validation months chose this design. The test months were opened earlier
+  in the project, so they are not a fresh test.
+- **In the app** it is a "Coming hour" card beside the day-ahead plan, which is
+  unchanged. It shows the blend, an upper estimate, the smallest unit that
+  covers it, and its error over the last 28 days against repeating the latest
+  reading. Where repeating did better, the card says to prefer it.
+- The app has no live weather or timetable, so it uses seasonal average
+  weather and working/off days. Run that way on the three real test months it
+  reached 88.8% accuracy and 81.9% F1 (post-hoc, one check, not in the record;
+  Azm alone: 75.1% F1).
+- It needs 38 days of readings and the reading for the hour just ended;
+  otherwise the card says why it is empty. API: `POST /coming-hour`.
+- More simulated buildings (3 times), mixed noise, larger models, blending and
+  predicting the band directly improved the **day-ahead** F1 by less than a
+  point: that task seems to have reached its limit with this information.
+
+Script: `scripts/evaluate_hour_ahead.py` (about 2 minutes, needs the data).
+Record: `results/hour_ahead.json`. It also writes the model the app uses,
+`outputs/serving/coming_hour.joblib` (not in Git; the day-ahead plan works without it).
+
+### Day ahead, simulated buildings (January 2027)
 
 Ridge, XGBoost and a neural network trained **only on simulated data** (160
 buildings of eight kinds, 14 months each) and tested once on **80 other
@@ -207,7 +250,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-Expected: 194 tests, all pass (checked 1 January 2027, Python 3.13).
+Expected: 202 tests, all pass (checked 1 January 2027, Python 3.13).
 
 ### Scripted check
 
@@ -246,6 +289,8 @@ expected values. With Docker: `docker compose up --build`.
 `outputs/serving/azm_bundle.joblib`. The second command below rebuilds it
 from the data; the team can also supply the file directly. A file built
 before January 2027 is refused: rebuild it or ask the team for the new one.
+The "Coming hour" card needs a second file, `outputs/serving/coming_hour.joblib`,
+written by `scripts/evaluate_hour_ahead.py`.
 
 Put `Data for EECE 490 Project.zip` (supplied by the team) in the folder
 above this repository. Its SHA-256 is in [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 5. Then run:
@@ -371,7 +416,9 @@ Run each as `.\.venv\Scripts\python.exe scripts/<name>.py` after
 | Network vs. Ridge vs. XGBoost, per building | MODEL_TUNING.md §5 | `neural_network_experiment.py` (about 1 hour) |
 | Combined model (served) | COMBINED_MODEL.md | `evaluate_simulated_data.py` (about 20 min), then `train_combined_model.py` (about 10 min) |
 | Every month, simulated buildings | SIMULATED_DATA.md | `evaluate_simulated_data.py`, `check_simulation_overfitting.py` |
-| Simulated-only models | README, "Simulated buildings" | `train_simulated_models.py` (about 2 min, no data needed) |
+| Simulated-only models | README, "Day ahead, simulated buildings" | `train_simulated_models.py` (about 2 min, no data needed) |
+| Simulated-only models on real readings | README, same section | `test_simulated_models_on_real.py` |
+| Forecasting the coming hour | README, "Forecasting the coming hour" | `evaluate_hour_ahead.py` (about 2 min) |
 | Chapter 7 network evaluation | COMBINED_MODEL.md | `evaluate_neural_network.py` (about 35 min) |
 | Souraya | NEW_SITES.md | `prepare_victron_site.py --archive <zip>`, then `evaluate_new_site.py` |
 | Pooling three sites | NEW_SITES.md | `pooled_sites.py --archive <zip>` |

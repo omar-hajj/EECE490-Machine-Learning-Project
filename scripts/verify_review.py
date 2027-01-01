@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from fastapi.testclient import TestClient
@@ -70,8 +71,8 @@ def main():
     calls=[];offline=[True]
     def transport(request,timeout=120,**kwargs):
         if offline[0]:raise urllib.error.URLError('Deliberate API outage for recovery test')
-        payload=json.loads(request.data.decode());calls.append(payload)
-        result=client.post('/sites/forecast',json=payload)
+        payload=json.loads(request.data.decode());calls.append(payload) if 'site_name' in payload else None
+        result=client.post(urllib.parse.urlparse(request.full_url).path,json=payload)
         if result.status_code!=200:
             raise urllib.error.HTTPError(request.full_url,result.status_code,'refused',{},io.BytesIO(result.content))
         return io.BytesIO(result.content)

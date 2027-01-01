@@ -1,6 +1,6 @@
 {
   "description": "Score the simulated-only models on REAL readings, next to the app's model, on the same hours.\n\nThe models are not retrained or adjusted. What real buildings lack is filled\nby rules fixed before any score was seen:\n\n- Weather: Azm uses its stored day-ahead forecast and observed weather\n  (Open-Meteo). Other buildings have none here, so they get a seasonal average\n  with no day-to-day information.\n- Timetable: working days are 1; weekends and public holidays get one level\n  per building, the ratio of mean load on those days to working days before\n  the building's first scored month.\n\n\"Noise 0.25\" is the saved model of simulated_benchmark.py; \"noise 1.0\" is the\nsame model trained on simulated buildings with the full noise. The app's model\nis the record of evaluate_simulated_data.py, retrained before every month on\nearlier real data and simulated buildings.\n",
-  "run_time_utc": "2027-01-01T15:59:57.257769+00:00",
+  "run_time_utc": "2027-01-01T16:31:09.972348+00:00",
   "months_left_out": [
     "Azm 2026-05: 349 of 715 hours",
     "Souraya 2026-07: 693 of 717 hours"
