@@ -2,7 +2,7 @@
 
 No model is fitted for the site. The one combined model (trained on every
 supplied dataset, models/global_model.py) forecasts it, in the site's own
-units through its scale (the mean absolute net load of the upload):
+units through its level (mean absolute net load of the last 28 days):
 
   1. the last days of the history are forecast with that model, to measure
      how it does at this site and to collect the errors the safety margin
@@ -17,10 +17,10 @@ site's own history. A site needs at least MINIMUM_DAYS days of hourly data.
 from datetime import timedelta
 import math
 
-from ..features.holidays import holiday_aware_features
+from ..features.recent import RecentInputs
 from ..generators.policy import Generator, hold_short_dips, recommend
 from .baselines import fit_weekday_profile, predict
-from .global_model import load_served_model, site_scale
+from .global_model import load_served_model
 from .walk_forward import recent_error_margin, upper_rank_value
 
 MINIMUM_DAYS, FULL_CONFIDENCE_DAYS = 14, 35
@@ -66,11 +66,12 @@ def forecast_site(series, issue, holidays, generators=(), *, allow_parallel=Fals
     end = issue + timedelta(days=1)
     start = min(history).replace(hour=0) + timedelta(days=8)
     first_rolled = max(issue - timedelta(days=window_days), start + timedelta(days=5))
-    site_model = (model or load_served_model()).for_site(site_scale(history))
+    site_model = (model or load_served_model()).for_site()
+    inputs = RecentInputs(history, holidays)
     stamps, rows = [], []
     stamp = first_rolled
     while stamp < end:
-        features, _ = holiday_aware_features(history, stamp, holidays)
+        features, _ = inputs.features(stamp)
         if features is not None:
             stamps.append(stamp)
             rows.append(features)

@@ -2,6 +2,7 @@
 from datetime import date, datetime, timedelta
 import unittest
 from fastapi.testclient import TestClient
+from lebanon_energy.models.serving import INPUTS
 from lebanon_energy.api.service import create_app
 from lebanon_energy.models.azm_backtest import residual_correction
 
@@ -29,7 +30,7 @@ class ApiTests(unittest.TestCase):
         self.issue = datetime(2026, 8, 10)
         cutoff = datetime(2026, 8, 1)
         profile = lambda value: {(day, hour): (value, cutoff) for day in range(7) for hour in range(24)}
-        self.bundle = {'models': {'net': ConstantModel(80.0)}, 'global_models': {'ridge': ConstantModel(80.0)},
+        self.bundle = {'models': {'net': ConstantModel(80.0)}, 'inputs': INPUTS, 'global_models': {'ridge': ConstantModel(80.0)},
                        'served_algorithm': 'ridge',
                        'training_end_exclusive': cutoff,
                        'profiles': {'load': profile(20.0), 'pv': profile(5.0), 'net': profile(15.0)},

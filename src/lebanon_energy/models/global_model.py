@@ -2,69 +2,100 @@
 
 There is no model per building. Ridge regression, XGBoost and a neural
 network are each fitted once on the rows of all sources combined (see
-data/combined.py), and every building, including a new upload, is forecast
-by the same fitted model.
+data/combined.py) plus simulated buildings (data/simulation.py), and every
+building, including a new upload, is forecast by the same fitted model.
 
 Buildings differ in size by a factor of a thousand (a 0.8 kW home, a 120 kW
-campus), so each source's target and history inputs are divided by that
-source's average absolute net load before fitting, and forecasts are
-multiplied back. The scale is a property of the data, not a fitted model:
-for a new building it is simply the mean of its uploaded history.
+campus), and one building's load can double at the start of a term. So the
+inputs and the target of every row are divided by that building's average
+absolute net load over the previous 28 days (`level_kw`, features/recent.py),
+and forecasts are multiplied back. The level is a property of the data, not
+a fitted model, and follows the building as readings arrive.
 
-Inputs are the project's holiday-aware features (features/holidays.py):
-hour of the week, the same hour yesterday and last week, and a
-yesterday-was-a-holiday flag. Each source contributes the same total
-weight, so the largest dataset (German homes) cannot dominate the fit. The
-simulated buildings (data/simulation.py) together carry a fixed share.
+The models learn the difference from a simple typical value (the mean of the
+last similar day, the 7-day mean, the last four same weekdays and last week
+at that hour). All three aim at the median rather than the mean, so a few
+extreme hours do not pull every forecast: XGBoost through its absolute-error
+objective, Ridge and the network by refitting with less weight on the hours
+they miss by most. How this was chosen: SIMULATED_DATA.md.
+
+Each real source contributes the same total weight, so the largest dataset
+(German homes) cannot dominate the fit. The simulated buildings together
+carry a fixed share.
 """
 
 import math
 
+from ..features.recent import FLAGS, KW_INPUTS
+
 ALGORITHMS = ("ridge", "xgboost", "neural_network")
 LABELS = {"ridge": "Ridge regression", "xgboost": "XGBoost", "neural_network": "Neural network"}
-SCALED_INPUTS = ("lag_24h", "lag_168h")
 RIDGE_ALPHA = 1.0
-XGBOOST = {"max_depth": 3, "n_estimators": 200, "learning_rate": 0.05}
+XGBOOST = {"objective": "reg:absoluteerror", "max_depth": 8, "n_estimators": 300, "learning_rate": 0.05,
+           "min_child_weight": 50, "subsample": 0.6, "colsample_bytree": 0.6}
+NETWORK = {"hidden_layer_sizes": (32, 16), "alpha": 0.001}
+REFITS = {"ridge": 7, "neural_network": 3}
+SMALLEST_ERROR = 0.05  # scaled; bounds the weight of an hour that is already forecast well
 SIMULATED = "Simulated buildings"
 SIMULATED_SHARE = 0.4  # of the total weight; chosen on validation months (SIMULATED_DATA.md)
-NETWORK = {"hidden_layer_sizes": (32, 16), "alpha": 0.001}
+TYPICAL = ("similar_day_1", "week_mean", "four_week_mean", "lag_168h")
+COLUMNS = (*KW_INPUTS, *FLAGS, "hour_of_week")
+_TYPICAL_COLUMNS = [COLUMNS.index(name) for name in TYPICAL]
 
 
-def site_scale(series, end=None):
-    """Mean absolute value of a series before `end`: the divisor that puts every source on one scale."""
-    values = [abs(value) for stamp, value in series.items() if end is None or stamp < end]
-    scale = math.fsum(values) / len(values) if values else 0.0
-    if not math.isfinite(scale) or scale <= 0:
-        raise ValueError("A series needs non-zero history to be scaled")
-    return scale
+def scaled_table(rows):
+    """Rows from RecentInputs.features as an array (columns COLUMNS), kW inputs divided by the row's level."""
+    import numpy as np
+
+    table = np.empty((len(rows), len(COLUMNS)), dtype=np.float32)
+    for position, row in enumerate(rows):
+        level = row["level_kw"]
+        table[position] = [*(row[name] / level for name in KW_INPUTS), *(row[name] for name in FLAGS),
+                           int(row["hour_of_week"])]
+    return table
 
 
-def scale_row(features, scale):
-    row = dict(features)
-    for name in SCALED_INPUTS:
-        row[name] = row[name] / scale
-    return row
+def typical(table):
+    """The simple typical value (scaled) that the models correct."""
+    return table[:, _TYPICAL_COLUMNS].mean(axis=1)
+
+
+def input_names(algorithm):
+    """The input behind each column of `design`."""
+    calendar = ["hour_of_week"] * (168 if algorithm == "ridge" else 2)
+    return [*KW_INPUTS, *FLAGS, *calendar]
+
+
+def design(algorithm, table):
+    """Model matrix: Ridge gets one column per hour of the week, the others hour and weekday as numbers."""
+    import numpy as np
+
+    values, hour_of_week = table[:, :-1], table[:, -1].astype(int)
+    if algorithm != "ridge":
+        return np.column_stack([values, hour_of_week % 24, hour_of_week // 24]).astype(np.float32)
+    matrix = np.zeros((len(table), values.shape[1] + 168))
+    matrix[:, :values.shape[1]] = values
+    matrix[np.arange(len(table)), values.shape[1] + hour_of_week] = 1
+    return matrix
 
 
 def make_estimator(algorithm, seed=0):
-    from sklearn.feature_extraction import DictVectorizer
     from sklearn.pipeline import Pipeline
     from sklearn.preprocessing import StandardScaler
 
     if algorithm == "ridge":
         from sklearn.linear_model import Ridge
-        final = ("ridge", Ridge(alpha=RIDGE_ALPHA, solver="cholesky"))
+        final = Ridge(alpha=RIDGE_ALPHA, solver="cholesky")
     elif algorithm == "xgboost":
         from xgboost import XGBRegressor
-        final = ("model", XGBRegressor(objective="reg:squarederror", tree_method="hist", n_jobs=4,
-                                       random_state=seed, **XGBOOST))
+        final = XGBRegressor(tree_method="hist", n_jobs=4, random_state=seed, **XGBOOST)
     elif algorithm == "neural_network":
         from sklearn.neural_network import MLPRegressor
-        final = ("model", MLPRegressor(**NETWORK, early_stopping=True, validation_fraction=0.1, max_iter=300,
-                                       random_state=seed))
+        final = MLPRegressor(**NETWORK, early_stopping=True, validation_fraction=0.1, max_iter=300,
+                             random_state=seed, warm_start=True)
     else:
         raise ValueError(f"Unknown algorithm {algorithm!r}")
-    return Pipeline([("vectorizer", DictVectorizer(sparse=False)), ("scaler", StandardScaler()), final])
+    return Pipeline([("scaler", StandardScaler()), ("model", final)])
 
 
 def source_weights(counts):
@@ -83,54 +114,73 @@ def source_weights(counts):
     return {source: total * shares[source] / count for source, count in counts.items()}
 
 
+def stack(training):
+    """(table, targets, row weights) of every source together."""
+    import numpy as np
+
+    weights = source_weights({source: len(targets) for source, (_, targets) in training.items()})
+    kept = [source for source in training if source in weights]
+    return (np.concatenate([training[s][0] for s in kept]), np.concatenate([training[s][1] for s in kept]),
+            np.concatenate([np.full(len(training[s][1]), weights[s]) for s in kept]))
+
+
 class GlobalModel:
-    """A pipeline fitted on scaled rows from every source; `for_site` gives predictions in a site's units."""
+    """A pipeline fitted on scaled rows from every source; `for_site` gives predictions in kW."""
 
     def __init__(self, algorithm, pipeline, sources):
         self.algorithm, self.pipeline, self.sources = algorithm, pipeline, sources
 
     @classmethod
     def fit(cls, training, algorithm, seed=0):
-        """training: {source: (feature rows, targets)}, already divided by each source's scale."""
+        """training: {source: (scaled_table, scaled targets)}."""
         import numpy as np
 
-        weights = source_weights({source: len(targets) for source, (_, targets) in training.items()})
-        rows, targets, sample_weight = [], [], []
-        for source, (source_rows, source_targets) in training.items():
-            rows += source_rows
-            targets += source_targets
-            sample_weight += [weights[source]] * len(source_targets)
+        table, targets, weights = stack(training)
+        targets = targets - typical(table)
         pipeline = make_estimator(algorithm, seed)
-        last = pipeline.steps[-1][0]
-        pipeline.fit(rows, np.asarray(targets, dtype=float), **{f"{last}__sample_weight": np.asarray(sample_weight)})
+        scaler, model = pipeline.named_steps["scaler"], pipeline.named_steps["model"]
+        matrix = scaler.fit_transform(design(algorithm, table))
+        model.fit(matrix, targets, sample_weight=weights)
+        for _ in range(REFITS.get(algorithm, 0)):
+            refit = weights / np.maximum(np.abs(targets - model.predict(matrix)), SMALLEST_ERROR)
+            model.fit(matrix, targets, sample_weight=refit / refit.mean())
         return cls(algorithm, pipeline, {source: len(targets) for source, (_, targets) in training.items()})
 
-    def predict_scaled(self, rows):
-        return [float(value) for value in self.pipeline.predict(rows)] if rows else []
+    def predict_scaled(self, table):
+        return self.pipeline.predict(design(self.algorithm, table)) + typical(table)
 
-    def for_site(self, scale):
-        return SiteModel(self, scale)
+    def for_site(self):
+        return SiteModel(self)
 
 
 class SiteModel:
-    """The global model applied to one site: inputs and outputs in that site's units."""
+    """The global model with inputs and forecasts in kW; each row carries the site's level at the time."""
 
-    def __init__(self, model, scale):
-        self.model, self.scale = model, float(scale)
-        self.algorithm = model.algorithm
+    def __init__(self, model):
+        self.model, self.algorithm = model, model.algorithm
 
     def predict(self, rows):
-        return [value * self.scale for value in self.model.predict_scaled([scale_row(r, self.scale) for r in rows])]
+        if not rows:
+            return []
+        scaled = self.model.predict_scaled(scaled_table(rows))
+        return [float(value) * row["level_kw"] for value, row in zip(scaled, rows)]
 
     def contributions(self, features):
-        """(level, {input: kW}) split that adds up to the forecast: exact for Ridge, TreeSHAP for
-        XGBoost; None for the neural network."""
-        from .explain import contributions, tree_contributions
-        explain = {"ridge": contributions, "xgboost": tree_contributions}.get(self.algorithm)
+        """(average level, {input: kW}) split that adds up to the forecast: exact for Ridge, TreeSHAP
+        for XGBoost; None for the neural network."""
+        from .explain import linear_parts, tree_parts
+        explain = {"ridge": linear_parts, "xgboost": tree_parts}.get(self.algorithm)
         if explain is None:
             return None
-        level, parts = explain(self.model.pipeline, scale_row(features, self.scale))
-        return level * self.scale, {name: value * self.scale for name, value in parts.items()}
+        table, level = scaled_table([features]), features["level_kw"]
+        base, values = explain(self.model.pipeline, design(self.algorithm, table))
+        parts = {}
+        for name, value in zip(input_names(self.algorithm), values):
+            parts[name] = parts.get(name, 0.0) + float(value) * level
+        # The typical value is the mean of four inputs: each adds a quarter of its distance from the level.
+        for name in TYPICAL:
+            parts[name] += (float(table[0, COLUMNS.index(name)]) - 1) * level / len(TYPICAL)
+        return (float(base) + 1) * level, parts
 
 
 def default_bundle_path():

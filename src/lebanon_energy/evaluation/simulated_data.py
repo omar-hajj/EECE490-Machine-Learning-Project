@@ -1,6 +1,6 @@
-"""Do the simulated buildings help? All three models with and without them, scored on real months only.
+"""All three combined models in every month that can be scored, with and without the simulated buildings.
 
-For each building and month the three algorithms are trained on every
+Only real readings are scored. For each building and month the three algorithms are trained on every
 source's rows from before the month, once without and once with the
 simulated buildings (data/simulation.py), and the month is forecast at each
 midnight. Repeated with several simulation and network seeds.
@@ -13,11 +13,18 @@ forecast is turned into two decisions:
 - generator choice (Azm): the smallest allowed configuration covering the
   forecast plus the 10% reserve, against the one the actual load needed.
 
-Both are macro averages over the classes that occur (course_metrics.confusion).
+Both are macro averages over the classes that occur (course_metrics.confusion):
+a class needed in 2 hours counts as much as one needed in 700. "F1 by hours"
+weights each class by the hours it was needed instead.
 
-Validation months chose the settings. The test months were read only after
-the settings were fixed; they had been opened earlier in the project, so
-those scores are post-hoc, not a fresh test.
+- Validation: 16 building-months of the three main buildings. Together they
+  cover every calendar month; they chose the settings.
+- Test: the last month of each main building, read after the settings were
+  fixed. They had been opened earlier in the project, so these scores are
+  post-hoc, not a fresh test.
+- Other buildings: five community meters, February to July 2025, scored for
+  the first time after the settings were fixed. Their earlier months are in
+  the training data, as for any building.
 """
 
 import argparse
@@ -26,25 +33,31 @@ import json
 import math
 from pathlib import Path
 
+from ..data.combined import COMMUNITY_SOURCES
 from ..data.simulation import BUILDINGS, SEED
 from ..generators.policy import load_policy, recommend
 from ..models.combined_training import MONTHS, Data
-from ..models.global_model import ALGORITHMS, LABELS, SIMULATED_SHARE, GlobalModel, site_scale
+from ..models.global_model import ALGORITHMS, LABELS, SIMULATED_SHARE, GlobalModel
 from .course_metrics import confusion, regression_metrics
 
-VALIDATION = [("Azm", 2026, 6), ("Azm", 2026, 7), ("Azm", 2026, 8),
-              ("Household 3", 2025, 4), ("Household 3", 2025, 5), ("Household 3", 2025, 6),
-              ("Souraya", 2026, 8), ("Souraya", 2026, 9), ("Souraya", 2026, 10)]
+VALIDATION = [*(("Azm", 2026, month) for month in (5, 6, 7, 8)),
+              ("Household 3", 2024, 9), ("Household 3", 2024, 12),
+              *(("Household 3", 2025, month) for month in (1, 2, 3, 4, 5, 6)),
+              *(("Souraya", 2026, month) for month in (7, 8, 9, 10))]
+OTHER = [(f"Community {site}", 2025, month) for site in COMMUNITY_SOURCES for month in (2, 3, 4, 5, 6, 7)]
+PERIODS = ("validation", "test", "other buildings")
 BANDS = ("low", "medium", "high")
-REPEATS = 3
+REPEATS = 2
 BEFORE, AFTER, BASELINE = "without simulated buildings", "with simulated buildings", "same hour last week"
-MEASURES = ("nmae_pct", "band_precision", "band_recall", "band_f1", "generator_precision", "generator_recall",
-            "generator_f1", "generator_accuracy")
+MEASURES = ("nmae_pct", "band_precision", "band_recall", "band_f1", "band_f1_by_hours", "generator_precision",
+            "generator_recall", "generator_f1", "generator_f1_by_hours")
 
 
 def periods():
-    validation = [(site, datetime(year, month, 1), datetime(year, month + 1, 1)) for site, year, month in VALIDATION]
-    return {"validation": validation, "test": [(site, *months["test"]) for site, months in MONTHS.items()]}
+    whole = lambda months: [(site, datetime(year, month, 1), datetime(year + month // 12, month % 12 + 1, 1))
+                            for site, year, month in months]
+    return {"validation": whole(VALIDATION), "test": [(site, *months["test"]) for site, months in MONTHS.items()],
+            "other buildings": whole(OTHER)}
 
 
 def load_bands(history):
@@ -57,12 +70,17 @@ def band(value, cuts):
     return BANDS[(value >= cuts[0]) + (value >= cuts[1])]
 
 
+def f1_by_hours(matrix):
+    classes = matrix["per_class"].values()
+    return math.fsum(c["needed_hours"] * (c["f1"] or 0.0) for c in classes) / sum(c["needed_hours"] for c in classes)
+
+
 def scores(actual, forecast, cuts, policy=None):
     matrix = confusion([band(v, cuts) for v in actual], [band(v, cuts) for v in forecast], list(BANDS))
     regression = regression_metrics(actual, forecast)
     result = {"hours": len(actual), "mae_kw": regression["mae"], "nmae_pct": 100 * regression["nmae"],
               "band_precision": matrix["macro_precision"], "band_recall": matrix["macro_recall"],
-              "band_f1": matrix["macro_f1"]}
+              "band_f1": matrix["macro_f1"], "band_f1_by_hours": f1_by_hours(matrix)}
     if policy:
         generators, allowed, reserve = policy
         capacities = {g.generator_id: g.usable_capacity_kw for g in generators}
@@ -75,7 +93,7 @@ def scores(actual, forecast, cuts, policy=None):
 
         matrix = confusion([pick(v, 0.0) for v in actual], [pick(v, reserve) for v in forecast], classes)
         result.update(generator_precision=matrix["macro_precision"], generator_recall=matrix["macro_recall"],
-                      generator_f1=matrix["macro_f1"], generator_accuracy=matrix["accuracy"])
+                      generator_f1=matrix["macro_f1"], generator_f1_by_hours=f1_by_hours(matrix))
     return result
 
 
@@ -86,7 +104,7 @@ def score_period(data, site, start, end, model, policy):
               if start <= stamp < end and actual is not None]
     rows, actual = [f for f, _ in window], [a for _, a in window]
     forecast = ([f["lag_168h"] for f in rows] if model is None
-                else model.for_site(site_scale(series, start)).predict(rows))
+                else model.for_site().predict(rows))
     return scores(actual, forecast, load_bands(v for s, v in series.items() if s < start),
                   policy if site == "Azm" else None)
 
@@ -120,16 +138,16 @@ def average(records, **match):
 def summary_markdown(records):
     lines = ["# Simulated buildings: effect on the three models", "",
              "Real months only. Means over months and repeats. P / R / F1 are macro averages.", ""]
-    for period in ("validation", "test"):
-        lines += [f"## {period.capitalize()} months", "",
-                  "| Model | Training | nMAE | Band P | Band R | Band F1 | Azm generator P | R | F1 | Accuracy |",
-                  "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for period in PERIODS:
+        lines += [f"## {period.capitalize()}", "",
+                  "| Model | Training | nMAE | Band P | Band R | Band F1 | F1 by hours | Azm generator P | R | F1 | F1 by hours |",
+                  "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
         rows = [("Same hour last week", "none", average(records, period=period, method=BASELINE))]
         rows += [(LABELS[a], method, average(records, period=period, algorithm=a, method=method))
                  for a in ALGORITHMS for method in (BEFORE, AFTER)]
         for name, method, m in rows:
             lines.append(f"| {name} | {method} | {m['nmae_pct']:.1f}% | " + " | ".join(
-                f"{100 * m[k]:.1f}%" for k in MEASURES[1:]) + " |")
+                f"{100 * m[k]:.1f}%" if k in m else "" for k in MEASURES[1:]) + " |")
         lines += ["", "| Building, month | Model | nMAE before | after | Band F1 before | after | Generator F1 before | after |",
                   "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for site, month in dict.fromkeys((r["site"], r["month"]) for r in records if r["period"] == period):
@@ -164,8 +182,8 @@ def main():
     tasks = [(algorithm, cutoff, repeat, simulated, targets)
              for algorithm in ALGORITHMS for repeat in range(REPEATS) for simulated in (False, True)
              for cutoff, targets in by_cutoff.items()
-             # Ridge and XGBoost without simulated rows do not depend on any seed.
-             if repeat == 0 or simulated or algorithm == "neural_network"]
+             # Ridge without simulated rows does not depend on any seed.
+             if repeat == 0 or simulated or algorithm != "ridge"]
     found = Parallel(n_jobs=args.jobs, verbose=5)(delayed(_job)(inputs, args.policy, *task) for task in tasks)
     data = Data(*inputs)
     records = [{"period": period, "site": site, "month": f"{start:%Y-%m}", "algorithm": None, "method": BASELINE,
@@ -174,7 +192,7 @@ def main():
     records += [record for group in found for record in group]
     means = {period: {BASELINE: average(records, period=period, method=BASELINE),
                       **{a: {method: average(records, period=period, algorithm=a, method=method)
-                             for method in (BEFORE, AFTER)} for a in ALGORITHMS}} for period in ("validation", "test")}
+                             for method in (BEFORE, AFTER)} for a in ALGORITHMS}} for period in PERIODS}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({
         "description": __doc__, "run_time_utc": datetime.now(timezone.utc).isoformat(),

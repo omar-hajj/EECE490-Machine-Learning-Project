@@ -12,7 +12,7 @@ class NeuralNetworkEvaluationTests(unittest.TestCase):
     def test_holdout_is_the_latest_rows_of_every_source(self):
         train, validation = chronological_split(self.training, 0.2)
         for source, (rows, targets) in self.training.items():
-            self.assertEqual(train[source][1] + validation[source][1], targets)
+            self.assertEqual([*train[source][1], *validation[source][1]], list(targets))
             self.assertAlmostEqual(len(validation[source][1]) / len(targets), 0.2, delta=0.01)
 
     def test_learning_curve_records_every_epoch_and_the_best_one(self):

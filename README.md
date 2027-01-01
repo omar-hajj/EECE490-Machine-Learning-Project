@@ -48,32 +48,40 @@ advice wastes far less capacity but is not perfectly safe. Most of the
 safety comes from the error margin: a simple baseline given the same
 holidays and margin is nearly as safe ([WEEK2_RESULTS.md](WEEK2_RESULTS.md)).
 
-### 3. The served model since 3 December:
-Ridge, XGBoost and a small neural network were each trained once on **18
-sources** (174,498 hourly rows): Azm, Household 3, Souraya, five community
-meters, simulated community data, and nine German sites. XGBoost had the
-lowest validation error (36.8%, against Ridge 37.5% and network 38.8%) and
-is served. Its lead over Ridge is small.
+### 3. The served model (one model for every building)
 
-| Building, month | Own-building Ridge | Combined XGBoost (served) |
-| --- | ---: | ---: |
-| Azm, August (validation) | 16.0% | **14.2%** |
-| Azm, September (post-hoc) | **22.1%** | 32.1% |
-| Household 3, July (post-hoc) | **52.9%** | 54.4% |
-| Souraya, November (post-hoc) | 47.5% | **34.1%** |
+Ridge regression, XGBoost and a small neural network are each trained once on
+**19 sources** (518,853 hourly rows): three Lebanese buildings, five community
+meters, nine German sites, synthetic community data, and **160 varied simulated
+buildings** (new). Scored on 16 real validation months that together cover the
+whole year, before and after the January 2027 update:
 
-- **Better** at Azm in August and much better at Souraya (short history).
-- **Worse at Azm in September**: the load rose above anything in training,
-  and tree models cannot forecast above that. Too-small hours in the
-  simulation: 3.4% against 2.9%.
-- September was already opened, so these test rows are post-hoc, not a
-  fresh test.
-- The neural network was checked as in course chapter 7 (training against
-  validation loss, five sizes, early stopping, five seeds). That check
-  exposed three data bugs, which we fixed before retraining. After the fix,
-  the gap is 4–5%, a good fit.
+| Model | Error (nMAE) | Load-band precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Ridge | 39.1% to **35.2%** | 68.0% to 72.9% | 69.6% to 73.4% | 67.3% to **72.2%** |
+| **XGBoost (served)** | 40.3% to **34.4%** | 69.1% to 73.4% | 71.9% to 72.5% | 68.5% to **71.8%** |
+| Neural network | 43.3% to **35.2%** | 64.9% to 72.4% | 69.1% to 72.3% | 65.7% to **71.4%** |
 
-Details: [COMBINED_MODEL.md](COMBINED_MODEL.md).
+The models forecast kW; precision, recall and F1 describe whether the
+forecast puts each hour in the right band (low, medium, high).
+
+- **Error fell in all 16 validation months**, for all three models. Most of
+  the gain comes from better inputs and settings; the simulated buildings help
+  mainly at Azm.
+- **No sign of overfitting to the simulation:** error on new simulated
+  buildings is within 1.3 points of the training ones, and leaving out any
+  kind of building barely matters.
+
+| Building, month | Own-building Ridge | Served before | Served now |
+| --- | ---: | ---: | ---: |
+| Azm, August (validation) | 16.0% | 14.2% | **12.6%** |
+| Azm, September (post-hoc) | 22.1% | 32.1% | **17.5%** |
+| Household 3, July (post-hoc) | 52.9% | 54.4% | **50.2%** |
+| Souraya, November (post-hoc) | 47.5% | 34.1% | **32.8%** |
+
+The post-hoc months were opened earlier, so they are not a fresh test. Every
+month, and what did not improve: [SIMULATED_DATA.md](SIMULATED_DATA.md).
+Model details: [COMBINED_MODEL.md](COMBINED_MODEL.md).
 
 ### 4. Other buildings (per-building method, settings fixed in advance)
 
@@ -95,9 +103,13 @@ A campus with a timetable is predictable; a single home is not.
   term change is handed to the operator instead.
 - **The 1% limit was proposed after the test** and is not approved by the
   operator.
-- **The served model is worse than the old one at Azm in September**
-  (32.1% against 22.1%), and on a perfectly repeating example file it loses
-  to "same hour last week" (3.3 kW against 1.2 kW).
+- **The served model fails the safety limit in September too** (2.6% of hours
+  too small), and in August 1.0% are too small, against 0.8% before. Its upper
+  estimate covers 86% of August hours, below the 90% target. The update
+  improved the forecast, not the safety.
+- **Some months stay weak:** band F1 is below 60% at Azm in June and September
+  and at Household 3 in April.
+- **Azm has no readings from October to March**, so its winter is untested.
 - **Generator ratings are not confirmed.** Capacities are the highest loads
   seen on each unit. The schedule is a simulation.
 - **No fuel or money saving is measured.** "Oversized hours" is a proxy.
@@ -113,7 +125,8 @@ A campus with a timetable is predictable; a single home is not.
 1. **Prepare:** half-hourly meter readings become complete hourly averages
    in kW. Incomplete hours are dropped and counted.
 2. **Forecast:** the model uses only what is known at midnight: the same
-   hour yesterday and last week, hour of the week, and holidays.
+   hour on recent and similar days, recent averages and peaks, hour of the
+   week, and days off.
 3. **Upper estimate:** forecast plus the 90th percentile of the building's
    own errors over the last 28 days, recomputed daily.
 4. **Schedule:** the smallest generator (or allowed combination) that
@@ -137,7 +150,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-Expected: 177 tests, all pass (checked 3 December 2026, Python 3.13).
+Expected: 188 tests, all pass (checked 1 January 2027, Python 3.13).
 
 ### Scripted check
 
@@ -174,7 +187,8 @@ expected values. With Docker: `docker compose up --build`.
 
 **The trained model.** The page and the API load the served model from
 `outputs/serving/azm_bundle.joblib`. The second command below rebuilds it
-from the data; the team can also supply the file directly.
+from the data; the team can also supply the file directly. A file built
+before January 2027 is refused: rebuild it or ask the team for the new one.
 
 Put `Data for EECE 490 Project.zip` (supplied by the team) in the folder
 above this repository. Its SHA-256 is in [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) section 5. Then run:
@@ -206,7 +220,7 @@ and the German data; see [COMBINED_MODEL.md](COMBINED_MODEL.md).
 | 1 | User and problem | One real Azm day traced: [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) §2; operator oversizes 65% of hours | Operator's method inferred from records; cost not in fuel or money |
 | 2 | Definition of success | [ACCEPTANCE.md](ACCEPTANCE.md): condition, sensitivity, failed verdict | Limit proposed after the test |
 | 3 | Current alternative | Operator's real choices; baseline given the same holidays and margin: [WEEK2_RESULTS.md](WEEK2_RESULTS.md) | |
-| 4 | ML design decision | Ridge/XGBoost/network, weather, holidays, margin methods, pooling, combined model: [MODEL_TUNING.md](MODEL_TUNING.md), [COMBINED_MODEL.md](COMBINED_MODEL.md) | XGBoost's lead over Ridge is small |
+| 4 | ML design decision | Ridge/XGBoost/network, weather, holidays, margin methods, pooling, combined model, simulated buildings: [MODEL_TUNING.md](MODEL_TUNING.md), [COMBINED_MODEL.md](COMBINED_MODEL.md), [SIMULATED_DATA.md](SIMULATED_DATA.md) | The three models are close |
 | 5 | Data and test validity | Chronological split, September opened once, leakage check: [WEEK2_RESULTS.md](WEEK2_RESULTS.md), [DATA_PROVENANCE.md](DATA_PROVENANCE.md) | |
 | 6 | Measured user outcome | [FINAL_RESULTS.md](FINAL_RESULTS.md), [ACCEPTANCE.md](ACCEPTANCE.md), bootstrap interval | The served model was not in the one-time test |
 | 7 | Failure analysis | First-week failure and tested warning: [AZM_SAFETY_FAILURE_ANALYSIS.md](AZM_SAFETY_FAILURE_ANALYSIS.md) | Warning not reliable enough to adopt |
@@ -233,7 +247,7 @@ equipment until the generator ratings are confirmed.
 | Synthetic training data (Sami) | Did not help (May 37.44% against 37.10% without it) | [community_forecasting/synthetic_augmentation/](community_forecasting/synthetic_augmentation/README.md) |
 | Outside data (German homes, NASA weather) | German homes did not help Azm's net load; week-old weather hurt | [outside_data/](outside_data/README.md) |
 | History length, Household 3 (14–35 days) | Longer is more accurate; none reaches 90% coverage | [HISTORY_LENGTH_EXPERIMENT.md](HISTORY_LENGTH_EXPERIMENT.md) |
-| New site, Souraya; one model on three sites | Pooling three sites was worse at Azm; the later 18-source model is in section 3 | [NEW_SITES.md](NEW_SITES.md) |
+| New site, Souraya; one model on three sites | Pooling three sites was worse at Azm; the later combined model is in section 3 | [NEW_SITES.md](NEW_SITES.md) |
 
 ---
 
@@ -298,8 +312,9 @@ Run each as `.\.venv\Scripts\python.exe scripts/<name>.py` after
 | Chapter 6 metrics and tests | MODEL_TUNING.md | `score_course_metrics.py` |
 | Tuning | MODEL_TUNING.md | `tune_model.py` |
 | Network vs. Ridge vs. XGBoost, per building | MODEL_TUNING.md §5 | `neural_network_experiment.py` (about 1 hour) |
-| Combined model (served) | COMBINED_MODEL.md | `train_combined_model.py` (about 20 min), then `build_serving_bundle.py` |
-| Chapter 7 network evaluation | COMBINED_MODEL.md | `evaluate_neural_network.py` (about 40 min) |
+| Combined model (served) | COMBINED_MODEL.md | `evaluate_simulated_data.py` (about 20 min), then `train_combined_model.py` (about 10 min) |
+| Every month, simulated buildings | SIMULATED_DATA.md | `evaluate_simulated_data.py`, `check_simulation_overfitting.py` |
+| Chapter 7 network evaluation | COMBINED_MODEL.md | `evaluate_neural_network.py` (about 35 min) |
 | Souraya | NEW_SITES.md | `prepare_victron_site.py --archive <zip>`, then `evaluate_new_site.py` |
 | Pooling three sites | NEW_SITES.md | `pooled_sites.py --archive <zip>` |
 | Household 3 test of the tuning | MODEL_TUNING.md | **Already run once.** `transfer_test.py --archive <zip>` rehearses on June |

@@ -29,7 +29,7 @@ only. This module applies them:
    served, scored on the validation and test months: spread of MAE, RMSE
    and R^2 (variance explained) in kW.
 
-Run: scripts/evaluate_neural_network.py (about 40 minutes).
+Run: scripts/evaluate_neural_network.py (about 35 minutes).
 """
 
 import argparse
@@ -55,34 +55,20 @@ def chronological_split(training, holdout=HOLDOUT):
     return train, validation
 
 
-def stack(parts):
-    from ..models.global_model import source_weights
-
-    weights = source_weights({source: len(targets) for source, (_, targets) in parts.items()})
-    rows, targets, sample_weight = [], [], []
-    for source, (source_rows, source_targets) in parts.items():
-        rows += source_rows
-        targets += source_targets
-        sample_weight += [weights[source]] * len(source_targets)
-    return rows, targets, sample_weight
-
-
 def learning_curve(training, seed, epochs=EPOCHS, hidden_layer_sizes=None, patience=None):
     """Per-epoch weighted MSE on training and chronological validation rows (scaled units)."""
     import numpy as np
-    from sklearn.feature_extraction import DictVectorizer
     from sklearn.neural_network import MLPRegressor
     from sklearn.preprocessing import StandardScaler
 
-    from ..models.global_model import NETWORK
+    from ..models.global_model import NETWORK, design, stack, typical
 
     train, validation = chronological_split(training)
-    rows, y, w = stack(train)
-    val_rows, val_y, val_w = stack(validation)
-    vectorizer = DictVectorizer(sparse=False).fit(rows)
-    scaler = StandardScaler().fit(vectorizer.transform(rows))
-    x, val_x = scaler.transform(vectorizer.transform(rows)), scaler.transform(vectorizer.transform(val_rows))
-    y, w, val_y, val_w = map(np.asarray, (y, w, val_y, val_w))
+    table, y, w = stack(train)
+    val_table, val_y, val_w = stack(validation)
+    y, val_y = y - typical(table), val_y - typical(val_table)  # what the network learns
+    scaler = StandardScaler().fit(design("neural_network", table))
+    x, val_x = (scaler.transform(design("neural_network", part)) for part in (table, val_table))
     settings = dict(NETWORK, early_stopping=False)
     if hidden_layer_sizes:
         settings["hidden_layer_sizes"] = hidden_layer_sizes
@@ -110,11 +96,9 @@ def learning_curve(training, seed, epochs=EPOCHS, hidden_layer_sizes=None, patie
 
 def month_scores(data, site, start, end, model):
     """MAE, RMSE, R^2 and bias in kW for one building and month (fixed model, forecasts at each midnight)."""
-    from ..models.global_model import site_scale
-
     series = data.series(site)
     window = [(stamp, features) for stamp, features, actual in data.rows[site] if start <= stamp < end and actual is not None]
-    predictions = model.for_site(site_scale(series, start)).predict([f for _, f in window])
+    predictions = model.for_site().predict([f for _, f in window])
     actual = [series[stamp] for stamp, _ in window]
     errors = [a - p for a, p in zip(actual, predictions)]
     mean = math.fsum(actual) / len(actual)

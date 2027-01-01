@@ -12,12 +12,13 @@ from lebanon_energy.models.global_model import SIMULATED, SIMULATED_SHARE, sourc
 class SimulatedDataTests(unittest.TestCase):
     def test_the_same_seed_gives_the_same_rows_and_another_seed_does_not(self):
         first, again, other = simulated_training(8, seed=5), simulated_training(8, seed=5), simulated_training(8, seed=6)
-        self.assertEqual(first, again)
-        self.assertNotEqual(first[1], other[1])
+        for table, repeated in zip(first, again):
+            np.testing.assert_array_equal(table, repeated)
+        self.assertFalse(np.array_equal(first[1], other[1]))
 
     def test_adding_buildings_keeps_the_earlier_ones(self):
         few, more = simulated_training(2), simulated_training(3)
-        self.assertEqual(more[1][:len(few[1])], few[1])
+        np.testing.assert_array_equal(more[1][:len(few[1])], few[1])
 
     def test_every_family_gives_finite_varied_series(self):
         for number, family in enumerate(FAMILIES):

@@ -14,7 +14,6 @@ from datetime import date, datetime, timedelta
 
 FAMILIES = ("home", "apartments", "school", "office", "shop", "factory", "always_on", "pumping")
 BUILDINGS, SEED = 160, 2026
-SCALE_DAYS = (21, 84)  # history used for a simulated building's scale, in days
 
 
 def _bump(hour, centre, width):
@@ -158,43 +157,25 @@ def simulate_building(rng, family, strength=1.0, solar=0.5, largest_solar=3.0):
     return series, {dates[i].date() for i in np.flatnonzero(announced)}
 
 
-def training_rows(series, holidays, rng):
-    """Scaled (rows, targets) of one simulated series.
-
-    The scale comes from the first part of the series only, as at a real
-    site, where it is the average of past readings. After a level change the
-    scaled target therefore leaves the usual range, which is how the models
-    see loads above anything in a building's own history.
-    """
-    from ..features.holidays import holiday_aware_features
-    from ..models.global_model import scale_row, site_scale
-
-    first = min(series).replace(hour=0)
-    scale = site_scale(series, first + timedelta(days=int(rng.integers(*SCALE_DAYS))))
-    rows, targets = [], []
-    for stamp in sorted(series):
-        if stamp < first + timedelta(days=8):
-            continue
-        features, _ = holiday_aware_features(series, stamp, holidays)
-        if features is not None:
-            rows.append(scale_row(features, scale))
-            targets.append(series[stamp] / scale)
-    return rows, targets
-
-
-def simulated_training(buildings=BUILDINGS, seed=SEED):
-    """Scaled (rows, targets) of `buildings` simulated buildings, an equal number of each family.
+def simulated_training(buildings=BUILDINGS, seed=SEED, families=FAMILIES):
+    """(scaled inputs, scaled targets) of `buildings` simulated buildings, an equal number of each family.
 
     Each building has its own random stream, so the result is the same in
     every run and adding buildings does not change the earlier ones.
     """
     import numpy as np
 
-    rows, targets = [], []
+    from ..features.recent import RecentInputs
+    from ..models.global_model import scaled_table
+
+    tables, targets = [], []
     for index in range(buildings):
         rng = np.random.default_rng([seed, index])
-        series, holidays = simulate_building(rng, FAMILIES[index % len(FAMILIES)])
-        more_rows, more_targets = training_rows(series, holidays, rng)
-        rows += more_rows
-        targets += more_targets
-    return rows, targets
+        series, holidays = simulate_building(rng, families[index % len(families)])
+        inputs = RecentInputs(series, holidays)
+        first = min(series).replace(hour=0) + timedelta(days=8)
+        kept = [(row, value) for row, value in ((inputs.features(stamp)[0], series[stamp])
+                                                for stamp in sorted(series) if stamp >= first) if row is not None]
+        tables.append(scaled_table([row for row, _ in kept]))
+        targets.append(np.array([value / row["level_kw"] for row, value in kept]))
+    return np.concatenate(tables), np.concatenate(targets)

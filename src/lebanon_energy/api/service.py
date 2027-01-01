@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ..features.holidays import holiday_aware_features
+from ..features.recent import RecentInputs
 from ..generators.policy import Generator, hold_short_dips, recommend
 from ..models.baselines import predict
 from ..models.explain import describe
@@ -170,9 +170,9 @@ def site_forecast(request, model):
             'holiday_calendar': 'Lebanon' if request.use_lebanese_holidays else 'none', **result}
 
 
-def _chain(series, model, profile, stamp, holidays, apply_fallbacks=True):
+def _chain(series, inputs, model, profile, stamp, apply_fallbacks=True):
     """Main model, then last week's reading, then the stored weekday profile."""
-    features, available = holiday_aware_features(series, stamp, holidays)
+    features, available = inputs.features(stamp)
     if features is not None:
         return float(model.predict([features])[0]), 'model', available
     if apply_fallbacks:
@@ -183,7 +183,7 @@ def _chain(series, model, profile, stamp, holidays, apply_fallbacks=True):
     return None, 'unavailable', None
 
 
-def _recent_errors(bundle, net, issue, holidays):
+def _recent_errors(bundle, net, inputs, issue):
     """Errors of the served model on the days before the issue time.
 
     Days before the training cutoff use the stored out-of-sample errors;
@@ -197,7 +197,7 @@ def _recent_errors(bundle, net, issue, holidays):
             stamp = issue - timedelta(days=back) + timedelta(hours=hour)
             if stamp < bundle['training_end_exclusive'] or stamp not in net:
                 continue
-            features, _ = holiday_aware_features(net, stamp, holidays)
+            features, _ = inputs.features(stamp)
             if features is not None:
                 rows.append(features)
                 stamps.append(stamp)
@@ -207,7 +207,7 @@ def _recent_errors(bundle, net, issue, holidays):
     return errors
 
 
-def _peak_drivers(bundle, net, hourly, holidays):
+def _peak_drivers(bundle, inputs, hourly, holidays):
     """Why the highest hour of the plan is what it is: input contributions that add up to the forecast
     (exact for Ridge, TreeSHAP for XGBoost; none for the neural network)."""
     planned = [row for row in hourly if row['net_upper_kw'] is not None]
@@ -218,7 +218,7 @@ def _peak_drivers(bundle, net, hourly, holidays):
         return {'available': False, 'timestamp_local': peak['timestamp_local'],
                 'reason': 'The peak hour uses a fallback, which has no input-by-input explanation.'}
     stamp = datetime.fromisoformat(peak['timestamp_local'])
-    features, _ = holiday_aware_features(net, stamp, holidays)
+    features, _ = inputs.features(stamp)
     explained = bundle['models']['net'].contributions(features)
     if explained is None:
         return {'available': False, 'timestamp_local': peak['timestamp_local'],
@@ -266,14 +266,15 @@ def forecast(bundle, request):
     generators = [Generator(item['generator_id'], float(item['usable_capacity_kw']), item.get('available', True))
                   for item in policy['generators']]
     reserve = float(policy['reserve_margin_fraction'])
-    errors = _recent_errors(bundle, net, issue, holidays)
+    inputs = RecentInputs(net, holidays)
+    errors = _recent_errors(bundle, net, inputs, issue)
     hourly, methods, basis = [], [], []
     for hour in range(24):
         stamp = issue + timedelta(hours=hour)
         solar_result = predict(pv, bundle['profiles']['pv'], stamp, 'weekday_average')
         solar = solar_result[0] if solar_result else None
-        net_value, method, available = _chain(net, bundle['models']['net'], bundle['profiles']['net'], stamp,
-                                              holidays, request.apply_fallbacks)
+        net_value, method, available = _chain(net, inputs, bundle['models']['net'], bundle['profiles']['net'],
+                                              stamp, request.apply_fallbacks)
         # Demand = net load + solar: the combined model forecasts net load only.
         demand = net_value + solar if net_value is not None and solar is not None else None
         load_method = method if demand is not None else 'unavailable'
@@ -324,7 +325,7 @@ def forecast(bundle, request):
     return {'site_id': 'azm', 'timezone': 'Asia/Beirut', 'units': 'kW', 'issue_time_local': issue.isoformat(),
             'model': _model_card(bundle),
             'operational_status': operational,
-            'peak_drivers': _peak_drivers(bundle, net, hourly, holidays),
+            'peak_drivers': _peak_drivers(bundle, inputs, hourly, holidays),
             'status': 'development_not_final_tested',
             'model_training_end_exclusive': bundle['training_end_exclusive'].isoformat(),
             'source_sha256': bundle['source_sha256'],
@@ -368,6 +369,8 @@ def create_app(bundle=None):
         if not model_path().is_file():
             raise HTTPException(503, 'Model missing. Run scripts/build_serving_bundle.py, then retry.')
         import joblib
+
+        from ..models.serving import INPUTS
         try:
             loaded = joblib.load(model_path())
             required = {'models', 'global_models', 'served_algorithm', 'profiles', 'generator_policy',
@@ -377,6 +380,8 @@ def create_app(bundle=None):
                 raise ValueError('Incompatible model bundle')
             if not hasattr(loaded['models']['net'], 'predict') or loaded['served_algorithm'] not in loaded['global_models']:
                 raise ValueError('Missing prediction model')
+            if loaded.get('inputs') != INPUTS:
+                raise ValueError('Model built for older inputs')
             bundle = loaded
         except Exception as error:
             # Local administrator-owned artifacts only; never deserialize uploaded models.

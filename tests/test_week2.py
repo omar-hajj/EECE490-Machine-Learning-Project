@@ -145,10 +145,10 @@ class LeakageAndServingTests(unittest.TestCase):
         why = full["peak_drivers"]
         self.assertTrue(why["available"])
         self.assertLessEqual(len(why["drivers"]), 3)
-        from lebanon_energy.features.holidays import holiday_aware_features as build_features
+        from lebanon_energy.features.recent import RecentInputs
         net = {stamp: load[stamp] - pv[stamp] for stamp in load}
         stamp = issue + timedelta(hours=12)
-        level, parts = bundle["models"]["net"].contributions(build_features(net, stamp, set())[0])
+        level, parts = bundle["models"]["net"].contributions(RecentInputs(net, set()).features(stamp)[0])
         self.assertAlmostEqual(level + math.fsum(parts.values()), full["hourly"][12]["net_kw"], places=6)
         late = forecast(bundle, build_request(load, pv, issue, 6))
         self.assertEqual(late["input_status"]["net_hours_by_method"], {"model": 18, "last_week": 6})

@@ -5,7 +5,7 @@ neural network), each trained once on every supplied dataset together
 (models/global_model.py, data/combined.py), and names the one chosen on the
 validation months to serve. There is no model per building: Azm, and any
 uploaded site, are forecast by that same model, applied in the site's own
-units through its scale (mean absolute net load).
+units through its level (mean absolute net load of the last 28 days).
 
 For the Azm page the bundle also stores what the API needs around the model:
 Azm's weekday profiles (fallbacks and the solar estimate), the margins of
@@ -20,11 +20,11 @@ from datetime import timedelta
 import importlib.metadata
 
 from ..data.calendar_days import COVERED_PERIODS
-from ..features.holidays import holiday_aware_features
+from ..features.recent import RecentInputs
 from .baselines import fit_weekday_profile, predict
-from .global_model import site_scale
 from .walk_forward import upper_rank_value
 
+INPUTS = "recent history, 28-day level"  # the service refuses a bundle built for other inputs
 NET_METHODS = ("model", "last_week", "weekday_average")
 
 
@@ -38,7 +38,7 @@ def stored_margins(net, holidays, end, model, *, quantile, window_days, fallback
     below zero.
     """
     residuals = {method: {hour: [] for hour in range(24)} for method in NET_METHODS}
-    by_hour = {}
+    by_hour, inputs = {}, RecentInputs(net, holidays)
     for back in range(max(window_days, fallback_window_days), 0, -1):
         day = end - timedelta(days=back)
         profile = fit_weekday_profile(net, day)
@@ -49,7 +49,7 @@ def stored_margins(net, holidays, end, model, *, quantile, window_days, fallback
             if actual is None:
                 continue
             if back <= window_days:
-                features = holiday_aware_features(net, stamp, holidays)[0]
+                features = inputs.features(stamp)[0]
                 if features is not None:
                     rows.append(features)
                     stamps.append(stamp)
@@ -74,13 +74,12 @@ def build(series, holidays, end, configuration, policy, source_sha256, global_mo
     load, pv = series["load"], series["pv"]
     net = {stamp: value for stamp, value in signed_net_series(load, pv).items() if stamp < end}
     quantile, window = configuration["quantile"], configuration["recent_error_window_days"]
-    scale = site_scale(net, end)
-    model = global_models[served_algorithm].for_site(scale)
+    model = global_models[served_algorithm].for_site()
     margins, errors = stored_margins(net, holidays, end, model, quantile=quantile, window_days=window,
                                      fallback_window_days=configuration["fallback_error_window_days"])
     return {
         "site_id": "azm", "training_end_exclusive": end, "training_rows": training_report["rows"],
-        "global_models": global_models, "served_algorithm": served_algorithm, "azm_scale_kw": scale,
+        "global_models": global_models, "served_algorithm": served_algorithm, "inputs": INPUTS,
         "models": {"net": model},
         "training_sources": training_report["sources"],
         "profiles": {name: fit_weekday_profile(values, end)

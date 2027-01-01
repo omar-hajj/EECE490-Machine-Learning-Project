@@ -1,8 +1,8 @@
 """A small combined model trained on synthetic series, for tests that need a real fitted model."""
 from datetime import datetime, timedelta
 
-from lebanon_energy.features.holidays import holiday_aware_features
-from lebanon_energy.models.global_model import GlobalModel, scale_row, site_scale
+from lebanon_energy.models.combined_training import feature_rows, scaled
+from lebanon_energy.models.global_model import GlobalModel
 
 START = datetime(2026, 1, 5)
 
@@ -20,14 +20,7 @@ def series(shape, days=60, factor=1.0, start=START):
 
 
 def training_rows(values):
-    scale = site_scale(values)
-    rows, targets = [], []
-    for stamp, value in values.items():
-        features, _ = holiday_aware_features(values, stamp, set())
-        if features is not None:
-            rows.append(scale_row(features, scale))
-            targets.append(value / scale)
-    return rows, targets
+    return scaled([(features, actual) for _, features, actual in feature_rows(values, set())])
 
 
 def tiny_global_model(algorithm="ridge", extra=None):

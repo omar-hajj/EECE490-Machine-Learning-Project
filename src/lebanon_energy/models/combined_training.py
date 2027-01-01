@@ -9,13 +9,15 @@
    hours. Both are fixed-origin (one fit per month), so the comparison is
    like for like; the official September result in FINAL_RESULTS.md used a
    nightly refit and stays the record of the old served model.
-   - Validation months (choose the served algorithm): Azm August 2026,
-     Household 3 June 2025, Souraya October 2026.
+   - Validation months: Azm August 2026, Household 3 June 2025, Souraya
+     October 2026.
    - Earlier test months (already opened, so post-hoc): Azm September 2026,
      Household 3 July 2025, Souraya November 1-26 2026.
 2. Served bundle: all three algorithms trained on every source in full,
    except Azm from August 1 2026 on, which the Azm page replays. The served
-   algorithm is the one with the lowest mean validation error.
+   algorithm is the one with the lowest mean error over the 16 validation
+   months of scripts/evaluate_simulated_data.py (run it first), which cover
+   the whole year; without that record, over the three months above.
 
 Margins in the evaluation come from each model's errors on the 28 days
 before each forecast; for days before the month they are in-sample, which
@@ -32,9 +34,9 @@ from ..data import combined
 from ..data.calendar_days import load_public_holidays
 from ..data.preparation import file_sha256
 from ..data.simulation import SEED as SIMULATION_SEED, simulated_training
-from ..features.holidays import holiday_aware_features
+from ..features.recent import RecentInputs
 from ..generators.policy import Generator, recommend
-from .global_model import ALGORITHMS, LABELS, SIMULATED, GlobalModel, scale_row, site_scale
+from .global_model import ALGORITHMS, LABELS, SIMULATED, GlobalModel, scaled_table
 from .ridge import make_pipeline
 from .walk_forward import recent_error_margin
 
@@ -53,33 +55,36 @@ QUANTILE, WINDOW_DAYS, MINIMUM_DAYS = 0.9, 28, 7
 
 def feature_rows(series, holidays):
     """[(stamp, features, actual or None)] for every hour that has its inputs."""
-    rows = []
+    rows, inputs = [], RecentInputs(series, holidays)
     stamp, end = min(series).replace(hour=0) + timedelta(days=8), max(series) + timedelta(hours=1)
     while stamp < end:
-        features, _ = holiday_aware_features(series, stamp, holidays)
+        features, _ = inputs.features(stamp)
         if features is not None:
             rows.append((stamp, features, series.get(stamp)))
         stamp += timedelta(hours=1)
     return rows
 
 
+def scaled(rows):
+    """(scaled inputs, scaled targets) of [(features, actual kW)]."""
+    import numpy as np
+    return (scaled_table([features for features, _ in rows]),
+            np.array([actual / features["level_kw"] for features, actual in rows]))
+
+
 def synthetic_rows(sources, cutoff, holidays):
     """Scaled training rows from Sami's synthetic community blocks, made from data before `cutoff`."""
     load, pv = combined.community_totals(sources)
     blocks = combined.synthetic_community(load, pv, cutoff)
-    if not blocks:
-        return [], []
-    scale = site_scale({s: load[s] - pv[s] for s in sorted(load.keys() & pv.keys())}, cutoff)
-    rows, targets = [], []
+    rows = []
     for block in blocks:
-        first = min(block)
+        first, inputs = min(block), RecentInputs(block, holidays)
         for hour in range(7 * 24, 14 * 24):
             stamp = first + timedelta(hours=hour)
-            features, _ = holiday_aware_features(block, stamp, holidays)
+            features, _ = inputs.features(stamp)
             if features is not None:
-                rows.append(scale_row(features, scale))
-                targets.append(block[stamp] / scale)
-    return rows, targets
+                rows.append((features, block[stamp]))
+    return scaled(rows)
 
 
 class Data:
@@ -116,8 +121,7 @@ class Data:
             kept = [(features, actual) for stamp, features, actual in rows if stamp < end and actual is not None]
             if len(kept) < 7 * 24:
                 continue
-            scale = site_scale(self.series(name), end)
-            training[name] = ([scale_row(f, scale) for f, _ in kept], [a / scale for _, a in kept])
+            training[name] = scaled(kept)
         synthetic_cutoff = cutoff or max(self.series("Community Municipality")) + timedelta(hours=1)
         rows, targets = synthetic_rows(self.sources, synthetic_cutoff, self.lebanese_holidays)
         if len(targets) >= 7 * 24:
@@ -145,15 +149,15 @@ def generator_outcomes(actuals, uppers, policy):
 
 def score_month(data, site, start, end, models, policy=None):
     series, rows = data.series(site), data.rows[site]
-    scale = site_scale(series, start)
-    own = [(f, a) for stamp, f, a in rows if stamp < start and a is not None]
+    basic = ("hour_of_week", "lag_24h", "lag_168h", "lag_24h_is_holiday")  # the previous approach's inputs
+    own = [({name: f[name] for name in basic}, a) for stamp, f, a in rows if stamp < start and a is not None]
     own_ridge = make_pipeline(1.0).fit([f for f, _ in own], [a for _, a in own])
     window = [(stamp, f) for stamp, f, _ in rows if start - timedelta(days=WINDOW_DAYS) <= stamp < end]
     stamps, features = [s for s, _ in window], [f for _, f in window]
     forecasts = {"Same hour last week": {s: series.get(s - timedelta(hours=168)) for s in stamps},
-                 "Own-building Ridge (previous approach)": dict(zip(stamps, map(float, own_ridge.predict(features))))}
+                 "Own-building Ridge (previous approach)": dict(zip(stamps, map(float, own_ridge.predict([{name: f[name] for name in basic} for f in features]))))}
     for algorithm, model in models.items():
-        forecasts[f"Combined {LABELS[algorithm]}"] = dict(zip(stamps, model.for_site(scale).predict(features)))
+        forecasts[f"Combined {LABELS[algorithm]}"] = dict(zip(stamps, model.for_site().predict(features)))
     scored = [s for s in stamps if start <= s < end and series.get(s) is not None
               and all(f.get(s) is not None for f in forecasts.values())]
     actual = [series[s] for s in scored]
@@ -207,10 +211,18 @@ def evaluate(data, policy, progress):
     return report, means
 
 
+def year_round_error(path):
+    """{algorithm: mean nMAE} over the 16 validation months recorded by evaluate_simulated_data.py, or None."""
+    if not path.is_file():
+        return None
+    validation = json.loads(path.read_text(encoding="utf-8"))["means"]["validation"]
+    return {algorithm: validation[algorithm]["with simulated buildings"]["nmae_pct"] for algorithm in ALGORITHMS}
+
+
 def summary_markdown(report, means, served, bundle_info):
     lines = ["# Combined model: results", "",
-             f"Served algorithm: **{LABELS[served]}** (lowest mean validation error).", "",
-             "| Algorithm | Mean validation nMAE |", "| --- | ---: |"]
+             f"Served algorithm: **{LABELS[served]}**. {bundle_info['selection_basis']}.", "",
+             "| Algorithm | Mean nMAE, three months below |", "| --- | ---: |"]
     lines += [f"| {LABELS[a]} | {means[a]:.1f}% |" for a in ALGORITHMS]
     for period in ("validation", "test"):
         for site, result in report[period].items():
@@ -244,6 +256,7 @@ def main():
     parser.add_argument("--policy", type=Path, default=Path("config/azm_generators.json"))
     parser.add_argument("--served", choices=ALGORITHMS, default=None,
                         help="Serve this algorithm; default: the lowest mean validation error")
+    parser.add_argument("--year-round", type=Path, default=Path("results/simulated_data.json"))
     parser.add_argument("--skip-evaluation", action="store_true")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/serving"))
     parser.add_argument("--report", type=Path, default=Path("results/combined_model.json"))
@@ -259,14 +272,19 @@ def main():
         progress("Loading every dataset")
         data = Data(args.archive, args.data_dir, args.souraya_csv)
         report, means = ({}, None) if args.skip_evaluation else evaluate(data, policy, progress)
-        served = args.served or (min(means, key=means.get) if means else "ridge")
+        year_round = year_round_error(args.year_round)
+        choice = year_round or means
+        served = args.served or (min(choice, key=choice.get) if choice else "ridge")
+        basis = ("Chosen with --served or default" if args.served or not choice else
+                 "Lowest mean nMAE over 16 validation months (" + ", ".join(
+                     f"{LABELS[a]} {year_round[a]:.1f}%" for a in ALGORITHMS) + ")" if year_round else
+                 "Lowest mean nMAE over Azm Aug 2026, Household 3 Jun 2025, Souraya Oct 2026")
         progress(f"Serving {LABELS[served]}; fitting the final models on every source")
         training = data.training(None, azm_end=AZM_SERVING_END)
         models = fit_all(training, progress)
         info = {"rows": sum(len(t) for _, t in training.values()),
                 "sources": {name: len(t) for name, (_, t) in training.items()},
-                "selection_basis": ("Lowest mean nMAE over the validation months Azm Aug 2026, Household 3 Jun 2025, "
-                                    "Souraya Oct 2026" if means else "Chosen with --served or default")}
+                "selection_basis": basis}
         azm_parts = combined.azm_parts(args.archive, AZM_SERVING_END)
         bundle = build(azm_parts, data.lebanese_holidays, AZM_SERVING_END, configuration, policy, source_sha256,
                        models, served, info)
@@ -282,7 +300,8 @@ def main():
     if report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps({"description": __doc__, "mean_validation_nmae_pct": means,
-                                           "served_algorithm": served, "evaluation": report,
+                                           "served_algorithm": served, "selection_basis": basis,
+                                           "evaluation": report,
                                            "served_bundle": receipt}, indent=2), encoding="utf-8")
         summary = Path("outputs/combined_model/summary.md")
         summary.parent.mkdir(parents=True, exist_ok=True)

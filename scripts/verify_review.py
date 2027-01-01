@@ -55,7 +55,7 @@ def main():
         hour=datetime.fromisoformat(row['timestamp_local']).hour
         expected=40. if 8<=hour<18 else 20.
         # Within 10%: the served combined XGBoost rounds a perfectly regular pattern to its
-        # learned levels (about 21.8 kW for 20 kW); the per-building Ridge it replaced was exact.
+        # learned levels (about 19.7 kW for 20 kW); the per-building Ridge it replaced was exact.
         assert abs(row['net_kw']-expected)<.1*expected
         assert row['generator']['configurations']==[['Large' if 8<=hour<18 else 'Small']]
     # Invalid request and subsequent valid request on the same process.
